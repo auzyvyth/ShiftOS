@@ -1,0 +1,1 @@
+export const askConfirm=()=>Promise.resolve(true);

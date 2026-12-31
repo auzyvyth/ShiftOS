@@ -1,0 +1,1 @@
+export const usePlanAllowances=()=>({allowance:null,reload(){}});export const isLiteQuoteLimit=()=>false;

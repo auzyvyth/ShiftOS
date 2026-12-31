@@ -1,0 +1,2874 @@
+import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-runtime";
+/*
+ * LivePresenter.jsx — the live presentation screen of a seller's mini page (/s/:slug, rendered by
+ * SalesmanProfilePage; also the demo on the for-salesmen page). Marks the seller live with
+ * set_live_listing (table seller_live_state, history in live_sessions), creates quotes (create_quote),
+ * checks the loan poster quota (loan_poster_quota), writes leads and analytics_events.
+ * Loan and salary maths: src/utils/financing.js and the live helpers it imports.
+ * Map: docs/HANDOVER.md, tables: docs/DATABASE_MAP.md.
+ */
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Contact, Eye, EyeOff, Expand, Info, LayoutTemplate, List, Lock, Maximize2, QrCode, Search, Pencil, Receipt, Shrink, SlidersHorizontal, UserPlus, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from '../../supabaseClient.js';
+import { monthlyPayment, loanTotals, DEFAULT_EIR, DEFAULT_LOAN_RATIO, MAX_TENURE_YEARS, HIGH_VALUE_THRESHOLD, } from '../../utils/financing.js';
+import { salaryGuide, eirForTenure, fmtRate, liveReport, SALARY_SHARE, maxMonthlyFromPay, budgetMatches, budgetAll, liveFocus, focusNextStep, netPrice, rebateNeedsAsk, rebateKey, carLabel, isLocalNew, LOCAL_NEW_EIR, savedRebates, clampRateInput, RATE_MAX, tenuresFor, maxTenureYears, rateWarning, eirCap, MAX_CAR_AGE_AT_END, tightCapFromPay, shortVariantNames, variantExtras, dsrOf, DSR_TIGHT, revealPick, viewerHandle, HANDLE_MAX, brandName, orderedBrands, brandGroups, walkOrder, moveBrandIds, moveCarIds, } from '../../utils/liveMaths.js';
+import { LIVE_COPY, initialLiveLang, saveLiveLang, initialLiveCta, saveLiveCta, ctaLine, CTA_MAX, initialLiveOffer, saveLiveOffer, OFFER_MAX, initialLiveInsFigures, saveLiveInsFigures, initialLiveCarRates, saveLiveCarRates, initialLiveBio, saveLiveBio, initialLiveDark, saveLiveDark, initialClassicTheme, saveClassicTheme, initialLiveRebates, saveLiveRebates, initialLiveRate, saveLiveRate, flatNoticeDue, markFlatNoticeSeen, LIVE_RATE_LOCAL_KEY, } from './liveCopy.js';
+import { NCD_TIERS, motorPremium, insuranceRegion, ncdLabel } from '../../utils/motorInsurance.js';
+import { ACCENT_PRESETS, DEFAULT_ACCENT, STUDIO_ACCENT, accentTheme, initialLiveAccent, saveLiveAccent } from '../../utils/liveAccent.js';
+import { useNewCarInfo, useNewCarInfos, useNewCarVariant, pickNewCarVariant, preloadNewCarInfos } from '../newcar/NewCarListingInfo.js';
+import { useModelColours } from '../../hooks/useModelColours.js';
+import { coloursFor, withPhotoOnly, colourExtra, colourKey, swatchFor, loadColourExtras, saveColourExtras } from '../../utils/modelColours.js';
+import { useModalHistory } from '../../hooks/useModalHistory.js';
+import { setLiveOpen } from '../../lib/onlinePresence.js';
+import { cdnImg, imgFallback, isSeeThroughPhoto } from '../../utils/img.js';
+import { seeThroughBox } from '../../utils/seeThrough.js';
+import { carSizeK } from '../../utils/carSize.js';
+import { SITE_URL } from '../../config/site.js';
+import { runInviteShare } from '../referral/InviteStrip.js';
+import LiveStudio from './LiveStudio.js';
+import LiveLookIntro from './LiveLookIntro.js';
+// LIVE-QR (owner 2026-12-22): a QR to the seller's own page, on when a Live starts.
+import LiveQr from './LiveQr.js';
+import { GiftRow, GiftPicker, GIFT_CSS, initialLiveGifts, saveLiveGifts, toggleGift, giftsFor, giftsToAll } from './liveGifts.js';
+import SectionBoundary from '../SectionBoundary.js';
+import { LIVE_QR_DEFAULT_ON, liveQrUrl, liveQrHasOffer } from './liveQr.js';
+import { useProfile, getDealerIdFromProfile } from '../../hooks/useProfile.js';
+import { leadPathFor } from '../../utils/enquiryLink.js';
+import { isPremiumSalesman } from '../../utils/salesmanPlan.js';
+// LITE-TASTE (owner 2026-12-21): Live Quote is introduced to Lite only after a Live of more than 10 minutes.
+import { usePlanAllowances } from '../../hooks/usePlanAllowances.js';
+import { opensFullLive } from '../../utils/liteFullLive.js';
+import { LiteQuoteSheet, LiteQuoteHint, LITE_QUOTE_HINT_MS, liteQuoteHintSeen, markLiteQuoteHintSeen } from './LiteLiveQuote.js';
+import { liveLeadRow, upsertSaved, sameViewer, quoteArgsFor } from '../../utils/liveLeads.js';
+import { quoteFigures, quoteMessage, saveQuoteToken } from '../../utils/quoteMaths.js';
+import ColorField from '../popups/ColorField.js';
+// Live presentation — the seller's full-screen view of their own cars, built
+// to be shown on a TikTok / FB live (camera on the screen, or screen-share).
+//
+// TikTok can strike a live for a phone number, link, QR code or "WhatsApp me"
+// on screen. So the seller's name + number (the contact box) is HIDDEN by
+// default and only shows when the seller taps the contact button, for this
+// live only; tapping the box hides it again. Never a URL or app logo. The one
+// QR is the Live QR to the seller's own page (LIVE-QR, owner 2026-12-22,
+// LiveQr.jsx): the owner chose it knowing the risk, ON when a Live starts
+// ("Keep it on"); the top-bar QR button hides it for that Live.
+// When it IS on it is loud (owner, 2026-10-17): an accent banner, "Contact
+// me" + the number big, like the posters advisors hold up. Loud, still opt-in.
+// Viewers also reach the seller through the profile bio link, which lands on
+// the mini page — and the car on this screen is pinned there ("Live now",
+// set_live_listing). The #number is the shared language: a viewer comments
+// "#3", the seller says "tap my profile, car #3".
+//
+// The Cars screen (redesign, owner 2026-10-22): one big number, the picked
+// monthly, at the top beside the photo, out of TikTok's comment area (it
+// covers the bottom-left of the stream). Under it the deposit chips, then the
+// working (price - rebate - deposit = loan at rate) and the rest. One formula
+// (financing.js). The default (10% down, 7 years) is the same estimate the
+// mini page card shows, so the two never disagree.
+//
+// Controls and answers are kept apart (owner, 2026-10-22). What a VIEWER asks
+// about is a tap on stage: deposit chips (the first chip takes a typed amount,
+// in place), tenure tiles, variant, NCD. What the SELLER sets once is in
+// Adjust: rate, rebates (one list for every car), insurance, offer. The
+// working is read-only. It used to turn into input boxes when tapped
+// (2026-10-17), so nobody could tell a setting from a result.
+//
+// One accent colour (the seller's pick) on exactly what is selected and the
+// big monthly; everything else is ink on white. The tinted rows and the
+// gradient (2026-10-13) read as six colours fighting on one screen.
+//
+// A new-car MODEL card (is_model_card, 20261017c) covers every variant: a
+// variant row under the title switches price and spec, the same store the car
+// page uses (useNewCarVariant), so a viewer who opens #N sees the same variant.
+//
+// Deposit chips switch the whole sheet; tapping a tenure row picks it (shown
+// big, with a take-home-pay guide that always prints the 35% rule). The rate
+// can be typed FLAT, the way brochures quote it, and is converted to EIR per
+// tenure (liveMaths.eirForTenure).
+//
+// Cars above HIGH_VALUE_THRESHOLD get the table like any other, labelled as a
+// rough guide (banks decide case by case). Since 2026-10-25 the cards and
+// calcMonthly estimate them too.
+//
+// The breakdown beside the photo is the WORKING: the trust a viewer got from
+// watching the seller punch it into a calculator.
+//
+// Budget tab: the reverse question ("gaji RM3,500, boleh ambil kereta apa?").
+// The viewer's monthly budget, or their take-home pay run through the same
+// 35% rule backwards, lists which of the seller's cars fit (liveMaths
+// budgetMatches). Tapping one opens it with that deposit and tenure picked.
+//
+// Leaving after a minute or more shows the live report: counts from the
+// seller's own analytics rows in the live window. Counts only, never a buyer's
+// name — the report may still be on stream.
+//
+// `embedded` = the same screen as a live demo inside a page (the /for-salesmen
+// hero). It renders in place instead of full screen, and does nothing a live
+// does: no portal or scroll lock, no keyboard, no wake lock, no exit or report,
+// no contact box, never calls set_live_listing (a seller browsing the page would
+// pin a car on their own mini page), and never saves language or colour.
+//
+// New-car advisors (NEWCAR-1): their cards are ordinary listings (condition
+// 'new'), priced from the brand's official list by the DB. `officialNew` says
+// the seller is an advisor, so a new car's note names the price as official.
+// A new car of another brand (OTHER-BRAND, is_model_card false) was priced by
+// the seller, so it never gets that note.
+// Brand order for the Jump list (LIVE-BRANDS), kept on this device only.
+// Brands the seller hid (LIVE-FOCUS) and whether the desktop list is folded away,
+// both on this device only.
+const HIDE_BRANDS_KEY = 'xd_live_hide_brands';
+const LIST_FOLDED_KEY = 'xd_live_list_folded';
+const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('en-MY');
+// Ringgit with the unit set small (.lp-rm) so the digits carry the weight.
+// The phone size the desktop stage is laid out at before zooming: the size the
+// Cars screen is checked to fit with no scroll.
+const STAGE_W = 375;
+const STAGE_H = 667;
+// Desktop is twice the phone's width (owner, 2026-10-18): the phone column was
+// too small on a monitor for the camera to read. Two columns: the car and its
+// working on the left, deposit + tenure + everything under it on the right.
+const DESK_W = STAGE_W * 2;
+// The Classic desktop stage is three columns (car | monthly and choices | working) and takes the window's
+// shape between these widths (owner, 2026-12-31: everything was squeezed into a 750px box).
+const DESK_MIN_W = 960;
+const DESK_MAX_W = 1200;
+const RAIL_W = 320; // the car list's own column beside the stage
+const FOLD_W = 56; // its unfold button
+// Photos go through the resizer (img.js): the raw uploads are 2-5 MB, and a
+// tap to the next photo kept the old one on screen until the new file landed,
+// so three quick taps showed nothing new until the last arrived. 960px is
+// sharp on the zoomed desktop stage; the phone box is smaller.
+const PHOTO_W = 960;
+const photoUrl = (u) => cdnImg(u, PHOTO_W, 75);
+// The preloaded Image objects are KEPT (not just fired and forgotten): a
+// live image is what lets the browser reuse the download for the <img> with
+// the same URL, whatever cache headers the resizer sends. Capped so a long
+// live does not hold every photo of every car.
+const preloaded = new Map();
+const PRELOAD_MAX = 60;
+const preload = (u) => {
+    if (!u || preloaded.has(u) || typeof Image === 'undefined')
+        return;
+    const im = new Image();
+    im.decoding = 'async';
+    im.src = photoUrl(u);
+    preloaded.set(u, im);
+    if (preloaded.size > PRELOAD_MAX)
+        preloaded.delete(preloaded.keys().next().value);
+};
+// LIVE-FIT (owner, 2026-12-06: "every car image is very small"): a see-through photo carries its own
+// empty margin, so drawn whole the car filled about half the box. Cut-outs are cropped to the car's
+// outline and fitted to the box with a margin on every side (CSS .lp-fit), so the car is one size
+// whatever the file's empty space is. A photo with a background keeps the plain contain fit.
+// CAR-SIZE (2026-12-08): same AREA, not same width, so a long low car (S70 RS) is not drawn small.
+const carVars = (box) => {
+    const ar = (box.w * box.ar) / box.h;
+    return { '--car-ar': ar.toFixed(4), '--car-k': carSizeK(ar).toFixed(4) };
+};
+function PhotoFit({ src, alt, onError }) {
+    const [box, setBox] = useState(null);
+    useEffect(() => {
+        let off = false;
+        setBox(null);
+        if (isSeeThroughPhoto(src))
+            seeThroughBox(src).then((b) => { if (!off)
+                setBox(b || null); }, () => { });
+        return () => { off = true; };
+    }, [src]);
+    const url = photoUrl(src);
+    if (!box)
+        return _jsx("img", { src: url, alt: alt, decoding: "async", onError: onError }, src);
+    return (_jsx("span", { className: "lp-fit", style: carVars(box), children: _jsx("img", { src: url, alt: alt, decoding: "async", onError: onError, style: { width: `${(100 / box.w).toFixed(3)}%`, height: `${(100 / box.h).toFixed(3)}%`, left: `${(-box.x / box.w * 100).toFixed(3)}%`, top: `${(-box.y / box.h * 100).toFixed(3)}%` } }, src) }));
+}
+const Money = ({ n }) => _jsxs(_Fragment, { children: [_jsx("span", { className: "lp-rm", children: "RM" }), fmt(n)] });
+// Motion is for the camera (LIVE-MOTION, owner 2026-10-25): sellers film a
+// monitor and TikTok compresses it, so only slow, large moves survive. Off
+// when the phone asks for reduced motion.
+const reducedMotion = () => typeof window !== 'undefined'
+    && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const ROLL_MS = 650;
+// The big monthly ROLLS to a new value when a deposit / tenure / rate tap
+// changes it: viewers watch a number move. A new car (snapKey) jumps straight
+// there, so the roll never reads as one car's price turning into another's.
+// Its own component: the presenter re-fits on every render, and a roll is ~40.
+const RollingNumber = ({ value, snapKey }) => {
+    const [shown, setShown] = useState(value);
+    const from = useRef(value);
+    const snap = useRef(snapKey);
+    useEffect(() => {
+        if (snap.current !== snapKey || reducedMotion() || from.current === value) {
+            snap.current = snapKey;
+            from.current = value;
+            setShown(value);
+            return undefined;
+        }
+        const start = from.current;
+        const t0 = performance.now();
+        let raf;
+        const step = (now) => {
+            const k = Math.min(1, (now - t0) / ROLL_MS);
+            const v = start + (value - start) * (1 - (1 - k) ** 3); // ease out
+            from.current = v;
+            setShown(k === 1 ? value : v);
+            if (k < 1)
+                raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+        return () => cancelAnimationFrame(raf);
+    }, [value, snapKey]);
+    return fmt(Math.round(shown));
+};
+const TENURES = [5, 7, MAX_TENURE_YEARS];
+const DEFAULT_DOWN = Math.round((1 - DEFAULT_LOAN_RATIO) * 100); // 10
+const DOWN_ROWS = [DEFAULT_DOWN, 20, 30];
+// Budget deposit chips after the typed one: none, RM 10k, RM 20k.
+const BUDGET_DOWNS = [0, 10000, 20000];
+const DEFAULT_TENURE = 7;
+const HEARTBEAT_MS = 4 * 60 * 1000; // live_until window is 10 min server-side
+const REPORT_MIN_MS = 60 * 1000; // a quick peek at the presenter is not a live
+// The key a typed insurance figure is saved under: the listing, plus the
+// variant on a model card (each variant's premium differs with its price).
+const insKey = (c, variantId) => (variantId ? `${c?.id}:${variantId}` : c?.id);
+// Title only: the Cars screen prints the variant beside it in grey (and the
+// desktop variant switch names it). Everywhere else uses carLabel, with the variant.
+const carName = (c) => [c.year, c.brand, c.model].filter(Boolean).join(' ');
+// 0182479790 / 60182479790 -> 018-2479790, the way it is said out loud.
+const fmtPhone = (raw) => {
+    let d = String(raw || '').replace(/\D/g, '');
+    if (d.startsWith('60'))
+        d = `0${d.slice(2)}`;
+    if (d.length < 9)
+        return '';
+    return `${d.slice(0, 3)}-${d.slice(3)}`;
+};
+// `basic` = a Lite seller's presenter (LIVE-BASIC, owner 2026-11-01: "make lite
+// calculator basic"). The only Premium-only part of Lite their two real users
+// touched was Live, and it was all free, so a lapsed trial lost nothing. Basic
+// keeps one car: price, deposit chips, the monthly and its tenures, the working
+// (price, insurance + NCD, rebate, deposit, loan, rate) and the bank notes.
+// Rebate and insurance came back to basic on 2026-11-10 (owner: the free
+// presenter must do what a paid spreadsheet calculator does); both are typed on
+// their own line, Adjust > Rebates stays Premium. Budget, Viewer, Docs, totals,
+// salary guide, offer, variant extras, the car list, colour and comment line
+// are Premium. The upsell is in Settings and the
+// report, never on the stage (viewers see the stage).
+// LITE-FULL-LIVE (2026-12-22): one Live a month on Lite also gets Budget + Viewer (`liteFull`, `budgetOk` below).
+export default function LivePresenter({ listings, slug, sellerId, sellerName, sellerPhone, onClose, embedded = false, officialNew = false, initialLang, basic = false, canInvite = false, onReorder, panelPath = null, fullLiveChosen = false, pageOffers = false, sellerPhoto = null }) {
+    // "Online now" in the console counts this tab as live (src/lib/onlinePresence.js).
+    // Not for the embedded demo on the marketing page, which is not a real live.
+    useEffect(() => {
+        if (embedded)
+            return undefined;
+        setLiveOpen(true);
+        return () => setLiveOpen(false);
+    }, [embedded]);
+    const [mode, setMode] = useState('cars'); // 'cars' | 'budget' | 'docs'
+    const [docsKind, setDocsKind] = useState('employee'); // 'employee' | 'self'
+    const [idx, setIdx] = useState(0);
+    // Which way the last car change went: the new car slides in from that side.
+    const [dir, setDir] = useState(0);
+    // Jump to a car (LIVE-JUMP, owner 2026-10-25): ten Proton cards meant five
+    // taps on Next to reach one. Desktop: a list in the margin beside the stage,
+    // outside what a phone filming the monitor records. Phone: a sheet from the
+    // bottom nav. Plus a typed number + Enter, since viewers comment "#7".
+    const [pickOpen, setPickOpen] = useState(false);
+    const [pickQ, setPickQ] = useState('');
+    const [typedNo, setTypedNo] = useState('');
+    const [gutter, setGutter] = useState(0);
+    const pickListRef = useRef(null);
+    const [openBrands, setOpenBrands] = useState(() => new Set());
+    // LIVE-ORDER: "Arrange" mode in the Jump list, where the seller moves brands and
+    // cars up/down. The order IS the "#N" numbers, saved on the account (onReorder).
+    const [arrange, setArrange] = useState(false);
+    // LIVE-FOCUS (owner, 2026-11-23): the brands the seller HID, so a customer being
+    // shown Proton never sees the other models. Hidden brands leave Next/Back, the
+    // Jump list and Budget. Stored as hidden, so a brand added later shows.
+    const [hiddenBrands, setHiddenBrands] = useState(() => {
+        try {
+            const v = JSON.parse(localStorage.getItem(HIDE_BRANDS_KEY) || '[]');
+            return Array.isArray(v) ? v : [];
+        }
+        catch {
+            return [];
+        }
+    });
+    // The desktop list beside the stage can be folded to one small button.
+    const [listFolded, setListFolded] = useState(() => {
+        try {
+            return localStorage.getItem(LIST_FOLDED_KEY) === '1';
+        }
+        catch {
+            return false;
+        }
+    });
+    const [imgIdx, setImgIdx] = useState(0);
+    // Full view of the car photo. It fills the STAGE, not the browser window, so
+    // it is never wider than the calculator (owner, 2026-10-22): on a phone that
+    // is the portrait stage, on desktop the zoomed 750px stage the camera films.
+    const [photoFull, setPhotoFull] = useState(false);
+    const [rateInfo, setRateInfo] = useState(false);
+    const photoTouchX = useRef(null);
+    const [adjustOpen, setAdjustOpen] = useState(false);
+    // ONE close button, top right, always (owner, 2026-10-22). It closes what is
+    // open first (full photo, then Adjust); only with nothing open does it offer
+    // to end the live, and that asks first. A seller aiming for Adjust's own
+    // close hit the live's X a row above it and ended the stream.
+    const [confirmEnd, setConfirmEnd] = useState(false);
+    // A rebate over REBATE_ASK_SHARE of the price asks "keep it?" once it is typed
+    // (never refused: a dealership may run a real crazy deal). Changing it puts
+    // back what the box held when the seller started typing.
+    const [rebateAsk, setRebateAsk] = useState(null);
+    const rebatePrev = useRef({});
+    const requestExit = () => {
+        if (photoFull)
+            setPhotoFull(false);
+        else if (pickOpen)
+            setPickOpen(false);
+        else if (adjustOpen)
+            setAdjustOpen(false);
+        else if (budgetSetOpen)
+            setBudgetSetOpen(false);
+        else
+            setConfirmEnd(true);
+    };
+    // Adjust closes on a tap anywhere outside it, or Escape (owner, 2026-10-21).
+    // 'click', not 'pointerdown': the tapped control acts first, then the panel
+    // closes, so the layout never shifts under a finger mid-tap. Anything that
+    // OPENS the panel (the sliders button, the Rebate line) carries
+    // data-adjust-open, or the click that opened it would close it again.
+    const adjustRef = useRef(null);
+    useEffect(() => {
+        if (!adjustOpen)
+            return undefined;
+        // composedPath is fixed at dispatch, so a control that re-renders out of
+        // the DOM during its own click still counts as inside.
+        const onClick = (e) => {
+            const path = e.composedPath();
+            const opener = path.some((n) => n?.dataset?.adjustOpen !== undefined);
+            // The look intro's bubble is not "outside" Adjust: tapping it must not close the pop-up it points into.
+            const tour = path.some((n) => n?.dataset?.tourLayer !== undefined);
+            if (!path.includes(adjustRef.current) && !opener && !tour)
+                setAdjustOpen(false);
+        };
+        // Esc closes Adjust and stops there: React re-renders between listeners,
+        // so the presenter's own Esc (on window) would otherwise see Adjust shut
+        // and offer to end the live.
+        const onKey = (e) => { if (e.key === 'Escape') {
+            e.stopPropagation();
+            setAdjustOpen(false);
+        } };
+        document.addEventListener('click', onClick);
+        document.addEventListener('keydown', onKey);
+        return () => {
+            document.removeEventListener('click', onClick);
+            document.removeEventListener('keydown', onKey);
+        };
+    }, [adjustOpen]);
+    const [showContact, setShowContact] = useState(false); // off every time: see header
+    // The Live QR (LIVE-QR): on when a Live starts (LIVE_QR_DEFAULT_ON in liveQr.js), the top-bar button hides it.
+    // Not on the embedded demo: its page is not a real seller's.
+    const [showQr, setShowQr] = useState(LIVE_QR_DEFAULT_ON);
+    const qrOk = !embedded && !!liveQrUrl(slug);
+    // Two rates, each set once and remembered per device (liveCopy.js
+    // initialLiveRate): new Proton/Perodua (isLocalNew, 4.8% EIR to start) and
+    // every other car. Each car is worked on its own group's rate.
+    const [rates, setRates] = useState(() => {
+        const std = { eir: String(DEFAULT_EIR), basis: 'eir' };
+        const local = { eir: String(LOCAL_NEW_EIR), basis: 'eir' };
+        if (embedded)
+            return { std, local };
+        return { std: initialLiveRate(DEFAULT_EIR, RATE_MAX), local: initialLiveRate(LOCAL_NEW_EIR, RATE_MAX, LIVE_RATE_LOCAL_KEY) };
+    });
+    const setRate = (group, patch) => setRates((r) => ({ ...r, [group]: { ...r[group], ...patch } }));
+    useEffect(() => {
+        if (embedded)
+            return;
+        saveLiveRate(rates.std.eir, rates.std.basis);
+        saveLiveRate(rates.local.eir, rates.local.basis, LIVE_RATE_LOCAL_KEY);
+    }, [rates, embedded]);
+    // The rate rows Adjust shows: only the groups this live actually has.
+    const rateGroups = [
+        listings.some(isLocalNew) && 'local',
+        (!listings.length || listings.some((c) => !isLocalNew(c))) && 'std',
+    ].filter(Boolean);
+    // A car's own rate (typed on its Rate line, kept on this device until
+    // changed) wins over its group's; the basis it was typed in goes with it.
+    const [carRates, setCarRates] = useState(() => (embedded ? {} : initialLiveCarRates()));
+    const [rateEdit, setRateEdit] = useState(false);
+    // A typed rate that looks flat (under 4% "EIR") asks ONCE, when the seller
+    // finishes typing (leaves the box / Enter), never per keystroke, and once
+    // per value. `{ group } | { carId }` says which rate it is, plus `rate`.
+    const [rateAsk, setRateAsk] = useState(null);
+    const rateAsked = useRef(new Set());
+    const askIfFlat = (target, rateValue, rateBasis) => {
+        if (embedded || rateWarning(rateValue, rateBasis, DEFAULT_TENURE) !== 'looksFlat')
+            return;
+        const key = `${target.group || target.carId}:${Number(rateValue)}`;
+        if (rateAsked.current.has(key))
+            return;
+        rateAsked.current.add(key);
+        setRateAsk({ ...target, rate: Number(rateValue) });
+    };
+    const answerRateAsk = (isFlat) => {
+        const a = rateAsk;
+        setRateAsk(null);
+        if (!a || !isFlat)
+            return;
+        if (a.carId)
+            setCarRates((m) => ({ ...m, [a.carId]: { ...m[a.carId], b: 'flat' } }));
+        else
+            setRate(a.group, { basis: 'flat' });
+    };
+    // FLAT-ONCE: told once per device that interest is flat now; the rate typed here goes to every model.
+    const [flatNotice, setFlatNotice] = useState(() => !embedded && flatNoticeDue());
+    const [flatDraft, setFlatDraft] = useState(() => (rates.std.basis === 'flat' ? rates.std.eir : ''));
+    const closeFlatNotice = (apply) => {
+        if (apply) {
+            const n = Math.round(Number(flatDraft) * 100) / 100;
+            if (!(n > 0 && n <= RATE_MAX))
+                return;
+            setRates({ std: { eir: String(n), basis: 'flat' }, local: { eir: String(n), basis: 'flat' } });
+            setCarRates({});
+        }
+        markFlatNoticeSeen();
+        setFlatNotice(false);
+    };
+    const rateOf = (c) => {
+        const own = carRates[c?.id];
+        if (own && Number(own.r) > 0)
+            return { rate: Number(own.r), basis: own.b === 'flat' ? 'flat' : 'eir', own: true };
+        const r = rates[isLocalNew(c) ? 'local' : 'std'];
+        return { rate: Math.max(0, Number(r.eir) || 0), basis: r.basis, own: false };
+    };
+    const [customDown, setCustomDown] = useState('');
+    // Rebate per car, never saved to the listing (promos change monthly). Every
+    // car's rebate is remembered on this device until the month ends, Malaysia
+    // time (owner, 2026-10-22; it was model cards only), so the seller types
+    // this month's numbers once in Adjust > Rebates, not every live.
+    const [rebates, setRebates] = useState(() => (embedded ? {} : initialLiveRebates(savedRebates)));
+    const listingIds = listings.map((c) => c.id).join(',');
+    useEffect(() => {
+        // No cars yet = nothing to compare against; saving now would wipe the list.
+        if (embedded || !listingIds)
+            return;
+        const ids = new Set(listingIds.split(','));
+        // A key is "<listing>" or "<listing>:<variant>": keep it while its car is in the list.
+        const keep = Object.fromEntries(Object.entries(rebates).filter(([k, v]) => ids.has(k.split(':')[0]) && Number(v) > 0));
+        saveLiveRebates(keep);
+    }, [rebates, listingIds, embedded]);
+    const [pick, setPick] = useState({ row: DEFAULT_DOWN, years: DEFAULT_TENURE });
+    // The first deposit chip is typed into, in place.
+    const [depEdit, setDepEdit] = useState(false);
+    const [adjustTab, setAdjustTab] = useState('fin'); // 'fin' | 'rebates' | 'look'
+    // The Rebate line on the sheet is typed into in place (owner, 2026-10-22: a
+    // seller found opening Adjust for one car's rebate slower than the old way).
+    // Adjust > Rebates stays for setting every car before a live.
+    const [rebateEdit, setRebateEdit] = useState(false);
+    // Adjust > Rebates: which car's boxes are showing (null = the car on screen).
+    const [rebCar, setRebCar] = useState(null);
+    const [giftOpen, setGiftOpen] = useState(null); // Offers tab: the variant whose free gifts are open
+    const [offHelp, setOffHelp] = useState(false);
+    useEffect(() => { if (!adjustOpen)
+        setRebCar(null); }, [adjustOpen]);
+    // Insurance in the loan (motorInsurance.js): on/off remembered per device;
+    // the NCD is the viewer's, picked on the pills under the working; a typed
+    // figure (the seller's insurer quote, or an EV) wins for that car. Typed on
+    // the Insurance line in place, like the rebate, and remembered on this
+    // device until changed (owner, 2026-10-24). A model card keeps one figure
+    // per VARIANT (insKey): the premium follows the variant's price.
+    const [ncd, setNcd] = useState(0);
+    const [insTyped, setInsTyped] = useState(() => (embedded ? {} : initialLiveInsFigures()));
+    const [insEdit, setInsEdit] = useState(false);
+    useEffect(() => {
+        // Same guard as rebates: no cars yet = nothing to compare against.
+        if (embedded || !listingIds)
+            return;
+        const ids = new Set(listingIds.split(','));
+        const keep = Object.fromEntries(Object.entries(insTyped)
+            .filter(([k, v]) => ids.has(k.split(':')[0]) && Number(v) > 0));
+        saveLiveInsFigures(keep);
+    }, [insTyped, listingIds, embedded]);
+    useEffect(() => {
+        if (embedded || !listingIds)
+            return;
+        const ids = new Set(listingIds.split(','));
+        saveLiveCarRates(Object.fromEntries(Object.entries(carRates).filter(([k, v]) => ids.has(k) && Number(v?.r) > 0)));
+    }, [carRates, listingIds, embedded]);
+    // Budget mode: what the viewer said in the chat.
+    const [budgetKind, setBudgetKind] = useState('monthly'); // 'monthly' | 'pay'
+    const [budgetAmount, setBudgetAmount] = useState('');
+    // What the viewer already pays a month (take-home mode only): it comes off
+    // the same 35%, and every car gets a DSR verdict (owner, 2026-10-24).
+    const [budgetCommit, setBudgetCommit] = useState('');
+    // Budget settings (deposit, years, rates) are a pop-up behind the Change
+    // button on the summary line, on every screen size (owner, 2026-10-24: the
+    // panel that stayed open on desktop pushed the cars below the fold).
+    const [budgetSetOpen, setBudgetSetOpen] = useState(false);
+    // Budget deposit: a preset (RM, 0 = none) or 'c', the typed first chip.
+    const [budgetDep, setBudgetDep] = useState(0);
+    const [budgetCustom, setBudgetCustom] = useState('');
+    const [budgetDepEdit, setBudgetDepEdit] = useState(false);
+    const [budgetYears, setBudgetYears] = useState(DEFAULT_TENURE);
+    // Variant picked on a model card's Budget row, by #N. Only a variant that
+    // fits can be picked; one that stops fitting falls back to the row's own.
+    const [budgetPick, setBudgetPick] = useState({});
+    // Every car is on one screen, never a scroll (owner, 2026-10-24): a column
+    // that holds more cars than fit shows them a page at a time, one tap per page.
+    // Pages belong to one budget: `key` is the inputs they were turned under, and
+    // a new number or setting starts every column on its first page again.
+    const [budgetPage, setBudgetPage] = useState({ key: '', fit: 0, side: 0 });
+    // Take-home mode has two views of the SAME rows (REVEAL-1, owner 2026-10-30):
+    // List (the columns) or Viewer, one viewer's name and one answer, for the
+    // "gaji korang berapa?" segment. Names are typed by the seller from the
+    // comments, held in memory only, never saved and never in the live report.
+    const [budgetView, setBudgetView] = useState('list'); // 'list' | 'reveal'
+    const [viewer, setViewer] = useState('');
+    const [viewerQueue, setViewerQueue] = useState([]);
+    const [viewerDraft, setViewerDraft] = useState('');
+    // LIVE-LEADS (owner, 2026-12-20): a viewer saved as a lead, with the car and the
+    // figures they asked about. `savedLeads` lives for this Live only and feeds the
+    // after-Live list in the report; the leads themselves are in the seller's Leads.
+    // Only the seller on their own page (a signed-in profile that IS this seller), and
+    // Premium only (owner, 2026-12-20: "do not put this inside salesman Lite, only
+    // Premium"): isPremiumSalesman is the same test create_quote makes, so a seller who
+    // can save a viewer can also send them a quote. Never on Lite's basic presenter.
+    const { profile: me } = useProfile();
+    const canSaveLead = !basic && !embedded && !!sellerId && me?.id === sellerId && isPremiumSalesman(me);
+    const [savedLeads, setSavedLeads] = useState([]);
+    // LITE-TASTE (owner, 2026-12-22: "make the button visible, always"): the Lite seller on their own page
+    // has a Receipt button in the bottom nav on the Cars screen that sends a quote for the car on screen
+    // (LiteLiveQuote.jsx). It counts against the month's free quotes (my_plan_allowances, create_quote).
+    // A one-time hint points at it after LITE_QUOTE_HINT_MS (5 min) of Live. Premium uses Save lead instead.
+    const liteMine = basic && !embedded && !!sellerId && me?.id === sellerId && !isPremiumSalesman(me);
+    const { allowance: liteAllowance, reload: reloadLiteAllowance } = usePlanAllowances(liteMine);
+    const canLiteQuote = liteMine && liteAllowance?.quote_limit != null;
+    // LITE-FULL-LIVE (owner, 2026-12-22; v2 after testing: "always ask first ... under 5 minutes keep it usable"):
+    // one Live a month on Lite opens the Budget tab (with its Viewer view) for that whole Live, ONLY when the seller
+    // said yes on their page before the Live (SalesmanProfilePage.jsx asks; prop `fullLiveChosen`). On yes, the
+    // first heartbeat that lands marks this Live full in the DB (claim_full_live, migration 20261227d, in `push`
+    // below) and Budget opens, with a toast and a line in Adjust saying so. A refresh or rejoin within 10 minutes is
+    // the same Live: the DB then says full_live_now and it reopens full without asking. Once on, it stays on until the
+    // presenter closes. A full Live that ends under 5 minutes does not use up the month's one (the DB counts it).
+    // Docs, totals, salary guide, car list, colours and Save lead stay Premium.
+    const [liteFull, setLiteFull] = useState(false);
+    const fullWanted = useRef(false); // the seller said yes; claim at the next heartbeat until it lands
+    // Claim right away: try every 3 seconds (the Live row appears with the first heartbeat, about 0.6 s in) until it
+    // lands, is refused, or 2 minutes pass; the heartbeat in `push` keeps trying after that.
+    useEffect(() => {
+        if (fullWanted.current === 'done' || !liteMine || !fullLiveChosen)
+            return undefined;
+        fullWanted.current = true;
+        let tries = 0;
+        const id = setInterval(async () => {
+            tries += 1;
+            if (fullWanted.current !== true || tries > 40) {
+                clearInterval(id);
+                return;
+            }
+            const { data: r, error } = await supabase.rpc('claim_full_live');
+            if (!error && r === 'ok') {
+                clearInterval(id);
+                fullOn();
+            }
+            else if (!error && (r === 'used_up' || r === 'not_lite')) {
+                clearInterval(id);
+                fullWanted.current = false;
+            }
+        }, 3000);
+        return () => clearInterval(id);
+    }, [liteMine, fullLiveChosen]); // eslint-disable-line react-hooks/exhaustive-deps
+    const fullOn = () => {
+        if (fullWanted.current === 'done')
+            return;
+        fullWanted.current = 'done';
+        setLiteFull(true);
+        toast.success(t.fullLiveOn, { duration: 5000 });
+    };
+    useEffect(() => { if (liteMine && opensFullLive(liteAllowance))
+        fullOn(); }, [liteMine, liteAllowance]); // eslint-disable-line react-hooks/exhaustive-deps
+    const budgetOk = !basic || liteFull; // Budget + Viewer: Premium, or Lite's full Live
+    const [liteQuote, setLiteQuote] = useState(null); // null | entry from leadFromCar()
+    const [liteHint, setLiteHint] = useState(false);
+    const [leadAsk, setLeadAsk] = useState(null); // null | { handle, entry }
+    const [leadSaving, setLeadSaving] = useState(false);
+    const pickBudgetVariant = (n, variantId) => setBudgetPick((p) => ({ ...p, [n]: variantId }));
+    const [report, setReport] = useState(null); // null = presenting; {loading} | result
+    // Back while presenting asks first (a stray swipe must not end a live),
+    // then ends it the same way the X does: the report shows, and Back again
+    // closes. finish is declared below; the callback only runs on a gesture.
+    useModalHistory(!embedded && !report, () => finish(), { isDirty: () => true });
+    useModalHistory(!embedded && !!report, onClose);
+    // Back closes the photo first, then (asking) the live.
+    useModalHistory(!embedded && photoFull, () => setPhotoFull(false));
+    useModalHistory(!embedded && confirmEnd, () => setConfirmEnd(false));
+    useModalHistory(!embedded && !!leadAsk, () => setLeadAsk(null));
+    const rememberRebate = (key) => { rebatePrev.current[key] = rebates[key] ?? ''; };
+    const checkRebate = (key, listPrice) => {
+        const n = Number(rebates[key]) || 0;
+        if (rebateNeedsAsk(listPrice, n) && rebatePrev.current[key] !== rebates[key]) {
+            setRebateAsk({ key, price: Number(listPrice) || 0, value: n });
+        }
+    };
+    const undoRebate = () => {
+        setRebateAsk((a) => {
+            if (a) {
+                const back = rebatePrev.current[a.key] ?? '';
+                setRebates((r) => { const n = { ...r }; if (back === '')
+                    delete n[a.key];
+                else
+                    n[a.key] = back; return n; });
+            }
+            return null;
+        });
+    };
+    useModalHistory(!embedded && !!rebateAsk, undoRebate);
+    // Back = leave the rate as typed (the inline warning still shows).
+    useModalHistory(!embedded && !!rateAsk, () => setRateAsk(null));
+    useModalHistory(!embedded && flatNotice, () => closeFlatNotice(false));
+    useModalHistory(!embedded && pickOpen, () => setPickOpen(false));
+    // Back closes the Settings pop-up, never the live.
+    useModalHistory(!embedded && adjustOpen, () => setAdjustOpen(false));
+    useModalHistory(!embedded && budgetSetOpen, () => setBudgetSetOpen(false));
+    // Presenter language, separate from the app's (liveCopy.js).
+    const { i18n } = useTranslation();
+    // `initialLang` lets a host page (the /for-salesmen demo) start it in its own language.
+    const [lang, setLang] = useState(() => (initialLang === 'ms' || initialLang === 'en' ? initialLang : initialLiveLang(i18n.language)));
+    // Accent colour: the seller's pick, kept readable for white text (liveAccent.js).
+    const [accentPick, setAccentPick] = useState(initialLiveAccent);
+    const pickAccent = (hex) => { setAccentPick(hex); if (!embedded)
+        saveLiveAccent(hex); };
+    // The seller's own comment line, remembered per device (liveCopy.js ctaLine).
+    const [ctaCustom, setCtaCustom] = useState(() => (embedded ? '' : initialLiveCta()));
+    const changeCta = (v) => { const next = v.slice(0, CTA_MAX); setCtaCustom(next); if (!embedded)
+        saveLiveCta(next); };
+    // "Link in bio" under the comment line, on unless switched off (liveCopy.js).
+    const [bioOn, setBioOn] = useState(() => (embedded ? true : initialLiveBio()));
+    const changeBio = (on) => { setBioOn(on); if (!embedded)
+        saveLiveBio(on); };
+    // Dark stage style (LIVE-DARK): a skin over the same screens, Premium only, off until picked.
+    const [darkPick, setDarkPick] = useState(() => (embedded ? false : initialLiveDark()));
+    const dark = darkPick && !basic;
+    const theme = accentTheme((!basic && accentPick) || (dark ? STUDIO_ACCENT : DEFAULT_ACCENT));
+    const changeDark = (on) => { setDarkPick(on); if (!embedded)
+        saveLiveDark(on); };
+    // LIVE-CLASSIC-2: the Classic stage in dark (default) or light, per device (Adjust > Look).
+    // An embedded demo sits on a white marketing page: light.
+    const [classicTheme, setClassicTheme] = useState(() => (embedded ? 'light' : initialClassicTheme()));
+    const changeClassicTheme = (v) => { setClassicTheme(v); if (!embedded)
+        saveClassicTheme(v); };
+    // One-tap look switch on the stage itself (owner, 2026-12-04): Classic's top bar and the
+    // Drevo Live viewer card carry it on desktop; the phone has no room, so there it is the
+    // first row of Adjust. Premium only (Lite has no Look), never on the marketing demo.
+    const canLook = !basic && !embedded;
+    // The seller's standing offer (free extras), remembered per device (liveCopy.js).
+    const [offer, setOffer] = useState(() => (embedded ? '' : initialLiveOffer()));
+    const changeOffer = (v) => { const next = v.slice(0, OFFER_MAX); setOffer(next); if (!embedded)
+        saveLiveOffer(next); };
+    // LIVE-GIFTS: free gifts ticked per car, shown under the car (liveGifts.jsx). Drive only.
+    const [giftMap, setGiftMap] = useState(() => (embedded ? {} : initialLiveGifts()));
+    useEffect(() => { if (!embedded)
+        saveLiveGifts(giftMap); }, [giftMap, embedded]);
+    const flipGift = (id, key) => setGiftMap((m) => toggleGift(m, id, key));
+    const giftsEveryVariant = (carId, list) => setGiftMap((m) => giftsToAll(m, carId, list));
+    const t = LIVE_COPY[lang];
+    const toggleLang = () => setLang((l) => { const next = l === 'ms' ? 'en' : 'ms'; if (!embedded)
+        saveLiveLang(next); return next; });
+    const startedAt = useRef(new Date());
+    // LITE-TASTE: the hint shows once per device, LITE_QUOTE_HINT_MS after the Live opened.
+    useEffect(() => {
+        if (!canLiteQuote || liteQuoteHintSeen())
+            return undefined;
+        const wait = Math.max(0, LITE_QUOTE_HINT_MS - (Date.now() - startedAt.current.getTime()));
+        const id = setTimeout(() => setLiteHint(true), wait);
+        return () => clearTimeout(id);
+    }, [canLiteQuote]);
+    const touchX = useRef(null);
+    const fitRef = useRef(null);
+    // Desktop: magnify the phone-sized stage to fill the screen height (see the
+    // note above the styles). null = phone/tablet, the stage sizes itself.
+    const [deskZoom, setDeskZoom] = useState(null);
+    // Full screen (desktop): hides the browser's tabs and address bar so the
+    // stage the camera films gets that height too. The zoom follows on resize.
+    const canFull = !embedded && typeof document !== 'undefined' && !!document.fullscreenEnabled;
+    const [isFull, setIsFull] = useState(false);
+    useEffect(() => {
+        if (!canFull)
+            return undefined;
+        const on = () => setIsFull(!!document.fullscreenElement);
+        document.addEventListener('fullscreenchange', on);
+        return () => document.removeEventListener('fullscreenchange', on);
+    }, [canFull]);
+    const toggleFull = () => {
+        if (document.fullscreenElement)
+            document.exitFullscreen?.().catch(() => { });
+        else
+            document.documentElement.requestFullscreen?.().catch(() => { });
+    };
+    const [deskW, setDeskW] = useState(DESK_W);
+    const hasList = !basic && !embedded && listings.length >= 3;
+    useEffect(() => {
+        if (embedded || typeof window === 'undefined' || !window.matchMedia)
+            return undefined;
+        const mq = window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
+        const update = () => {
+            if (!mq.matches) {
+                setDeskZoom(null);
+                setGutter(0);
+                return;
+            }
+            const vw = window.innerWidth;
+            const zh = window.innerHeight / STAGE_H;
+            // The car list takes a column on the right only while the stage still gets its width beside it.
+            const side = !hasList ? 0 : !listFolded && (vw - RAIL_W) / zh >= DESK_MIN_W ? RAIL_W : FOLD_W;
+            const z = Math.min(zh, (vw - side) / DESK_MIN_W);
+            setDeskZoom(z);
+            setDeskW(Math.round(Math.max(DESK_MIN_W, Math.min(DESK_MAX_W, (vw - side) / z))));
+            setGutter(side);
+        };
+        update();
+        window.addEventListener('resize', update);
+        mq.addEventListener?.('change', update);
+        return () => { window.removeEventListener('resize', update); mq.removeEventListener?.('change', update); };
+    }, [embedded, hasList, listFolded]);
+    // Fit the Cars screen to the stage: a seller cannot scroll mid-pitch, and a
+    // phone filming a monitor cannot see below the fold. Shrinks to 80% at most
+    // on a phone, 65% on desktop (any smaller and the camera cannot read it),
+    // then lets the page scroll.
+    // Budget fits the same way: its cars page, they never scroll (2026-10-24).
+    // Style is set directly so the measurement never costs a re-render.
+    const fit = useRef(() => { });
+    fit.current = () => {
+        // Desktop goes to 65%: the stage is magnified to the screen and its figures
+        // are drawn large, so 65% still reads on camera; the owner wants it never
+        // to scroll (2026-10-24).
+        const MIN = deskZoom ? 0.65 : 0.8;
+        const el = fitRef.current;
+        const body = el?.parentElement;
+        if (!el || !body)
+            return;
+        el.style.zoom = '1';
+        if (mode === 'docs')
+            return;
+        const pad = parseFloat(getComputedStyle(body).paddingTop) * 2 || 0;
+        const avail = body.clientHeight - pad;
+        const need = el.offsetHeight;
+        if (need > avail && avail > 0) {
+            // Shrinking widens the columns, which makes aspect-ratio boxes (the
+            // photo) taller, so one measurement undershoots: step down until
+            // nothing spills, never under the floor.
+            let z = Math.max(MIN, avail / need);
+            el.style.zoom = String(z);
+            while (z > MIN && body.scrollHeight > body.clientHeight) {
+                z = Math.max(MIN, z - 0.01);
+                el.style.zoom = String(z);
+            }
+            // Wider columns also unwrap long names, so the first guess can land
+            // smaller than needed: grow back while nothing spills.
+            while (z < 1 && body.scrollHeight <= body.clientHeight) {
+                z = Math.min(1, z + 0.01);
+                el.style.zoom = String(z);
+            }
+            if (body.scrollHeight > body.clientHeight && z > MIN) {
+                z = Math.max(MIN, z - 0.01);
+                el.style.zoom = String(z);
+            }
+        }
+    };
+    useLayoutEffect(() => { fit.current(); });
+    useEffect(() => {
+        const body = fitRef.current?.parentElement;
+        if (!body || typeof ResizeObserver === 'undefined')
+            return undefined;
+        const ro = new ResizeObserver(() => fit.current());
+        ro.observe(body);
+        document.fonts?.ready?.then(() => fit.current());
+        return () => ro.disconnect();
+    }, [report]);
+    // Every model card's variants loaded once, up front: a flip never waits on the database.
+    const modelCardIds = listings.filter((c) => c.is_model_card).map((c) => c.id).join(',');
+    useEffect(() => { preloadNewCarInfos(modelCardIds ? modelCardIds.split(',') : []); }, [modelCardIds]);
+    const car = listings[idx] || null;
+    // Variants of a model card. The info is checked against the car on screen so
+    // the render right after a swipe never prices this car off the last one.
+    const rawInfo = useNewCarInfo(car?.is_model_card ? car.id : null);
+    const carInfo = rawInfo && car && rawInfo.brand === car.brand && rawInfo.model === car.model ? rawInfo : null;
+    const { variants, current: variant, choose: chooseVariant } = useNewCarVariant(car?.id, carInfo);
+    // Every model card's variants, for the Budget tab (budgetCars, below).
+    // Also read while Adjust > Rebates is open: it lists one box per variant.
+    const needInfos = mode === 'budget' || (adjustOpen && adjustTab === 'rebates');
+    const cardInfos = useNewCarInfos(needInfos ? listings.filter((c) => c.is_model_card).map((c) => c.id) : []);
+    // COLOUR-1 (owner, 2026-12-05): a model card's colour palette. Our table (new_car_colours) is the
+    // default; the seller can type their own extra per colour (Adjust > Colours), kept on the device like a
+    // rebate. The pick is for THIS live only. The colour's extra is added to the car's price, so the loan,
+    // monthly and insurance estimate all follow it. No rows for a model = no palette.
+    const [colourPick, setColourPick] = useState({});
+    const [colourExtras, setColourExtras] = useState(() => (embedded ? {} : loadColourExtras()));
+    useEffect(() => { if (!embedded)
+        saveColourExtras(colourExtras); }, [colourExtras, embedded]);
+    const colourRows = useModelColours(!basic && car?.is_model_card ? car.brand : null, car?.model);
+    // A colour with no photo is left out when the model has photos for others (owner, 2026-12-08): picking
+    // it showed the model's cover photo, which is another colour (e.MAS 5 Moonstone White showed Marble Cream).
+    const palette = !basic && car?.is_model_card && variant ? withPhotoOnly(coloursFor(colourRows, variant.variant)) : [];
+    const pickedColour = palette.find((r) => r.colour === colourPick[car?.id]) || null;
+    const colourPlus = pickedColour ? colourExtra(pickedColour, colourExtras) : 0;
+    const shown = car && variant
+        ? { ...car, _variantId: variant.model_id, selling_price: (Number(variant.price) || 0) + colourPlus, variant: variant.variant, transmission: variant.transmission || car.transmission,
+            _colour: pickedColour?.colour || null, _colourPlus: colourPlus }
+        : car;
+    // One rebate box per car, and per VARIANT on a model card (rebateKey).
+    const rk = rebateKey(shown);
+    const carGifts = !basic && car ? giftsFor(giftMap, rk) : [];
+    // IDEA-62: what the live was really about, for the report. Time each car is
+    // on the Cars screen, and the variant / colour chips tapped while it is up.
+    // In memory only, for this live; never saved, never sent anywhere.
+    const screenMs = useRef(new Map());
+    const chipPicks = useRef(new Map());
+    const onScreen = useRef({ id: null, since: 0 });
+    const flushScreen = useCallback(() => {
+        const cur = onScreen.current;
+        if (cur.id)
+            screenMs.current.set(cur.id, (screenMs.current.get(cur.id) || 0) + (Date.now() - cur.since));
+        onScreen.current = { id: cur.id, since: Date.now() };
+    }, []);
+    const screenCarId = !embedded && !report && mode === 'cars' && !document.hidden ? (car?.id || null) : null;
+    useEffect(() => {
+        flushScreen();
+        onScreen.current = { id: screenCarId, since: Date.now() };
+    }, [screenCarId, flushScreen]);
+    useEffect(() => {
+        if (embedded)
+            return undefined;
+        // A hidden tab is not on stream: stop the clock while it is away.
+        const onVis = () => { flushScreen(); if (document.hidden)
+            onScreen.current = { id: null, since: Date.now() };
+        else if (screenCarId)
+            onScreen.current = { id: screenCarId, since: Date.now() }; };
+        document.addEventListener('visibilitychange', onVis);
+        return () => document.removeEventListener('visibilitychange', onVis);
+    }, [embedded, screenCarId, flushScreen]);
+    const countPick = (id, key) => {
+        const row = chipPicks.current.get(id) || { variants: 0, colours: 0 };
+        chipPicks.current.set(id, { ...row, [key]: row[key] + 1 });
+    };
+    const lastVariant = useRef({ car: null, v: null });
+    useEffect(() => {
+        const prev = lastVariant.current;
+        const v = variant?.model_id || null;
+        if (car?.id && prev.car === car.id && prev.v && v && prev.v !== v)
+            countPick(car.id, 'variants');
+        lastVariant.current = { car: car?.id || null, v };
+    }, [car?.id, variant?.model_id]);
+    const pickedColourName = colourPick[car?.id] || null;
+    const lastColour = useRef({ car: null, c: null });
+    useEffect(() => {
+        const prev = lastColour.current;
+        if (car?.id && prev.car === car.id && pickedColourName && prev.c !== pickedColourName)
+            countPick(car.id, 'colours');
+        lastColour.current = { car: car?.id || null, c: pickedColourName };
+    }, [car?.id, pickedColourName]);
+    const phoneText = fmtPhone(sellerPhone);
+    const contact = !embedded && (sellerName || phoneText)
+        ? { name: (sellerName || '').trim(), phone: phoneText, photo: sellerPhoto || null } : null;
+    // One row of chips on a phone: the words every variant shares are dropped.
+    const variantChips = shortVariantNames(variants.map((v) => v.variant));
+    // What this variant adds over the next cheaper one, for the seller to read
+    // out ("AV dapat 360 camera"). A strip on the photo: no extra height.
+    const extras = !basic && variants.length > 1 && variant ? variantExtras(variants, variant) : null;
+    const extrasOver = extras?.over ? variantChips[variants.findIndex((v) => v.variant === extras.over)] || extras.over : null;
+    // LIVE-CLASSIC-2: the title names the variant by its short chip name on a model card ("Ativa AV").
+    const titleVar = variants.length > 1 ? variantChips[variants.findIndex((v) => v.model_id === variant?.model_id)] || null : shown?.variant || null;
+    // The (i) beside the spec line shows what this variant adds; the (i) by the salary line shows the small print.
+    const [showExtras, setShowExtras] = useState(false);
+    const [noteInfo, setNoteInfo] = useState(false);
+    // COLOUR-PHOTO (owner, 2026-12-08): a picked colour with its own photo (console > New car prices)
+    // goes first, so both stage looks (Classic + Drevo Live) show the car in that colour. No photo for
+    // that colour = the model's photos as before. Premium only: the palette is empty on the basic presenter.
+    const colourImg = pickedColour?.image_url || null;
+    const carImages = Array.isArray(car?.images) ? car.images.filter(Boolean) : [];
+    const images = colourImg ? [colourImg, ...carImages.filter((u) => u !== colourImg)] : carImages;
+    const nImages = images.length;
+    useEffect(() => { if (colourImg)
+        setImgIdx(0); }, [colourImg]);
+    // Every colour photo of the car on screen, ahead of the taps.
+    const colourPhotos = palette.map((r) => r.image_url).filter(Boolean).join(' ');
+    useEffect(() => { if (colourPhotos)
+        colourPhotos.split(' ').forEach(preload); }, [colourPhotos]);
+    const stepPhoto = useCallback((d) => {
+        if (nImages > 1)
+            setImgIdx((i) => (i + d + nImages) % nImages);
+    }, [nImages]);
+    // Fetch this car's photos ahead of the taps, plus the first photo of the
+    // cars either side, so swiping shows a photo that is already downloaded.
+    useEffect(() => {
+        if (!listings.length)
+            return;
+        const pics = (c) => (Array.isArray(c?.images) ? c.images.filter(Boolean) : []);
+        pics(listings[idx]).slice(0, 12).forEach(preload);
+        preload(pics(listings[(idx + 1) % listings.length])[0]);
+        preload(pics(listings[(idx - 1 + listings.length) % listings.length])[0]);
+    }, [idx, listings]);
+    // And, once the first car is up, every car's FIRST photo: the car list and
+    // the Budget screen jump past the neighbours, and the photo sat blank while
+    // it downloaded (seen in the 2026-10-25 recording). Not in the embedded demo.
+    useEffect(() => {
+        if (embedded || listings.length < 3)
+            return undefined;
+        const tm = setTimeout(() => {
+            listings.forEach((c) => preload(Array.isArray(c?.images) ? c.images.find(Boolean) : null));
+        }, 1500);
+        return () => clearTimeout(tm);
+    }, [listings, embedded]);
+    // price = asking, net = what the loan is worked from (asking - rebate).
+    const { price, rebate, net } = netPrice(shown, rebates);
+    // This car's rate group, its rate and how it was quoted.
+    const rateGroup = isLocalNew(shown) ? 'local' : 'std';
+    const { rate, basis, own: ownRate } = rateOf(shown);
+    // Typing on the Rate line: digits and one dot, capped like Adjust; empty
+    // drops this car back onto its group's rate.
+    const typeCarRate = (v) => {
+        const clean = clampRateInput(v.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1').slice(0, 5));
+        setCarRates((m) => {
+            const next = { ...m };
+            if (clean === '')
+                delete next[car.id];
+            else
+                next[car.id] = { r: clean, b: m[car.id]?.b || rates[rateGroup].basis };
+            return next;
+        });
+    };
+    // Insurance for a car: typed figure first, else the tariff estimate off the
+    // price before rebate (the car's value) and its engine cc (a model card's
+    // cc is on the picked variant). null = no cc (EV / not filled): tap to type.
+    const insFor = (c, value, cc, variantId, listed) => {
+        const typed = insTyped[insKey(c, variantId)];
+        // A typed figure is the premium BEFORE NCD (owner, 2026-10-31: the NCD row
+        // must never disappear). The seller cannot know a viewer's NCD before the
+        // live, so the viewer's pick takes it off the typed figure too.
+        if (typed !== undefined && typed !== '')
+            return Math.round(Math.max(0, Number(typed) || 0) * (1 - (Number(ncd) || 0) / 100));
+        // A premium published on the dealer's price list for this variant (new_car_models.specs.insurance_est,
+        // before NCD) beats our tariff estimate; the seller's typed figure still beats both.
+        const fixed = Number(listed);
+        if (fixed > 0)
+            return Math.round(fixed * (1 - (Number(ncd) || 0) / 100));
+        const est = motorPremium({ sumInsured: value, cc, ncd, region: insuranceRegion(c?.state) });
+        return est ? est.total : null;
+    };
+    const insK = insKey(car, variant?.model_id);
+    const insIsTyped = (insTyped[insK] ?? '') !== '';
+    const ins = insFor(car, price, variant?.specs?.engine_cc ?? car?.engine_cc, variant?.model_id, variant?.specs?.insurance_est);
+    const insAmt = ins || 0;
+    // Brands present (list order) and the ones shown (never none).
+    const brands = orderedBrands(listings, []);
+    const shownBrands = brands.filter((b) => !hiddenBrands.includes(b));
+    const focusOn = shownBrands.length > 0 && shownBrands.length < brands.length;
+    const visBrands = focusOn ? shownBrands : brands;
+    const walk = walkOrder(listings, focusOn ? hiddenBrands : []);
+    const walkKey = walk.join(',');
+    const go = useCallback((d) => {
+        setIdx((i) => {
+            const order = walkKey ? walkKey.split(',').map(Number) : [];
+            const at = order.indexOf(i);
+            return at < 0 ? 0 : order[(at + d + order.length) % order.length];
+        });
+        setDir(d);
+        setImgIdx(0);
+        setPhotoFull(false);
+        setDepEdit(false);
+        setRebateEdit(false);
+        setInsEdit(false);
+        setRateEdit(false);
+    }, [walkKey]);
+    // Arranging renumbers the cars: keep the same CAR on screen, at its new #N.
+    const curIdRef = useRef(null);
+    useEffect(() => { curIdRef.current = listings[idx]?.id ?? null; }, [idx]); // eslint-disable-line react-hooks/exhaustive-deps
+    const orderKey = listings.map((c) => c.id).join(',');
+    useEffect(() => {
+        const at = listings.findIndex((c) => c.id === curIdRef.current);
+        if (at >= 0)
+            setIdx(at);
+    }, [orderKey]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Hiding the brand on screen moves to the first car still on show.
+    useEffect(() => {
+        if (!walk.length || walk.includes(idx))
+            return;
+        setIdx(walk[0]);
+        setImgIdx(0);
+    }, [walkKey]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Straight to car i, sliding in from the side it sits on.
+    const goTo = useCallback((i) => {
+        setMode('cars');
+        setPickOpen(false);
+        setPickQ('');
+        if (i === idx || i < 0 || i >= listings.length)
+            return;
+        setDir(i > idx ? 1 : -1);
+        setIdx(i);
+        setImgIdx(0);
+        setPhotoFull(false);
+        setDepEdit(false);
+        setRebateEdit(false);
+        setInsEdit(false);
+        setRateEdit(false);
+    }, [idx, listings.length]);
+    // Exit: a live of a minute or more ends on its report; a peek just closes.
+    const finish = useCallback(async () => {
+        const endedAt = new Date();
+        if (endedAt - startedAt.current < REPORT_MIN_MS || !slug) {
+            onClose();
+            return;
+        }
+        flushScreen();
+        onScreen.current = { id: null, since: Date.now() };
+        setReport({ loading: true });
+        const since = startedAt.current.toISOString();
+        const [ev, ld, pq] = await Promise.all([
+            supabase.from('analytics_events')
+                .select('event_type,session_id,car_id,metadata')
+                .eq('salesman_slug', slug)
+                .gte('created_at', since)
+                .in('event_type', ['minipage_view', 'minipage_card_click', 'whatsapp_click'])
+                .limit(5000),
+            sellerId
+                ? supabase.from('leads').select('id', { count: 'exact', head: true })
+                    .eq('salesman_id', sellerId).gte('created_at', since)
+                : Promise.resolve({ error: true }),
+            // Loan posters made this month (loan_poster_quota counts every plan).
+            supabase.rpc('loan_poster_quota'),
+        ]).catch(() => [{ error: true }, { error: true }, { error: true }]);
+        const events = ev.error ? [] : ev.data;
+        const focus = liveFocus({ screenMs: screenMs.current, picks: chipPicks.current, events, listings });
+        setReport({
+            ...liveReport({
+                events,
+                newLeads: ld.error ? undefined : ld.count,
+                listings, startedAt: startedAt.current, endedAt,
+            }),
+            eventsFailed: !!ev.error,
+            liveMs: endedAt - startedAt.current, // LITE-TASTE: the Live Quote intro needs LITE_QUOTE_INTRO_MS (5 min)
+            focus,
+            focusStep: focus ? focusNextStep({ postersThisMonth: pq && !pq.error && pq.data ? Number(pq.data.used) : null, canPoster: !!panelPath }) : null,
+        });
+    }, [slug, sellerId, listings, onClose, flushScreen, panelPath]);
+    // Overlay rules 1+2: portalled, body scroll locked while open.
+    useEffect(() => {
+        if (embedded)
+            return undefined;
+        document.body.style.overflow = 'hidden';
+        return () => { document.body.style.overflow = ''; };
+    }, [embedded]);
+    // Keyboard for a laptop running LIVE Studio: arrows swipe, Esc closes.
+    useEffect(() => {
+        if (embedded)
+            return undefined;
+        const onKey = (e) => {
+            if (e.target?.tagName === 'INPUT')
+                return;
+            if (report) {
+                if (e.key === 'Escape')
+                    onClose();
+                return;
+            }
+            if (photoFull) {
+                if (e.key === 'Escape')
+                    setPhotoFull(false);
+                else if (e.key === 'ArrowRight')
+                    stepPhoto(1);
+                else if (e.key === 'ArrowLeft')
+                    stepPhoto(-1);
+                return;
+            }
+            if (flatNotice) {
+                if (e.key === 'Escape')
+                    closeFlatNotice(false);
+                return;
+            }
+            if (rateAsk) {
+                if (e.key === 'Escape')
+                    setRateAsk(null);
+                return;
+            }
+            if (rebateAsk) {
+                if (e.key === 'Escape')
+                    undoRebate();
+                return;
+            }
+            if (confirmEnd) {
+                if (e.key === 'Escape')
+                    setConfirmEnd(false);
+                return;
+            }
+            // Type a number, then Enter: the car viewers asked for by its #N.
+            if (!basic && !adjustOpen && !budgetSetOpen && /^[0-9]$/.test(e.key)) {
+                setTypedNo((v) => (v + e.key).replace(/^0+/, '').slice(-3));
+                return;
+            }
+            if (typedNo && e.key === 'Enter') {
+                e.preventDefault();
+                goTo(Number(typedNo) - 1);
+                setTypedNo('');
+                return;
+            }
+            if (typedNo && (e.key === 'Escape' || e.key === 'Backspace')) {
+                setTypedNo(e.key === 'Escape' ? '' : typedNo.slice(0, -1));
+                return;
+            }
+            if (e.key === 'Escape' && pickOpen) {
+                setPickOpen(false);
+                return;
+            }
+            if (e.key === 'Escape') {
+                if (adjustOpen)
+                    setAdjustOpen(false);
+                else if (budgetSetOpen)
+                    setBudgetSetOpen(false);
+                else
+                    setConfirmEnd(true);
+            }
+            else if (mode !== 'cars')
+                return;
+            else if (e.key === 'ArrowRight')
+                go(1);
+            else if (e.key === 'ArrowLeft')
+                go(-1);
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [go, goTo, typedNo, pickOpen, onClose, report, mode, embedded, photoFull, stepPhoto, confirmEnd, rebateAsk, rateAsk, flatNotice, adjustOpen, budgetSetOpen, basic]);
+    // A typed number nobody confirmed clears itself.
+    useEffect(() => {
+        if (!typedNo)
+            return undefined;
+        const tm = setTimeout(() => setTypedNo(''), 3000);
+        return () => clearTimeout(tm);
+    }, [typedNo]);
+    // Keep the car on screen in view in the list.
+    useEffect(() => {
+        pickListRef.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' });
+    }, [idx, pickOpen, gutter]);
+    // A live runs 30-60 minutes; a phone that dims and locks mid-pitch kills it.
+    useEffect(() => {
+        if (embedded)
+            return undefined;
+        let lock = null;
+        const acquire = async () => {
+            try {
+                lock = await navigator.wakeLock?.request('screen');
+            }
+            catch { /* unsupported / denied */ }
+        };
+        acquire();
+        const onVis = () => { if (document.visibilityState === 'visible')
+            acquire(); };
+        document.addEventListener('visibilitychange', onVis);
+        return () => {
+            document.removeEventListener('visibilitychange', onVis);
+            try {
+                lock?.release();
+            }
+            catch { /* ignore */ }
+        };
+    }, [embedded]);
+    // Tell the mini page which car is on screen. Debounced so flicking through
+    // five cars is one write; heartbeat keeps the 10-minute window open; closing
+    // clears it. Errors are ignored on purpose: the presenter must keep working
+    // even if the sync is down (or before migration 20261003a is applied).
+    // The report screen means the live is over: stop pinning the car right away.
+    const carId = report || embedded ? null : (car?.id || null);
+    useEffect(() => {
+        if (report && !embedded)
+            supabase.rpc('set_live_listing', { p_listing_id: null }).then(() => { }, () => { });
+    }, [report, embedded]);
+    const liveWarned = useRef(false);
+    const liveToken = useRef(null); // for the End sent on pagehide (LIVE-LOG)
+    useEffect(() => {
+        if (!carId)
+            return undefined;
+        // A refused heartbeat used to be swallowed: if the seller's login had
+        // expired mid-live, the call ran as a guest, was refused (18 times on
+        // 2026-11-01) and the page never showed "Live now", with no sign of it.
+        // Refresh the login and retry once; if it still fails, say so ONCE per live
+        // (a toast, briefly on camera, worded for the seller only).
+        const send = () => supabase.rpc('set_live_listing', { p_listing_id: carId });
+        const push = async () => {
+            try {
+                let { error } = await send();
+                if (error) {
+                    await supabase.auth.refreshSession().catch(() => { });
+                    ({ error } = await send());
+                }
+                if (error && !liveWarned.current) {
+                    liveWarned.current = true;
+                    toast.error(t.liveSyncFailed, { duration: 6000 });
+                }
+                if (!error) {
+                    liveWarned.current = false;
+                    const { data } = await supabase.auth.getSession();
+                    liveToken.current = data?.session?.access_token || null;
+                    // LITE-FULL-LIVE v2: the Live row exists now, so mark it full (the seller said yes before the Live).
+                    if (fullWanted.current === true) {
+                        const { data: r, error: e2 } = await supabase.rpc('claim_full_live');
+                        if (!e2 && r === 'ok')
+                            fullOn();
+                        else if (!e2 && (r === 'used_up' || r === 'not_lite'))
+                            fullWanted.current = false;
+                        // 'no_live' or an error: try again at the next heartbeat
+                    }
+                }
+            }
+            catch { /* network blip: the next heartbeat retries */ }
+        };
+        const first = setTimeout(push, 600);
+        const hb = setInterval(push, HEARTBEAT_MS);
+        // Back from the browser's page cache (the End on pagehide below went out):
+        // beat now, so the live reopens instead of waiting up to 4 minutes.
+        const onShow = (e) => { if (e.persisted)
+            push(); };
+        window.addEventListener('pageshow', onShow);
+        return () => { clearTimeout(first); clearInterval(hb); window.removeEventListener('pageshow', onShow); };
+    }, [carId]); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => () => {
+        if (!embedded)
+            supabase.rpc('set_live_listing', { p_listing_id: null }).then(() => { }, () => { });
+    }, [embedded]);
+    // LIVE-LOG: closing the tab or the browser never runs the cleanup above (a
+    // normal request dies with the page), so the live stayed open in the history
+    // until it timed out. On pagehide send End as a keepalive request, which the
+    // browser finishes after the page is gone. Needs the token synchronously, so
+    // the heartbeat keeps a copy. Not on visibilitychange: a seller switching to
+    // the TikTok app on the same phone is still live.
+    useEffect(() => {
+        if (embedded)
+            return undefined;
+        const onHide = () => {
+            const token = liveToken.current;
+            if (!token)
+                return;
+            try {
+                fetch(`${SUPABASE_URL}/rest/v1/rpc/set_live_listing`, {
+                    method: 'POST',
+                    keepalive: true,
+                    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ p_listing_id: null }),
+                }).catch(() => { });
+            }
+            catch { /* unsupported: the 10-minute timeout closes it */ }
+        };
+        window.addEventListener('pagehide', onHide);
+        return () => window.removeEventListener('pagehide', onHide);
+    }, [embedded]);
+    const onTouchStart = (e) => { touchX.current = e.touches[0].clientX; };
+    const onTouchEnd = (e) => {
+        if (touchX.current == null)
+            return;
+        const dx = e.changedTouches[0].clientX - touchX.current;
+        touchX.current = null;
+        if (Math.abs(dx) > 50)
+            go(dx < 0 ? 1 : -1);
+    };
+    if (!car)
+        return null;
+    // Typed deposit, 0 included: "no deposit" is the most-asked question on a live.
+    // A deposit at or above the price stays on screen as typed and the loan
+    // reads zero; it used to drop the row and quietly fall back to 10%, so the
+    // box and the working showed two different deposits.
+    // Chips: the typed amount first, then None, then the percentages.
+    const custom = customDown === '' ? null : Math.max(0, Number(customDown) || 0);
+    const rows = [
+        ...(custom !== null ? [{ key: 'c', down: custom, custom: true }] : []),
+        { key: 0, down: 0 },
+        ...DOWN_ROWS.map((pct) => ({ key: pct, down: net * pct / 100 })),
+    ];
+    const financeable = net > 0;
+    const highValue = price > HIGH_VALUE_THRESHOLD;
+    const rateFor = (y) => eirForTenure(rate, basis, y);
+    const monthlyFor = (down, y) => monthlyPayment(net + insAmt - down, rateFor(y), y * 12);
+    const picked = rows.find((r) => r.key === pick.row) || rows.find((r) => r.key === DEFAULT_DOWN);
+    // Typing in the first chip picks it as soon as there is a number. Leaving it
+    // empty, or typing 0, means no deposit: that is the None chip.
+    const typeDeposit = (v) => {
+        const d = String(v).replace(/\D/g, '').slice(0, 7);
+        setCustomDown(d);
+        if (d !== '')
+            setPick((p) => ({ ...p, row: 'c' }));
+    };
+    const closeDeposit = () => {
+        setDepEdit(false);
+        if (!(Number(customDown) > 0)) {
+            setCustomDown('');
+            setPick((p) => (p.row === 'c' ? { ...p, row: 0 } : p));
+        }
+    };
+    const loanAmt = Math.max(0, net + insAmt - picked.down);
+    const noLoan = financeable && loanAmt <= 0;
+    // Only the tenures a bank gives on a car this age (liveMaths.tenuresFor);
+    // [] = too old for a car loan. Longest first, like the poster.
+    const tenures = tenuresFor(TENURES, shown);
+    const tenuresDesc = [...tenures].reverse();
+    const tenureCapped = tenures.length > 0 && maxTenureYears(shown) < MAX_TENURE_YEARS;
+    const pickYears = tenures.includes(pick.years) ? pick.years
+        : tenures.includes(DEFAULT_TENURE) ? DEFAULT_TENURE : tenures[tenures.length - 1];
+    const canLoan = financeable && !noLoan && tenures.length > 0;
+    const answer = canLoan ? monthlyFor(picked.down, pickYears) : 0;
+    const salary = salaryGuide(answer);
+    const totals = canLoan ? loanTotals(loanAmt, rateFor(pickYears), pickYears * 12) : null;
+    const rateWarn = canLoan ? rateWarning(rate, basis, pickYears) : null;
+    // Budget mode. "pay" runs the 35% rule backwards; the line under the input
+    // always prints that rule, the same way the tenure pick does.
+    const amount = Math.max(0, Number(budgetAmount) || 0);
+    const budgetOn = amount > 0;
+    const payMode = budgetKind === 'pay' && budgetOn;
+    const commit = payMode ? Math.max(0, Number(budgetCommit) || 0) : 0;
+    // Pay mode: 35% of pay minus commitments, which can be 0 (no comfortable room
+    // left; the cars still get a tight / heavy verdict).
+    const maxMonthly = budgetKind === 'pay' ? maxMonthlyFromPay(amount, commit) : (amount || null);
+    const digits = (v, n) => String(v).replace(/\D/g, '').slice(0, n);
+    const bDown = budgetDep === 'c' ? Math.max(0, Number(budgetCustom) || 0) : budgetDep;
+    const typeBudgetDeposit = (v) => {
+        const d = String(v).replace(/\D/g, '').slice(0, 7);
+        setBudgetCustom(d);
+        if (d !== '')
+            setBudgetDep('c');
+    };
+    const closeBudgetDeposit = () => {
+        setBudgetDepEdit(false);
+        if (!(Number(budgetCustom) > 0)) {
+            setBudgetCustom('');
+            setBudgetDep((k) => (k === 'c' ? 0 : k));
+        }
+    };
+    // A model card is priced once per variant, each named, so "fits" says WHICH
+    // X50 the budget buys, not the cheapest one under the model's name. Its cc
+    // rides along from the variant's specs so insurance is added here too.
+    const saveHidden = (next) => {
+        setHiddenBrands(next);
+        try {
+            localStorage.setItem(HIDE_BRANDS_KEY, JSON.stringify(next));
+        }
+        catch { /* private mode */ }
+    };
+    // Hide or show one brand; the last brand showing cannot be hidden.
+    const toggleBrandShown = (b) => {
+        const hide = !hiddenBrands.includes(b);
+        if (hide && visBrands.filter((x) => x !== b).length === 0)
+            return;
+        saveHidden(hide ? [...hiddenBrands.filter((x) => brands.includes(x)), b] : hiddenBrands.filter((x) => x !== b));
+    };
+    const showAllBrands = () => saveHidden([]);
+    const focusLabel = shownBrands.length === 1 ? t.brandOnly(shownBrands[0]) : t.brandsOf(shownBrands.length, brands.length);
+    // From "All brands", a tap isolates that brand (one tap to "Proton only");
+    // after that, each tap hides or shows one brand.
+    const pickBudgetBrand = (b) => (focusOn ? toggleBrandShown(b) : saveHidden(brands.filter((x) => x !== b)));
+    const budgetCars = listings.flatMap((c, i) => {
+        if (focusOn && !shownBrands.includes(brandName(c)))
+            return [];
+        const vs = c.is_model_card ? (cardInfos[c.id]?.variants || []).filter((v) => v.price != null) : [];
+        if (!vs.length)
+            return [{ ...c, _n: i + 1 }];
+        return vs.map((v) => ({
+            ...c, _n: i + 1, _variantId: v.model_id, selling_price: v.price, variant: v.variant,
+            engine_cc: v.specs?.engine_cc ?? c.engine_cc, _insEst: v.specs?.insurance_est,
+        }));
+    });
+    const budgetOpts = {
+        maxMonthly, deposit: bDown, years: budgetYears, rate, basis, rebates, rateOf,
+        extraFor: (c) => insFor(c, Number(c.selling_price) || 0, c.engine_cc, c._variantId, c._insEst) || 0,
+        // The same tenure rows the Cars screen offers this car, so the row and the
+        // car it opens show the same monthly.
+        yearsFor: (c) => { const ok = tenuresFor(TENURES, c); return ok.filter((y) => y <= budgetYears).pop() ?? ok[0] ?? 0; },
+        // "Fits at 9 years": the longer tenures this car can still take.
+        tenureOptions: TENURES,
+        maxYearsFor: (c) => Math.max(0, ...tenuresFor(TENURES, c)),
+        // Pay mode: "just above" / tight ends at a 60% DSR, not 25% over budget.
+        nearCap: payMode ? tightCapFromPay(amount, commit) : undefined,
+    };
+    // Every car once with a verdict (liveMaths budgetAll), split into the three
+    // groups the screen shows side by side: fits (dearest first), tight / just
+    // above, and over (a short list). budgetMatches only lends a model card's
+    // variants (`options`), so its row can still switch variant.
+    const matches = budgetMatches(budgetCars, budgetOpts);
+    const optionsByN = new Map([...matches.fits, ...matches.above].filter((m) => m.options).map((m) => [m.n, m.options]));
+    const allRows = budgetOn ? budgetAll(budgetCars, budgetOpts) : [];
+    const groups = { fit: [], near: [], over: [] };
+    allRows.forEach((m) => { groups[m.status].push(optionsByN.has(m.n) ? { ...m, options: optionsByN.get(m.n) } : m); });
+    // The right column pages tight and over-budget rows as one list.
+    groups.side = [...groups.near, ...groups.over];
+    // Rows per page: what fits the stage with no scroll (desktop stage vs phone).
+    const pageSize = deskZoom ? { fit: 4, side: 3 } : { fit: 3, side: 2 };
+    const pageKey = [budgetAmount, budgetCommit, budgetKind, bDown, budgetYears, visBrands.join(',')].join('|');
+    const curPage = (st) => (budgetPage.key === pageKey ? budgetPage[st] : 0);
+    const pageOf = (st) => {
+        const pages = Math.max(1, Math.ceil(groups[st].length / pageSize[st]));
+        const p = Math.min(curPage(st), pages - 1);
+        return { p, pages, rows: groups[st].slice(p * pageSize[st], (p + 1) * pageSize[st]) };
+    };
+    const nextPage = (st, pages) => setBudgetPage({
+        key: pageKey, fit: curPage('fit'), side: curPage('side'), [st]: (Math.min(curPage(st), pages - 1) + 1) % pages,
+    });
+    // Take-home pay mode: each row's commitments as a share of pay, coloured by
+    // its own band (it follows the variant a model card row is switched to).
+    const dsrFor = (monthly) => (payMode ? dsrOf(monthly, commit, amount) : null);
+    // Viewer view: the same rows, told as one answer (liveMaths revealPick).
+    const revealOn = budgetKind === 'pay' && budgetView === 'reveal';
+    // A phone stage holds one row of the ladder, the desktop stage two.
+    const reveal = revealOn && payMode ? revealPick(allRows, deskZoom ? 10 : 5) : null;
+    const addToQueue = () => {
+        const h = viewerHandle(viewerDraft);
+        if (h)
+            setViewerQueue((q) => [...q, h].slice(-20));
+        setViewerDraft('');
+    };
+    // Next viewer: their name from the queue, and a clean slate for their numbers.
+    const nextViewer = () => {
+        setViewer(viewerQueue[0] || '');
+        setViewerQueue((q) => q.slice(1));
+        setBudgetAmount('');
+        setBudgetCommit('');
+    };
+    // LIVE-LEADS: what a save keeps. On the Cars screen: the car on screen with the
+    // viewer's picks (deposit chip, tenure, NCD in the insurance). In Budget > Viewer:
+    // the car the answer named (or the one just above), with the Budget settings and
+    // the viewer's take-home pay + commitments. The same figures the stage shows.
+    const leadFromCar = () => ({
+        handle: viewer, n: idx + 1, car: shown, variantId: variant?.model_id || null,
+        monthly: canLoan ? answer : 0, deposit: picked.down, years: pickYears, rate, basis,
+        rebate, insurance: insAmt, pay: payMode ? amount : 0, commit, at: new Date().toISOString(),
+    });
+    const closeLiteHint = () => { markLiteQuoteHintSeen(); setLiteHint(false); };
+    const openLiteQuote = () => { closeLiteHint(); setLiteQuote(leadFromCar()); };
+    const leadFromReveal = () => {
+        const m = reveal?.best || reveal?.next;
+        if (!m)
+            return null;
+        const r = rateOf(m.car);
+        return {
+            handle: viewer, n: m.n, car: m.car, variantId: m.car._variantId || null,
+            monthly: m.monthly, deposit: bDown, years: m.years, rate: r.rate, basis: r.basis,
+            rebate: netPrice(m.car, rebates).rebate, insurance: budgetOpts.extraFor(m.car), pay: amount, commit,
+            at: new Date().toISOString(),
+        };
+    };
+    const openLeadSave = (entry) => {
+        if (!canSaveLead || !entry?.car)
+            return;
+        setLeadAsk({ handle: entry.handle || '', entry });
+    };
+    // LIVE-LEADS: ONE way a viewer becomes a lead on Live, used by Premium's Save lead (submitLead) and by
+    // Lite's Live quote (LiteQuoteSheet `onSaveLead`, LITE-QUOTE-LEAD, owner 2026-12-22: "it should save to leads
+    // once it's made"). Ordinary hand-added lead (liveLeadRow, src/utils/liveLeads.js), no database change; RLS lets a
+    // solo salesman add their own leads on Lite and Premium alike. The same viewer again in this Live = ONE lead,
+    // updated with the newer car and figures. `extra` rides along on the saved list (Lite: the quote message, so
+    // the report copies that link instead of making a second quote). Throws on failure; returns the lead id.
+    const saveViewerLead = async (e, extra = {}) => {
+        const row = liveLeadRow(e, { sellerId, dealerId: getDealerIdFromProfile(me), lang });
+        const existing = savedLeads.find((x) => sameViewer(x.handle, e.handle));
+        let id = existing?.id || null;
+        if (id) {
+            const { error } = await supabase.from('leads').update({
+                car_listing_id: row.car_listing_id, new_car_model_id: row.new_car_model_id ?? null,
+                car_rebate: row.car_rebate, notes: row.notes,
+            }).eq('id', id);
+            if (error)
+                throw error;
+        }
+        else {
+            const { data, error } = await supabase.from('leads').insert(row).select('id').single();
+            if (error || !data?.id)
+                throw error || new Error('no_id');
+            id = data.id;
+        }
+        setSavedLeads((l) => upsertSaved(l, { ...e, ...extra, id }));
+        return id;
+    };
+    const submitLead = async () => {
+        if (!leadAsk || leadSaving)
+            return;
+        const handle = viewerHandle(leadAsk.handle);
+        if (!handle)
+            return;
+        const e = { ...leadAsk.entry, handle };
+        setLeadSaving(true);
+        try {
+            await saveViewerLead(e);
+            setLeadAsk(null);
+            toast.success(t.savedToast(handle));
+        }
+        catch (err) {
+            console.error('saveLiveLead:', err);
+            toast.error(t.saveFailed);
+        }
+        finally {
+            setLeadSaving(false);
+        }
+    };
+    const budgetViewSwitch = budgetKind === 'pay' && (_jsxs("div", { className: "lp-chips lp-chips2 lp-ink lp-bview", role: "group", "aria-label": t.budgetViewAria, children: [_jsx("button", { type: "button", className: "lp-chip", "aria-pressed": budgetView === 'list', onClick: () => setBudgetView('list'), children: t.viewList }), _jsx("button", { type: "button", className: "lp-chip", "aria-pressed": budgetView === 'reveal', onClick: () => setBudgetView('reveal'), children: t.viewReveal })] }));
+    const budgetKindSwitch = (_jsxs("div", { className: "lp-chips lp-chips2 lp-ink lp-bkind", role: "group", "aria-label": t.budgetIs, children: [_jsx("button", { type: "button", className: "lp-chip", "aria-pressed": budgetKind === 'monthly', onClick: () => setBudgetKind('monthly'), children: t.monthlyBudget }), _jsx("button", { type: "button", className: "lp-chip", "aria-pressed": budgetKind === 'pay', onClick: () => setBudgetKind('pay'), children: t.takeHome })] }));
+    // The rate settings, one row per rate group on this live. ONE store (rates,
+    // saved per device) shown in two places: Adjust > Financing and the Budget
+    // tab's Change panel (owner, 2026-10-24), so the two can never disagree.
+    const rateRow = (g, idPrefix) => {
+        const r = rates[g];
+        return (_jsxs("div", { className: "lp-wide lp-rate", children: [_jsx("label", { htmlFor: `${idPrefix}-${g}`, children: rateGroups.length > 1 ? (g === 'local' ? t.rateLocal : t.rateOther) : t.rateLabel }), _jsxs("div", { className: "lp-rate-row", children: [_jsxs("span", { className: "lp-rate-in", children: [_jsx("input", { id: `${idPrefix}-${g}`, type: "number", inputMode: "decimal", step: "0.01", min: "0", max: RATE_MAX, value: r.eir, onChange: (e) => setRate(g, { eir: clampRateInput(e.target.value) }), onBlur: () => askIfFlat({ group: g }, r.eir, r.basis), onKeyDown: (e) => { if (e.key === 'Enter')
+                                        e.currentTarget.blur(); } }), _jsx("span", { children: "%" })] }), _jsxs("div", { className: "lp-seg", role: "group", "aria-label": t.rateQuoted, children: [_jsx("button", { type: "button", "aria-pressed": r.basis === 'eir', onClick: () => setRate(g, { basis: 'eir' }), children: "EIR" }), _jsx("button", { type: "button", "aria-pressed": r.basis === 'flat', onClick: () => setRate(g, { basis: 'flat' }), children: t.flat })] })] }), r.basis === 'flat' && (_jsx("small", { className: "lp-hint", children: t.flatHint(TENURES.map((y) => `${t.yrsShort(y)} ${fmtRate(eirForTenure(Math.max(0, Number(r.eir) || 0), 'flat', y))}%`).join(', ')) }))] }, g));
+    };
+    // Budget prices each car on its own group's rate, so its summary line names
+    // every rate in play ("4.8% / 6.5% EIR"), not just the car on the Cars screen.
+    const budgetRateText = rateGroups.map((g) => {
+        const r = rates[g];
+        return `${fmtRate(Math.max(0, Number(r.eir) || 0))}% ${r.basis === 'flat' ? t.flat : 'EIR'}`;
+    }).join(' / ');
+    // The viewer's number and commitments, shared by the phone and desktop layouts.
+    // A 5-digit take-home pay ("15000") did not fit the desktop sum line beside
+    // the commitments box; it steps down a size instead of being cut off.
+    const moneyIn = (_jsxs("label", { className: budgetAmount.length >= 5 ? 'lp-money lp-long' : 'lp-money', children: [_jsx("span", { children: "RM" }), _jsx("input", { type: "text", inputMode: "numeric", value: budgetAmount, placeholder: "0", "aria-label": budgetKind === 'pay' ? t.takeHomeAria : t.monthlyBudget, onChange: (e) => setBudgetAmount(digits(e.target.value, 6)) })] }));
+    const commitIn = (_jsxs("label", { className: "lp-money lp-money-sm", children: [_jsx("small", { children: t.commitShort }), _jsxs("span", { className: "lp-money-in", children: [_jsx("span", { children: "RM" }), _jsx("input", { type: "text", inputMode: "numeric", value: budgetCommit, placeholder: "0", "aria-label": t.commitments, onChange: (e) => setBudgetCommit(digits(e.target.value, 6)) })] })] }));
+    // The seller's settings are one line; Change opens them in a pop-up.
+    const budgetSetLine = (_jsxs("div", { className: "lp-bsetline", children: [_jsxs("span", { children: [bDown > 0 ? t.depositAmt(`RM ${fmt(bDown)}`) : t.noDeposit, " \u00B7 ", t.yearsAt(budgetYears, budgetRateText), focusOn && _jsxs(_Fragment, { children: [" \u00B7 ", _jsx("b", { children: focusLabel })] })] }), _jsx("button", { type: "button", className: "lp-bchange", onClick: () => setBudgetSetOpen(true), children: t.changeSet })] }));
+    const stLabel = (st) => (payMode ? t.dsrSt[st] : { fit: t.stFit, near: t.stNear, over: t.stOver }[st]);
+    const openFromBudget = (m) => {
+        if (m.car._variantId)
+            pickNewCarVariant(m.car.id, m.car._variantId);
+        setIdx(m.n - 1);
+        setDir(0);
+        setImgIdx(0);
+        // A "just above" car opens with the extra deposit that makes it fit.
+        const dep = bDown + (m.topUp || 0);
+        setCustomDown(dep > 0 ? String(dep) : '');
+        setPick({ row: dep > 0 ? 'c' : 0, years: m.years });
+        setDepEdit(false);
+        setMode('cars');
+    };
+    const anyHighValue = allRows.some((m) => m.status !== 'over' && m.price > HIGH_VALUE_THRESHOLD);
+    // Adjust > Rebates: how many cars have one, and the day the saved list clears.
+    const rebateCount = Object.entries(rebates)
+        .filter(([k, v]) => Number(v) > 0 && listings.some((c) => c.id === k.split(':')[0])).length;
+    // Jump to a car. Only with 3+ cars (with 2, Next already is the list).
+    // Desktop with room in the margin: the list sits there, outside the stage.
+    // Anything else: a list button in the bottom nav opens it as a sheet.
+    const canPick = !basic && !embedded && !report && listings.length >= 3;
+    const pickRail = canPick && !!deskZoom && (listFolded || gutter >= RAIL_W);
+    const pickQn = pickQ.trim().replace(/^#\s*/, '').toLowerCase();
+    // Search looks only at brands on show (a hidden brand stays hidden).
+    const pickRows = listings.map((c, i) => ({ c, i }))
+        .filter(({ c }) => arrange || visBrands.includes(brandName(c)))
+        .filter(({ c, i }) => !pickQn
+        || (/^[0-9]+$/.test(pickQn) ? String(i + 1) === pickQn : carLabel(c).toLowerCase().includes(pickQn)));
+    // Arrange shows every brand (with its eye); normal mode only the ones on show.
+    const brandRows = brandGroups(listings, []).filter((g) => arrange || visBrands.includes(g.brand));
+    const canArrange = !!onReorder;
+    // The page reorders at once and saves; a failed save puts the old order back.
+    const reorderTo = async (ids) => {
+        if (!ids)
+            return;
+        const ok = await onReorder(ids);
+        if (ok === false)
+            toast.error(t.orderFailed);
+    };
+    // The car on screen keeps its brand open, so the list always shows where you are.
+    const curBrand = car ? brandName(car) : null;
+    const isOpen = (b) => openBrands.has(b) !== (b === curBrand);
+    const toggleBrand = (b) => setOpenBrands((s) => { const n = new Set(s); if (n.has(b))
+        n.delete(b);
+    else
+        n.add(b); return n; });
+    const carText = (c, grouped) => (_jsxs("span", { className: "lp-pick-name", children: [_jsx("b", { children: [c.model, c.variant].filter(Boolean).join(' ') }), _jsx("small", { children: (grouped ? [c.year] : [c.year, c.brand]).filter(Boolean).join(' ') })] }));
+    const pickRow = (c, i, grouped = false, gRows = null) => {
+        const img = Array.isArray(c.images) ? c.images.find(Boolean) : null;
+        const thumb = _jsx("span", { className: "lp-pick-img", children: img && _jsx("img", { src: cdnImg(img, 120, 60), alt: "", loading: "lazy", decoding: "async", onError: imgFallback(img) }) });
+        if (arrange) {
+            const k = gRows ? gRows.indexOf(i) : -1;
+            return (_jsxs("div", { className: "lp-pick-row lp-pick-arr", children: [_jsxs("span", { className: "lp-badge", children: ["#", i + 1] }), carText(c, grouped), _jsx("button", { type: "button", className: "lp-brand-mv", "aria-label": t.carUp, disabled: k <= 0, onClick: () => reorderTo(moveCarIds(listings, i, -1)), children: _jsx(ChevronUp, { size: 16 }) }), _jsx("button", { type: "button", className: "lp-brand-mv", "aria-label": t.carDown, disabled: k < 0 || k >= gRows.length - 1, onClick: () => reorderTo(moveCarIds(listings, i, 1)), children: _jsx(ChevronDown, { size: 16 }) })] }, c.id || i));
+        }
+        return (_jsxs("button", { type: "button", className: "lp-pick-row", "aria-current": i === idx && mode === 'cars', onClick: () => goTo(i), children: [_jsxs("span", { className: "lp-badge", children: ["#", i + 1] }), thumb, carText(c, grouped)] }, c.id || i));
+    };
+    const stepNo = (d) => {
+        const at = walk.indexOf(idx);
+        return (at < 0 ? 0 : walk[(at + d + walk.length) % walk.length]) + 1;
+    };
+    const typedOk = typedNo && Number(typedNo) >= 1 && Number(typedNo) <= listings.length;
+    const pickBody = (_jsxs(_Fragment, { children: [_jsxs("div", { className: "lp-pick-h", children: [_jsx("b", { children: arrange ? t.arrangeTitle : t.jumpTitle }), _jsxs("span", { className: "lp-pick-acts", children: [canArrange && (_jsx("button", { type: "button", className: "lp-pick-btn", "aria-pressed": arrange, onClick: () => { setArrange((v) => !v); setPickQ(''); }, children: arrange ? t.done : _jsxs(_Fragment, { children: [_jsx(ArrowUpDown, { size: 13 }), " ", t.arrange] }) })), pickRail && !arrange && (_jsx("button", { type: "button", className: "lp-pick-btn lp-pick-ic", "aria-label": t.foldList, title: t.foldList, onClick: () => { setListFolded(true); try {
+                                    localStorage.setItem(LIST_FOLDED_KEY, '1');
+                                }
+                                catch { /* private mode */ } }, children: _jsx(EyeOff, { size: 14 }) }))] })] }), arrange ? _jsx("p", { className: "lp-pick-hint", children: t.arrangeHint }) : (_jsxs(_Fragment, { children: [focusOn && (_jsxs("button", { type: "button", className: "lp-pick-focus", onClick: showAllBrands, children: [_jsx(EyeOff, { size: 13 }), " ", _jsx("span", { children: t.focusShowing(focusLabel) }), " ", _jsx("b", { children: t.showAll })] })), _jsxs("label", { className: "lp-pick-q", children: [_jsx(Search, { size: 15 }), _jsx("input", { type: "text", value: pickQ, placeholder: t.jumpSearch, "aria-label": t.jumpSearch, onChange: (e) => setPickQ(e.target.value), onKeyDown: (e) => {
+                                    if (e.key === 'Enter' && pickRows[0]) {
+                                        goTo(pickRows[0].i);
+                                        e.currentTarget.blur();
+                                    }
+                                    if (e.key === 'Escape') {
+                                        e.stopPropagation();
+                                        setPickQ('');
+                                        e.currentTarget.blur();
+                                    }
+                                } })] })] })), _jsxs("div", { className: "lp-pick-list", ref: pickListRef, children: [(pickQn || (!arrange && brandRows.length < 2)) ? pickRows.map(({ c, i }) => pickRow(c, i)) : brandRows.map((g, gi) => {
+                        const open = arrange ? openBrands.has(g.brand) : isOpen(g.brand);
+                        const hidden = focusOn && !shownBrands.includes(g.brand);
+                        return (_jsxs("div", { className: `lp-bgrp${hidden ? ' lp-bgrp-off' : ''}`, children: [_jsxs("div", { className: "lp-brand-h", children: [_jsxs("button", { type: "button", className: "lp-brand-t", "aria-expanded": open, onClick: () => toggleBrand(g.brand), children: [_jsx(ChevronRight, { size: 15, className: "lp-brand-cv" }), _jsx("b", { children: g.brand }), _jsx("small", { children: g.rows.length })] }), arrange && (_jsxs(_Fragment, { children: [_jsx("button", { type: "button", className: "lp-brand-mv", "aria-pressed": !hidden, "aria-label": hidden ? t.brandShow(g.brand) : t.brandHide(g.brand), title: hidden ? t.brandShow(g.brand) : t.brandHide(g.brand), onClick: () => toggleBrandShown(g.brand), children: hidden ? _jsx(EyeOff, { size: 15 }) : _jsx(Eye, { size: 15 }) }), _jsx("button", { type: "button", className: "lp-brand-mv", "aria-label": t.brandUp(g.brand), disabled: gi === 0, onClick: () => reorderTo(moveBrandIds(listings, g.brand, -1)), children: _jsx(ChevronUp, { size: 16 }) }), _jsx("button", { type: "button", className: "lp-brand-mv", "aria-label": t.brandDown(g.brand), disabled: gi === brandRows.length - 1, onClick: () => reorderTo(moveBrandIds(listings, g.brand, 1)), children: _jsx(ChevronDown, { size: 16 }) })] }))] }), open && _jsx("div", { className: "lp-brand-rows", children: g.rows.map((i) => pickRow(listings[i], i, true, g.rows)) })] }, g.brand));
+                    }), !pickRows.length && _jsx("p", { className: "lp-pick-none", children: t.jumpNone })] }), pickRail && !arrange && (_jsx("p", { className: "lp-pick-f", "aria-live": "polite", children: typedNo ? _jsx("b", { children: typedOk ? t.jumpGo(typedNo) : t.jumpNoCar(typedNo) }) : t.jumpKeys }))] }));
+    // Drevo Live studio (LIVE-STUDIO): the owner's mockup layout, picked in Adjust > Look.
+    // Same state, same maths: it is handed the numbers this screen already worked out.
+    const studioOn = dark && !report;
+    const studioEl = studioOn ? (_jsx(LiveStudio, { lang: lang, t: t, desk: !!deskZoom, mode: mode, setMode: setMode, car: shown, carInfo: car?.is_model_card ? carInfo : null, variant: variant, extras: extras, n: idx + 1, images: images, imgIdx: imgIdx, price: price, rebate: rebate, net: net, financeable: financeable, working: canLoan && totals && price > 0 ? {
+            cells: [
+                ['price', _jsxs(_Fragment, { children: ["RM ", fmt(price - colourPlus)] })],
+                [insIsTyped ? 'insTyped' : 'ins', ins > 0 ? _jsxs(_Fragment, { children: ["RM ", fmt(ins)] }) : '-'],
+                ['interest', _jsxs(_Fragment, { children: ["RM ", fmt(totals.totalInterest)] })],
+                ['total', _jsxs(_Fragment, { children: ["RM ", fmt(picked.down + totals.totalRepayment)] })],
+            ],
+            how: t.totalPayHow(pickYears * 12),
+        } : null, fin: {
+            rate: { text: carRates[car?.id]?.r ?? '', placeholder: fmtRate(rates[rateGroup].eir), basis, eff: fmtRate(rate), own: ownRate,
+                onChange: typeCarRate, onBlur: () => { if (ownRate)
+                    askIfFlat({ carId: car.id }, rate, basis); },
+                setBasis: (b) => setCarRates((m) => ({ ...m, [car.id]: { r: m[car.id]?.r || String(rate), b } })),
+                warn: rateWarn === 'looksFlat' ? t.looksFlat : rateWarn ? t.aboveCap(eirCap(pickYears)) : null, flat: t.flat },
+            ins: price > 0 ? { text: insTyped[insK] ?? '', placeholder: ins > 0 ? String(Math.round(ins)) : '0', typed: insIsTyped,
+                onChange: (v) => { const d = String(v).replace(/\D/g, '').slice(0, 6); setInsTyped((m) => ({ ...m, [insK]: d })); } } : null,
+            ncd: price > 0 ? { value: ncd, set: setNcd, tiers: NCD_TIERS.map((v) => [v, ncdLabel(v)]) } : null,
+        }, ansMsg: !financeable ? (price > 0 ? (rebate >= price ? t.rebateCovers : null) : t.onRequest)
+            : noLoan ? t.depositCovers : !tenures.length ? t.tooOld(MAX_CAR_AGE_AT_END) : null, big: _jsx(RollingNumber, { value: answer, snapKey: car?.id }), answer: answer, tenuresDesc: canLoan ? tenuresDesc : [], pickYears: pickYears, onYears: (y) => setPick((p) => ({ ...p, years: y })), monthlyFor: monthlyFor, picked: picked, depRows: rows.filter((r) => !r.custom), onDeposit: (k) => { setDepEdit(false); setPick((p) => ({ ...p, row: k })); }, customDown: customDown, onTypeDeposit: typeDeposit, onCloseDeposit: closeDeposit, rebateText: rebates[rk] ?? '', onRebateFocus: () => rememberRebate(rk), onRebateBlur: () => checkRebate(rk, price), onRebate: (v) => { const d = String(v).replace(/\D/g, '').slice(0, 6); setRebates((r) => ({ ...r, [rk]: d })); }, variants: variants, pickVariant: chooseVariant, colours: palette.length > 0 ? {
+            list: palette.map((r) => ({ colour: r.colour, swatch: swatchFor(r.colour, r.hex), extra: colourExtra(r, colourExtras) })),
+            picked: pickedColour?.colour || null, plus: colourPlus,
+            pick: (name) => setColourPick((m) => ({ ...m, [car.id]: pickedColour?.colour === name ? undefined : name })),
+            plusText: t.carColourPlus(fmt(colourPlus)), stdText: t.carColourStd,
+        } : null, nextVariant: () => { const i = variants.findIndex((v) => v.model_id === variant?.model_id); const nx = variants[(i + 1) % variants.length]; if (nx)
+            chooseVariant(nx.model_id); }, onList: canPick ? () => setPickOpen(true) : null, onLead: canSaveLead ? () => openLeadSave(leadFromCar()) : null, leadLabel: t.saveLead, leadCount: savedLeads.length, canNext: listings.length > 1, onNext: () => go(1), onPrev: () => go(-1), nextN: listings.length > 1 ? stepNo(1) : null, prevN: listings.length > 1 ? stepNo(-1) : null, gifts: carGifts, onGift: basic ? null : (k) => flipGift(rk, k), offerText: offer, onOffer: changeOffer, onGiftAll: !basic && variants.length > 1 ? () => giftsEveryVariant(car.id, carGifts) : null, light: classicTheme === 'light', onTheme: () => changeClassicTheme(classicTheme === 'light' ? 'dark' : 'light'), offer: basic ? '' : offer.trim(), cta: ctaLine(basic ? '' : ctaCustom, idx + 1, t.cta(idx + 1)), bio: basic || bioOn, bioLine: t.bioLine, contact: contact, showContact: showContact, toggleContact: () => setShowContact((v) => !v), canFull: canFull, isFull: isFull, toggleFull: toggleFull, onLang: toggleLang, onAdjust: () => setAdjustOpen((v) => !v), onExit: embedded ? null : requestExit, onLook: canLook ? () => changeDark(false) : null, docsKind: docsKind, setDocsKind: setDocsKind, budget: {
+            kind: budgetKind, setKind: setBudgetKind,
+            amountText: budgetAmount, setAmount: (v) => setBudgetAmount(digits(v, 6)), amount,
+            commitText: budgetCommit, setCommit: (v) => setBudgetCommit(digits(v, 6)), commit,
+            on: budgetOn, payMode, max: maxMonthly,
+            downs: BUDGET_DOWNS, depKey: budgetDep, down: bDown, setDep: (d) => { setBudgetDepEdit(false); setBudgetDep(d); },
+            years: budgetYears, setYears: setBudgetYears,
+            viewerMode: revealOn, reveal, setView: setBudgetView,
+            viewer, setViewer: (v) => setViewer(String(v).slice(0, HANDLE_MAX)), viewerDone: () => setViewer((v) => viewerHandle(v)), nextViewer,
+            groups, open: openFromBudget, rateText: budgetRateText, pageKey,
+            note: `${t.budgetNote}${anyHighValue ? t.budgetHigh : ''}`,
+        } })) : null;
+    const screen = (_jsxs("div", { className: `lp${embedded ? ' lp-embed' : ''}${deskZoom ? ' lp-desk' : ''}${studioOn ? ' lp-studio-on' : ` lp-cl lp-cl-${classicTheme}`} lp-th-${classicTheme}`, style: { '--lp-a': theme.accent, '--lp-a2': theme.dark, '--lp-rgb': theme.rgb, paddingRight: deskZoom && !studioOn && !report && gutter ? gutter : undefined }, children: [_jsx("style", { children: GIFT_CSS }), _jsx("style", { children: `
+        .lp { position: fixed; inset: 0; z-index: 1000; background: #DEDCD8; color: #111827; font-family: var(--xd-font-body); -webkit-font-smoothing: antialiased; }
+        .lp *, .lp *::before, .lp *::after { box-sizing: border-box; }
+        /* Inputs: never under 16px (iOS zooms the page into a smaller field and
+           never zooms back, mid-live), and no number-box arrows on camera. */
+        .lp input { font-size: max(16px, 1em); }
+        .lp input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+        .lp input::-webkit-inner-spin-button, .lp input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        /* Embedded demo: fills its parent box instead of the viewport. */
+        .lp.lp-embed { position: absolute; z-index: auto; }
+        .lp-embed .lp-stage { width: 100%; }
+        /* One neutral stage, ink on white cards (owner, 2026-10-22). The seller's
+           colour (--lp-a) marks exactly three things: the #N badge, whatever is
+           selected, and the big monthly. The red corner glow (2026-10-05) and
+           the tinted rows (2026-10-13) put six colours on one screen. */
+        .lp-stage { position: relative; height: 100%; width: min(100%, calc(100dvh * 9 / 16)); margin: 0 auto; background: #EEEDEA; display: flex; flex-direction: column; container-type: size; }
+        .lp-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; background: #EEEDEA; border-bottom: 1px solid rgba(33,31,30,.08); flex-shrink: 0; }
+        .lp-count { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #6b7280; }
+        .lp-iconbtn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid #E5E7EB; background: #fff; color: #111827; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+        .lp-lang { font-size: 13px; font-weight: 800; letter-spacing: .04em; font-family: inherit; }
+        .lp-iconbtn[aria-pressed="true"] { background: #0f1115; border-color: transparent; color: #fff; }
+        .lp-body { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+        .lp-body > * { flex-shrink: 0; }
+        .lp-card { background: #fff; border-radius: 16px; border: 1px solid rgba(33,31,30,.06); box-shadow: 0 1px 2px rgba(17,24,39,.06); }
+        .lp-fit { display: flex; flex-direction: column; gap: 10px; }
+
+        /* Head: #N + title, and the comment line. Phone: the comment line is a
+           bar under the title. Desktop: a pill on the title's right. Either way
+           it is at the TOP: the bottom of the stream is under the comments. */
+        .lp-sheet { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+        .lp-desk .lp-sheet { padding: 10px 16px; gap: 6px; }
+        .lp:not(.lp-desk) .lp-sheet { gap: 6px; padding: 9px 11px; }
+        .lp:not(.lp-desk) .lp-body { padding: 10px; }
+        .lp:not(.lp-desk) .lp-grid { row-gap: 6px; }
+        .lp:not(.lp-desk) .lp-ans { gap: 4px; }
+        .lp-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; min-width: 0; }
+        .lp-head > .lp-title, .lp-head > .lp-name { flex: 1 1 55%; min-width: 0; }
+        .lp-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .lp-num { font-family: 'Bebas Neue', sans-serif; font-size: clamp(24px, 7cqw, 40px); line-height: 1; letter-spacing: .02em; color: #fff; background: var(--lp-a); border-radius: 8px; padding: 6px 9px 3px; flex-shrink: 0; }
+        .lp-tt { min-width: 0; }
+        .lp-name { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(22px, 6.8cqw, 38px); line-height: .95; letter-spacing: .015em; margin: 0; color: #0f1115; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        /* Year + make + model + variant can be long ("2022 Lexus IS 300 2.0L(T) F-Sport"): two lines, never cut mid-name. */
+        .lp-name-car { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .lp-var { color: #6b7280; }
+        .lp-spec { font-size: clamp(11px, 3cqw, 14px); color: #6b7280; margin: 3px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lp-cta { flex: 1 1 100%; margin: 0; padding: 7px 12px; border-radius: 4px; background: #0f1115; color: #fff; text-align: center; font-size: clamp(11px, 3cqw, 14px); font-weight: 800; letter-spacing: .06em; line-height: 1.25; text-transform: uppercase; overflow-wrap: anywhere; }
+        .lp-desk .lp-head > .lp-cta { flex: 0 1 auto; max-width: 44%; padding: 9px 16px; font-size: 13px; }
+        /* Second line of the same bar: quieter, never the accent (one accent rule). */
+        /* LIVE-QR (owner 2026-12-22): square corners, no pill, on every screen. */
+        .lp-bio { display: block; margin-top: 2px; font-size: .78em; font-weight: 700; letter-spacing: .04em; opacity: .72; }
+        .lp-desk .lp-name { font-size: 34px; }
+        .lp-desk .lp-num { font-size: 32px; }
+        .lp-desk .lp-spec { font-size: 14px; }
+        /* A model card's variant chips name the variant, so the title drops it. */
+        .lp-has-vars .lp-var { display: none; }
+
+        /* The Cars grid. Phone (owner, 2026-12-22, LIVE-QR mockup "QR + bars left: full"): the
+           photo LARGE across the card first (the car was a thumbnail beside the working), then
+           answer, deposit chips, the working across, NCD, the rest.
+           Desktop: photo | answer, chips across, working | the rest. */
+        .lp-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "photo" "ans" "dep" "work" "ncd" "rest"; gap: 8px 10px; align-items: start; }
+        .lp-desk .lp-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "photo ans" "dep dep" "work rest"; column-gap: 18px; row-gap: 12px; }
+        /* The frame is a fixed size; the photo fits INSIDE it, never cropped
+           (owner, 2026-10-21). White bars melt into studio shots. */
+        .lp-photo { grid-area: photo; position: relative; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 1px rgba(33,31,30,.10); }
+        /* Phone: a wide, short frame across the card (the mockup's 770 x 228): a cut-out car
+           shows about 2.2x as wide as the old thumbnail and the monthly stays high on screen. */
+        .lp:not(.lp-desk) .lp-photo { aspect-ratio: 770 / 228; }
+        /* With the QR on, its scan words sit over the photo's top-right corner: the expand
+           button moves to the top-left. */
+        .lp-qr-on .lp-expand { right: auto; left: 6px; }
+        /* Desktop: the photo fills its column's height, so no empty band sits
+           under it beside a taller answer (a model card's variants). */
+        .lp-desk .lp-photo { aspect-ratio: auto; align-self: stretch; min-height: 200px; }
+        .lp-photo img { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; padding: 4px; object-fit: contain; }
+        /* LIVE-MOTION: the photo drifts in 4% over 9s, then holds, so a car
+           left on screen never looks like a frozen stream. Too slow to smear
+           on a phone camera. Keyed by photo, so each photo starts over. */
+        /* The drift only zooms OUT of the frame: a stock photo that fills its box (Honda HR-V)
+           lost its grille at the edge. It now drifts 1.00 -> 0.97 inside the box, never past it. */
+        .lp-photo img { animation: lp-drift 9s cubic-bezier(.25,.1,.25,1) both; transform-origin: 50% 55%; }
+        /* LIVE-FIT: a cut-out cropped to the car's outline, centred with 8% each side and 10% top and bottom. */
+        .lp-photo { container-type: size; }
+        .lp-photo .lp-fit { position: absolute; left: 50%; top: 50%; translate: -50% -50%; aspect-ratio: var(--car-ar); width: min(calc(84cqw * var(--car-k, 1)), calc(80cqh * var(--car-ar))); overflow: hidden; animation: lp-drift 9s cubic-bezier(.25,.1,.25,1) both; transform-origin: 50% 55%; }
+        .lp-photo .lp-fit img { position: absolute; inset: auto; max-width: none; padding: 0; animation: none; object-fit: fill; }
+        @keyframes lp-drift { from { transform: scale(1); } to { transform: scale(.97); } }
+        /* A new car slides in from the side the seller went (one move, ~0.45s),
+           and its #N pops once. */
+        .lp-sheet[data-in="next"] { animation: lp-in-next .45s cubic-bezier(.22,1,.36,1) both; }
+        .lp-sheet[data-in="prev"] { animation: lp-in-prev .45s cubic-bezier(.22,1,.36,1) both; }
+        .lp-sheet[data-in="fade"] { animation: lp-in-fade .35s ease-out both; }
+        @keyframes lp-in-next { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+        @keyframes lp-in-prev { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
+        @keyframes lp-in-fade { from { opacity: 0; } to { opacity: 1; } }
+        .lp-sheet .lp-num { animation: lp-pop .5s cubic-bezier(.34,1.4,.64,1) .12s both; }
+        @keyframes lp-pop { from { transform: scale(.6); } to { transform: scale(1); } }
+        @media (prefers-reduced-motion: reduce) {
+          .lp-photo img, .lp-photo .lp-fit, .lp-sheet, .lp-sheet .lp-num, .lp-picksheet { animation: none; }
+        }
+        .lp-expand { position: absolute; top: 6px; right: 6px; z-index: 2; width: 32px; height: 32px; border: none; border-radius: 8px; background: rgba(15,17,21,.55); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+        .lp-dots { position: absolute; z-index: 2; bottom: 6px; left: 0; right: 0; display: flex; justify-content: center; gap: 4px; pointer-events: none; }
+        .lp-dots span { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.55); box-shadow: 0 0 2px rgba(0,0,0,.4); }
+        .lp-dots span[data-on="1"] { background: #fff; }
+        /* What this variant adds (variantExtras): a caption strip on the photo,
+           read by the seller, so it costs the sheet no height. */
+        .lp-extras { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: flex; flex-direction: column; gap: 1px; padding: 18px 10px 14px; background: linear-gradient(to top, rgba(15,17,21,.86), rgba(15,17,21,.6) 70%, rgba(15,17,21,0)); color: #fff; pointer-events: none; line-height: 1.3; }
+        .lp-extras b { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+        .lp-extras span { font-size: 13px; font-weight: 700; }
+        /* Phone: the photo is a thumbnail; the strip would cover the car. */
+        .lp:not(.lp-desk) .lp-extras { display: none; }
+
+        /* The answer: the one big number on the sheet, then the three tenures. */
+        .lp-ans { grid-area: ans; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+        .lp-desk .lp-ans { align-self: stretch; justify-content: space-between; gap: 8px; }
+        .lp-ans-lbl { margin: 0; font-size: clamp(12px, 3.5cqw, 15px); font-weight: 600; color: #4b5563; font-variant-numeric: tabular-nums; }
+        .lp-ans-msg { margin: 0; font-size: clamp(14px, 4cqw, 18px); font-weight: 700; color: #0f1115; line-height: 1.35; }
+        .lp-big { margin: 0; display: flex; align-items: baseline; color: var(--lp-a); font-size: clamp(40px, 14cqw, 60px); font-weight: 800; line-height: .95; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .lp-big .lp-rm { font-size: .32em; opacity: 1; margin-right: .3em; }
+        .lp-big small { margin-left: .35em; font-size: .24em; font-weight: 600; letter-spacing: 0; color: #6b7280; }
+        .lp-desk .lp-big { font-size: 72px; }
+        /* Camera-safe desktop (LIVE-CAM, owner 2026-10-24). Sellers either film
+           the monitor with a phone held upright (the sides get cut) or put the
+           screen under their camera in a split (TikTok's comments cover the
+           bottom half). Only the top-centre is safe in both, so everything a
+           viewer reads sits there: title, comment line, monthly, tenures,
+           deposit. Photo and working go to the bottom, where losing them costs
+           nothing. */
+        /* Cars sheet only: a column head on Budget or Docs turns every flex
+           basis into a HEIGHT (the 340px-tall kind switch, 2026-10-24). */
+        .lp-desk .lp-sheet .lp-head { flex-direction: column; flex-wrap: nowrap; align-items: center; text-align: center; gap: 8px; }
+        .lp-desk .lp-sheet .lp-head > .lp-title { flex: none; max-width: 64%; justify-content: center; }
+        /* The spec line rides beside the name (wraps under it when long): one
+           line less above the monthly. */
+        .lp-desk .lp-sheet .lp-tt { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 10px; }
+        .lp-desk .lp-sheet .lp-spec { margin: 0; }
+        .lp-desk .lp-sheet .lp-head > .lp-cta { flex: none; max-width: 64%; }
+        /* With contact on, the head is TWO rows (owner, 2026-11-04: the banner
+           under the comment line cost a row, the fit shrank the whole sheet and
+           the small print went tiny): the title, then comment line | contact. */
+        .lp-desk .lp-sheet .lp-head.lp-has-contact { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: stretch; }
+        .lp-desk .lp-sheet .lp-head.lp-has-contact > .lp-title { flex: 0 0 100%; max-width: none; }
+        .lp-desk .lp-sheet .lp-head.lp-has-contact > .lp-cta { max-width: none; display: flex; flex-direction: column; justify-content: center; }
+        .lp-desk .lp-sheet .lp-head.lp-has-contact > .lp-contact { max-width: none; }
+        .lp-desk .lp-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "ans ans" "dep dep" "photo work" "photo ncd" "rest rest"; row-gap: 6px; }
+        .lp-desk .lp-ans { justify-self: center; width: 64%; align-items: center; justify-content: flex-start; gap: 6px; }
+        .lp-desk .lp-ans > .lp-tens { align-self: stretch; }
+        .lp-desk .lp-ans > .lp-vars { justify-content: center; }
+        .lp-desk .lp-deprow { justify-self: center; width: 64%; }
+        .lp-desk .lp-photo { min-height: 120px; }
+        /* Under photo | working: totals beside the salary guide, notes across. */
+        .lp-desk .lp-rest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 18px; align-items: center; }
+        .lp-desk .lp-rest > * { grid-column: 1 / -1; }
+        .lp-desk .lp-rest > .lp-totals { grid-column: 1; }
+        .lp-desk .lp-rest > .lp-salary { grid-column: 2; margin: 0; }
+        .lp-desk .lp-ans-lbl { font-size: 15px; }
+        .lp-tens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+        .lp-ten { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; padding: 5px 8px; border-radius: 10px; border: 1.5px solid #E5E7EB; background: #fff; color: #111827; font: inherit; text-align: left; cursor: pointer; font-variant-numeric: tabular-nums; }
+        .lp-ten span { font-size: clamp(10px, 2.8cqw, 12px); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+        .lp-ten b { font-size: clamp(14px, 4.2cqw, 18px); font-weight: 800; white-space: nowrap; }
+        /* Picked: white, the colour on the border and the figures only (owner, 2026-12-20: no tint). */
+        .lp-ten[aria-pressed="true"] { background: #fff; border-color: var(--lp-a); color: var(--lp-a2); }
+        .lp-desk .lp-ten { padding: 5px 10px; }
+        .lp-desk .lp-ten span { font-size: 13px; }
+        .lp-desk .lp-ten b { font-size: 26px; }
+
+        /* Chips: one row, equal heights. The first deposit chip is wider: it
+           holds a typed amount. Selected = the accent, filled. */
+        .lp-deprow { grid-area: dep; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+        .lp-desk .lp-deprow { flex-direction: row; align-items: center; gap: 10px; }
+        .lp-desk .lp-deprow > .lp-lbl { width: 76px; flex-shrink: 0; }
+        .lp-desk .lp-deprow > .lp-chips { flex: 1; }
+        .lp-lbl { font-size: clamp(10px, 2.8cqw, 12px); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6b7280; }
+        .lp-desk .lp-lbl { font-size: 12px; }
+        .lp-chips { display: grid; gap: 5px; min-width: 0; }
+        .lp-chips2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .lp-chips3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .lp-chips4 { grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr)); }
+        .lp-chips5 { grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)); }
+        /* Variants: ONE row (a second row pushed the model card off a phone),
+           scrolling sideways if they still do not fit. */
+        .lp-chips.lp-vars { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+        .lp-chips.lp-vars::-webkit-scrollbar { display: none; }
+        .lp-vars .lp-chip { flex: 1 0 auto; width: auto; padding: 4px 12px; white-space: nowrap; }
+        .lp-desk .lp-chips.lp-vars { flex-wrap: wrap; overflow: visible; gap: 5px; }
+        /* Desktop variant chips size to their name: stretched, six of them took
+           two tall rows and pushed the sheet past the stage. */
+        .lp-desk .lp-vars .lp-chip { flex: 0 0 auto; min-height: 30px; padding: 2px 12px; font-size: 14px; }
+        .lp-chip { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; min-width: 0; min-height: 34px; padding: 4px 6px; border-radius: 10px; border: 1.5px solid #E5E7EB; background: #fff; color: #111827; font: inherit; font-size: clamp(12px, 3.4cqw, 15px); font-weight: 700; line-height: 1.15; text-align: center; cursor: pointer; font-variant-numeric: tabular-nums; }
+        .lp-chip[aria-pressed="true"] { background: var(--lp-a); border-color: var(--lp-a); color: #fff; }
+        .lp-chip svg { flex-shrink: 0; opacity: .7; }
+        .lp-chip-edit { justify-content: flex-start; padding: 0 8px; border-color: var(--lp-a); cursor: text; }
+        .lp-chip-edit span { color: #6b7280; }
+        .lp-chip-edit input { flex: 1; width: 100%; min-width: 0; padding: 0; border: none; outline: none; background: transparent; font: inherit; font-size: max(16px, 1em); color: #0f1115; }
+        /* The seller's settings (Budget deposit / years / view, Docs): picked =
+           ink. The accent stays on the viewer's number and the answer. */
+        .lp-ink .lp-chip[aria-pressed="true"] { background: #0f1115; border-color: #0f1115; color: #fff; }
+        .lp-desk .lp-chip { min-height: 36px; font-size: 15px; }
+
+        /* The working: read-only lines, a receipt's rule above the loan. */
+        .lp-brkwrap { grid-area: work; position: relative; min-width: 0; }
+        .lp-brk { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+        .lp-brk td { padding: 3px 0; font-size: clamp(12px, 3.5cqw, 16px); color: #4b5563; border-bottom: 1px solid #EFEEEC; }
+        .lp-brk td:last-child { text-align: right; font-weight: 700; color: #0f1115; white-space: nowrap; }
+        .lp-brk tr.lp-r-reb td:last-child { color: #0f1115; } /* black like every figure (owner, 2026-12-22; was green) */
+        .lp-brk tr.lp-loan td { padding-top: 6px; border-top: 2px solid #0f1115; border-bottom: none; font-weight: 700; color: #0f1115; }
+        .lp-brk tr.lp-loan td:last-child { font-size: clamp(15px, 4.4cqw, 20px); font-weight: 800; }
+        .lp-brk tr.lp-r-rate td { padding-top: 1px; border-bottom: none; font-size: clamp(11px, 3cqw, 14px); color: #6b7280; }
+        .lp-brk tr.lp-r-rate td:last-child { color: #374151; font-weight: 600; }
+        /* The seller reads these aloud mid-live ("rebat berapa?"): figures large,
+           labels quiet (owner, 2026-10-24, after a rival's sheet read faster). */
+        .lp-desk .lp-brk td { padding: 2px 0; font-size: 15px; }
+        .lp-desk .lp-brk td:last-child { font-size: 21px; }
+        .lp-desk .lp-brk tr.lp-loan td:last-child { font-size: 27px; }
+        .lp-desk .lp-brk tr.lp-r-rate td { font-size: 14px; }
+        .lp-desk .lp-brk tr.lp-r-rate td:last-child { font-size: 17px; }
+        /* "RM" is a unit, not the number: smaller and lighter so the digits lead. */
+        .lp-rm { font-size: .7em; font-weight: 700; opacity: .62; margin-right: .22em; letter-spacing: .02em; }
+        .lp-info { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-left: 4px; padding: 0; border: none; border-radius: 50%; background: rgba(15,17,21,.08); color: #4b5563; vertical-align: middle; cursor: pointer; }
+        .lp-tip { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 4; margin: 0; padding: 10px 12px; border-radius: 10px; background: #0f1115; color: #fff; font-size: clamp(12px, 3.2cqw, 15px); font-weight: 500; line-height: 1.45; box-shadow: 0 10px 30px rgba(15,17,21,.3); }
+
+        /* Everything else: smaller, quieter, and fine to sit under the comments. */
+        .lp-rest { grid-area: rest; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+        .lp-desk .lp-rest { gap: 6px; }
+        .lp-totals { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+        .lp-totals > div { display: flex; flex-direction: column; min-width: 0; padding: 6px 10px; border-radius: 8px; background: #fff; border: 1px solid #E5E7EB; }
+        .lp-totals span { font-size: clamp(10px, 2.7cqw, 12px); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #6b7280; }
+        .lp-totals b { font-size: clamp(14px, 4.2cqw, 18px); font-weight: 800; color: #0f1115; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .lp-totals small { font-size: clamp(10px, 2.6cqw, 12px); color: #6b7280; }
+        /* Phone: the two figures only; how they are made up is on desktop. */
+        .lp:not(.lp-desk) .lp-totals small { display: none; }
+        .lp-desk .lp-totals > div { padding: 5px 12px; }
+        .lp-desk .lp-totals span { font-size: 13px; }
+        .lp-desk .lp-totals b { font-size: 22px; }
+        .lp-desk .lp-totals small { font-size: 13px; }
+        .lp-salary { font-size: clamp(12px, 3.1cqw, 14px); color: #4b5563; margin: 0; line-height: 1.4; }
+        .lp-salary b { color: #0f1115; font-variant-numeric: tabular-nums; }
+        .lp-note { font-size: clamp(11px, 2.8cqw, 13px); color: #6b7280; line-height: 1.4; margin: 0; }
+        .lp-offer { margin: 0; padding: 7px 12px; border-radius: 8px; background: #fff; border: 1px solid #E5E7EB; color: #0f1115; font-size: clamp(12px, 3.3cqw, 16px); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+        .lp-offer b { margin-right: 8px; font-size: .8em; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #4b5563; }
+        .lp-head > .lp-contact { flex: 1 1 100%; }
+        /* Contact (owner, 2026-11-04: "so small"): the NUMBER is the hero, the
+           name sits beside it in display type, "Contact me" is the quiet label.
+           Side by side, never stacked, so it stays one row high. */
+        .lp-contact { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; padding: 7px 16px; border: none; border-radius: 4px; background: var(--lp-a); font: inherit; color: #fff; text-align: left; min-width: 0; }
+        .lp-c-who { display: flex; flex-direction: column; min-width: 0; padding-right: 14px; border-right: 1px solid rgba(255,255,255,.35); }
+        .lp-c-who small { font-size: clamp(9px, 2.4cqw, 11px); font-weight: 800; line-height: 1.1; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+        .lp-c-who b { min-width: 0; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(17px, 4.8cqw, 22px); line-height: 1; letter-spacing: .04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lp-c-who:last-child { padding-right: 0; border-right: none; }
+        .lp-c-ph { flex-shrink: 0; font-family: 'Bebas Neue', sans-serif; font-size: clamp(26px, 8cqw, 38px); line-height: .95; letter-spacing: .04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        /* Desktop head is a column: "fill 100%" would mean its HEIGHT there. */
+        .lp-desk .lp-sheet .lp-head > .lp-contact { flex: none; width: auto; max-width: 64%; padding: 6px 20px; gap: 16px; }
+        .lp-desk .lp-c-who small { font-size: 10px; }
+        .lp-desk .lp-c-who b { font-size: 22px; }
+        .lp-desk .lp-c-ph { font-size: 36px; }
+        /* Phone: the SLIM contact bar (owner, 2026-12-22: "too big, make it smaller"): "Contact me",
+           the name and the number on ONE line, about the comment bar's height. */
+        .lp:not(.lp-desk) .lp-contact { gap: 10px; padding: 4px 12px; }
+        .lp:not(.lp-desk) .lp-c-who { flex-direction: row; align-items: baseline; gap: 7px; padding-right: 10px; }
+        .lp:not(.lp-desk) .lp-c-who small { font-size: clamp(8px, 2.2cqw, 10px); }
+        .lp:not(.lp-desk) .lp-c-who b { font-size: clamp(15px, 4.4cqw, 20px); }
+        .lp:not(.lp-desk) .lp-c-ph { font-size: clamp(18px, 5.6cqw, 26px); }
+        .lp:not(.lp-desk) .lp-c-who small { white-space: nowrap; }
+        .lp:not(.lp-desk) .lp-c-who b { min-width: 3em; }
+        /* Narrower beside the QR: the number gives a little so the name still shows. */
+        .lp:not(.lp-desk) .lp-has-qr > .lp-contact { gap: 8px; padding: 4px 10px; }
+        .lp:not(.lp-desk) .lp-has-qr .lp-c-who { padding-right: 8px; gap: 5px; }
+        .lp:not(.lp-desk) .lp-has-qr .lp-c-ph { font-size: clamp(16px, 5cqw, 24px); }
+        /* LIVE-QR head: the title, comment line and contact bar on the LEFT, the QR on the right
+           (LiveQr.jsx), as in the owner's mockup "QR + bars left: full" (2026-12-22). */
+        .lp-sheet .lp-head.lp-has-qr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 6px; align-items: center; }
+        .lp-head.lp-has-qr > .lp-title { grid-column: 1; grid-row: 1; }
+        .lp-head.lp-has-qr > .lp-cta { grid-column: 1; grid-row: 2; padding: 6px 8px; font-size: clamp(9.5px, 2.6cqw, 13px); }
+        .lp-head.lp-has-qr > .lp-contact { grid-column: 1; grid-row: 3; }
+        .lp-head.lp-has-qr > .lq { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
+        .lp-head.lp-has-qr.lp-has-contact > .lq { grid-row: 1 / span 3; }
+        /* Desktop: the same, held inside the camera-safe middle of the card. */
+        .lp-desk .lp-sheet .lp-head.lp-has-qr { display: grid; align-self: center; width: 76%; text-align: left; }
+        .lp-desk .lp-sheet .lp-head.lp-has-qr > .lp-title,
+        .lp-desk .lp-sheet .lp-head.lp-has-qr > .lp-cta,
+        .lp-desk .lp-sheet .lp-head.lp-has-qr > .lp-contact { max-width: none; width: auto; justify-self: stretch; }
+        .lp-desk .lp-sheet .lp-head.lp-has-qr .lp-tt { justify-content: flex-start; }
+        .lp-desk .lp-sheet .lp-head.lp-has-qr > .lp-title { justify-content: flex-start; }
+        .lp-warn { margin: 0; padding: 6px 10px; border-radius: 8px; background: #fff; border: 1.5px solid #f59e0b; color: #92400e; font-size: clamp(11px, 3cqw, 14px); font-weight: 700; line-height: 1.35; }
+        .lp-warn button { margin-left: 8px; padding: 2px 8px; border: none; border-radius: 6px; background: #92400e; color: #fff; font: inherit; font-size: .9em; cursor: pointer; }
+        /* NCD pills: the viewer's pick, six on one phone row. */
+        .lp-seg.lp-ncd { grid-area: ncd; align-items: center; padding: 3px; background: #fff; border: 1px solid #E5E7EB; }
+        .lp-seg.lp-ncd > span { padding: 0 6px 0 4px; font-size: clamp(10px, 2.8cqw, 12px); font-weight: 800; letter-spacing: .08em; color: #4b5563; }
+        .lp-seg.lp-ncd button { flex: 1 1 0; min-width: 0; padding: 0 2px; height: 26px; font-size: clamp(11px, 3cqw, 13px); }
+        .lp-seg.lp-ncd button[aria-pressed="true"] { background: var(--lp-a); color: #fff; }
+        .lp-desk .lp-salary { font-size: 16px; line-height: 1.35; }
+        .lp-desk .lp-note { font-size: 13px; }
+        .lp-desk .lp-seg.lp-ncd > span { font-size: 13px; }
+        .lp-desk .lp-seg.lp-ncd button { height: 32px; font-size: 15px; }
+
+        /* Full photo: fills the stage, never the window (owner, 2026-10-22). */
+        .lp-full { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; background: #0f1115; color: #fff; }
+        .lp-full-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; flex-shrink: 0; }
+        .lp-full-top span { min-width: 0; font-family: 'Bebas Neue', sans-serif; font-size: clamp(20px, 6cqw, 32px); letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lp-full-img { position: relative; flex: 1; min-height: 0; }
+        .lp-full-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+        .lp-full-half { position: absolute; top: 0; bottom: 0; width: 50%; display: flex; align-items: center; padding: 0 8px; border: none; background: none; color: rgba(255,255,255,.85); filter: drop-shadow(0 1px 3px rgba(0,0,0,.7)); cursor: pointer; }
+        .lp-full-count { margin: 0; padding: 8px 0 calc(10px + env(safe-area-inset-bottom)); text-align: center; font-size: 14px; font-weight: 700; color: rgba(255,255,255,.7); font-variant-numeric: tabular-nums; }
+
+        /* Adjust: the seller's settings, never on the viewer's screen for long. */
+        .lp-adjust { padding: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .lp-adjhead { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+        .lp-adjhead .lp-adjtabs { flex: 1; min-width: 0; }
+        /* Four tabs (Financing, Rebates, Colours, Look) must fit a phone: tighter, and they scroll as a last resort. */
+        .lp-adjhead .lp-adjtabs { overflow-x: auto; scrollbar-width: none; }
+        .lp-adjhead .lp-adjtabs::-webkit-scrollbar { display: none; }
+        .lp:not(.lp-desk) .lp-adjhead .lp-adjtabs button { flex: 1 0 auto; padding: 0 7px; font-size: 12px; }
+        /* Settings pop-up: over the whole stage, top bar included, so the live's
+           X cannot be hit while it is open. */
+        .lp-modal { position: absolute; inset: 0; z-index: 6; display: flex; align-items: flex-start; justify-content: center; padding: 12px; background: rgba(15,17,21,.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); overflow-y: auto; }
+        .lp-modal .lp-adjust { width: 100%; max-width: 560px; margin: auto 0; box-shadow: 0 16px 40px rgba(0,0,0,.25); }
+        .lp-adjclose { flex-shrink: 0; width: 44px; height: 44px; border: none; border-radius: 10px; background: var(--lp-a); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+        .lp-rate { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: #4b5563; }
+        .lp-rate-row { display: flex; gap: 8px; align-items: center; }
+        .lp-rate-in { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; height: 44px; padding: 0 12px; border: 1px solid rgba(0,0,0,.12); border-radius: 10px; background: #fff; }
+        .lp-rate-in input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font: inherit; font-size: 16px; font-weight: 700; color: #111827; font-variant-numeric: tabular-nums; }
+        .lp-rate-in span { font-size: 14px; font-weight: 700; color: #6b7280; }
+        .lp-rate-row .lp-seg { flex-shrink: 0; }
+        .lp-confirm { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15,17,21,.45); }
+        .lp-confirm-card { width: 100%; max-width: 320px; padding: 18px; border-radius: 14px; background: #fff; color: #0f1115; box-shadow: 0 12px 32px rgba(0,0,0,.25); }
+        .lp-confirm-card h2 { margin: 0 0 4px; font-size: 18px; font-weight: 800; }
+        .lp-confirm-card p { margin: 0 0 14px; font-size: 14px; color: #4b5563; }
+        .lp-confirm-btns { display: flex; gap: 8px; }
+        .lp-confirm-btns button { flex: 1; height: 44px; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+        .lp-confirm-keep { border: none; background: var(--lp-a); color: #fff; }
+        .lp-flat-in { display: block; margin: 0 0 14px; }
+        .lp-flat-in span { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 700; color: #4b5563; }
+        .lp-flat-in input { width: 100%; height: 44px; border-radius: 10px; border: 1.5px solid #d1d5db; padding: 0 12px; font-weight: 700; }
+        .lp-confirm-end { border: 1.5px solid #d1d5db; background: #fff; color: #0f1115; }
+        .lp-brk tr.lp-tap, .lp-brk td.lp-tap { cursor: pointer; }
+        .lp-cellin { font-size: max(16px, 1em) !important; box-sizing: border-box; width: 100%; min-width: 0; max-width: 7.5em; height: 1.9em; padding: 0 6px; border: 2px solid var(--lp-a); border-radius: 6px; background: #fff; color: #0f1115; font: inherit; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+        /* Tailwind preflight makes every svg display:block, which dropped the pen onto
+           its own line under the number. Inline, and BEFORE the number so the
+           figures keep one right edge. */
+        .lp-brk .lp-pen { display: inline-block; margin-right: 6px; vertical-align: -1px; opacity: .55; }
+        .lp-adjust label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: #4b5563; min-width: 0; }
+        .lp-in { width: 100%; height: 44px; background: #fff; border: 1px solid rgba(0,0,0,.12); border-radius: 10px; color: #111827; padding: 0 12px; font-size: 16px; font-family: inherit; font-variant-numeric: tabular-nums; }
+        .lp-in:focus { outline: none; border-color: #0f1115; }
+        .lp-in:disabled { opacity: .5; }
+        .lp-seg { display: flex; gap: 4px; padding: 4px; background: rgba(33,31,30,.08); border-radius: 10px; }
+        .lp-adjust .lp-seg { grid-column: 1 / -1; }
+        .lp-seg button { flex: 1; height: 34px; padding: 0 12px; border: none; border-radius: 7px; background: transparent; font: inherit; font-size: 13px; font-weight: 700; color: #4b5563; cursor: pointer; white-space: nowrap; }
+        .lp-seg button[aria-pressed="true"] { background: #fff; color: #0f1115; box-shadow: 0 1px 2px rgba(15,23,42,.12); }
+        .lp-adjust .lp-wide { grid-column: 1 / -1; }
+        .lp-adjust .lp-wide .lp-hint { font-weight: 500; }
+        .lp-hint { grid-column: 1 / -1; font-size: 12px; color: #6b7280; line-height: 1.5; margin: 0; }
+        .lp-insadj { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: #4b5563; }
+        /* Adjust > Rebates: every car, one box each, set before the live. */
+        .lp-rebs { display: flex; flex-direction: column; }
+        .lp-rebs-h { margin: 0 0 6px; font-size: 12px; color: #4b5563; line-height: 1.45; }
+        .lp-rebs-h b { display: block; margin-bottom: 2px; font-size: 15px; color: #0f1115; }
+        .lp-rebchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
+        .lp-rebchip { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 4px 11px; border-radius: 999px; border: 1.5px solid #E5E7EB; background: #fff; color: #111827; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .lp-rebchip b { font-weight: 800; color: #6b7280; }
+        .lp-rebchip i { font-style: normal; font-size: 11px; font-weight: 800; min-width: 18px; padding: 1px 5px; border-radius: 999px; background: rgba(4,120,87,.12); color: #047857; text-align: center; }
+        .lp-rebchip[aria-pressed="true"] { background: #111827; border-color: #111827; color: #fff; }
+        .lp-rebchip[aria-pressed="true"] b { color: rgba(255,255,255,.7); }
+        .lp-rebcar { margin: 0 0 2px; font-size: 15px; font-weight: 800; color: #0f1115; }
+        .lp-reb { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #EFEEEC; }
+        .lp-badge { flex-shrink: 0; min-width: 34px; padding: 5px 5px 3px; border-radius: 7px; background: #F1F0EE; color: #374151; font-family: 'Bebas Neue', sans-serif; font-size: 19px; line-height: 1; text-align: center; }
+        .lp-adjust .lp-reb-car { flex: 1; gap: 1px; min-width: 0; }
+        .lp-reb-car b { font-size: 14px; line-height: 1.25; color: #0f1115; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .lp-reb-car small { font-size: 12px; font-weight: 500; color: #6b7280; }
+        .lp-reb-in { display: flex; align-items: center; gap: 4px; height: 40px; padding: 0 10px; border-radius: 10px; border: 1.5px solid #E5E7EB; background: #fff; flex-shrink: 0; }
+        .lp-reb-in.lp-on { border-color: #047857; background: rgba(4,120,87,.06); }
+        .lp-reb-in span { font-size: 13px; font-weight: 700; color: #6b7280; white-space: nowrap; }
+        .lp-reb-in input { width: 64px; padding: 0; border: none; outline: none; background: transparent; font: inherit; font-size: 16px; font-weight: 700; color: #0f1115; text-align: right; font-variant-numeric: tabular-nums; }
+        .lp-reb-x { flex-shrink: 0; width: 32px; height: 32px; border-radius: 8px; border: 1px solid #E5E7EB; background: #fff; color: #374151; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+        span.lp-reb-x { border: none; background: none; cursor: default; }
+        .lp-colours { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .lp-colours > span { flex-basis: 100%; font-size: 12px; font-weight: 700; color: #4b5563; }
+        .lp-sw { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15); cursor: pointer; padding: 0; flex-shrink: 0; position: relative; overflow: hidden; }
+        .lp-sw[aria-pressed="true"], .lp-sw[data-on="1"] { box-shadow: 0 0 0 2px #0f1115; }
+        .lp-sw-any { background: conic-gradient(#ef4444, #f59e0b, #22c55e, #06b6d4, #3b82f6, #a855f7, #ef4444); }
+        .lp-sw-any [data-colorfield] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+
+        /* Docs: the privacy line first, then the list as tiles. */
+        .lp-docs { padding: 14px; display: flex; flex-direction: column; gap: 12px; width: 100%; }
+        .lp-docs .lp-name { white-space: normal; }
+        .lp-docs .lp-head > .lp-chips { flex: 1 1 220px; }
+        .lp-privacy { margin: 0; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; background: #0f1115; color: #fff; font-size: clamp(13px, 3.8cqw, 16px); font-weight: 700; line-height: 1.3; }
+        .lp-privacy svg { flex-shrink: 0; }
+        .lp-docs ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+        .lp-desk .lp-docs ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .lp-docs li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #F4F3F1; font-size: clamp(15px, 4.4cqw, 18px); font-weight: 700; color: #0f1115; line-height: 1.25; }
+        .lp-desk .lp-docs li { min-height: 60px; font-size: 18px; }
+        .lp-docs li span { flex-shrink: 0; width: 1.8em; height: 1.8em; border-radius: 50%; background: var(--lp-a); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: .85em; font-variant-numeric: tabular-nums; }
+
+        /* Budget: the viewer's number is the big one, then the cars that fit. */
+        .lp-bud { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+        .lp-money { display: flex; align-items: center; gap: 8px; height: clamp(56px, 15cqw, 76px); padding: 0 14px; border: 1.5px solid #E5E7EB; border-radius: 12px; background: #fff; }
+        .lp-money:focus-within { border-color: var(--lp-a); }
+        .lp-money span { font-size: clamp(18px, 5.6cqw, 24px); font-weight: 700; color: var(--lp-a); }
+        .lp-money input { flex: 1; min-width: 0; height: 100%; border: none; outline: none; background: transparent; font: inherit; font-size: clamp(30px, 11cqw, 56px); font-weight: 800; letter-spacing: -.02em; color: var(--lp-a); font-variant-numeric: tabular-nums; }
+        .lp-desk .lp-money { height: 76px; }
+        /* Take-home pay mode: pay and commitments side by side. */
+        .lp-moneys { display: flex; gap: 8px; min-width: 0; }
+        .lp-moneys > .lp-money { flex: 1 1 0; min-width: 0; }
+        .lp-moneys2 > .lp-money:first-child { flex-grow: 1.4; }
+        .lp-money.lp-money-sm { flex-direction: column; align-items: stretch; justify-content: center; gap: 0; padding: 4px 12px; }
+        .lp-money-sm small { font-size: clamp(10px, 2.7cqw, 12px); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lp-money-in { display: flex; align-items: center; gap: 6px; min-width: 0; }
+        .lp-money-sm .lp-money-in > span { font-size: clamp(13px, 3.8cqw, 16px); color: #4b5563; }
+        .lp .lp-money.lp-money-sm input { height: auto; font-size: clamp(20px, 6.5cqw, 32px); color: #0f1115; }
+        .lp-desk .lp-money.lp-money-sm input { font-size: 32px; }
+        /* Verdict colours: muted, and only on the column dots. */
+        .lp-s-fit { --st: #15803d; --st-bg: rgba(21,128,61,.12); }
+        .lp-s-near { --st: #b45309; --st-bg: rgba(180,83,9,.13); }
+        .lp-s-over { --st: #b91c1c; --st-bg: rgba(185,28,28,.10); }
+        .lp-desk .lp-money input { font-size: 52px; }
+        .lp-work { font-size: clamp(13px, 3.6cqw, 17px); font-weight: 600; color: #374151; margin: 0; font-variant-numeric: tabular-nums; line-height: 1.6; }
+        .lp-work em { font-style: normal; color: #9ca3af; font-weight: 500; }
+        /* The result of the 35% sum (or the budget itself): the number the list is cut at. */
+        .lp-hl { padding: 2px 8px; border-radius: 6px; background: rgba(var(--lp-rgb),.12); color: var(--lp-a2); font-weight: 800; white-space: nowrap; }
+        .lp-res { border-top: 1px solid #EFEEEC; padding-top: 2px; }
+        .lp-res h3 { font-size: clamp(11px, 2.8cqw, 13px); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #374151; margin: 8px 0 2px; }
+        .lp-vchips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 10px; }
+        .lp-pal { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-width: 0; }
+        .lp-pal-dots { display: flex; flex-wrap: wrap; gap: 8px; }
+        .lp-dot { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid #d1d5db; cursor: pointer; box-shadow: inset 0 0 0 2px rgba(255,255,255,.55); }
+        .lp-dot.lp-on { border-color: #0f1115; outline: 3px solid var(--lp-a); outline-offset: 2px; }
+        .lp-pal-lbl { font-size: clamp(12px, 3.4cqw, 15px); font-weight: 600; color: #4b5563; min-width: 0; overflow-wrap: anywhere; }
+        .lp-pal-lbl b { color: #0f1115; font-weight: 800; }
+        .lp-pal-lbl em { font-style: normal; font-weight: 800; color: var(--lp-a); font-variant-numeric: tabular-nums; }
+        /* Desktop: the colours sit in the empty space RIGHT of the big monthly (owner, 2026-12-08: as their own
+           row they pushed Total + Interest below the screen). Out of the flow, so they add no height; top is left
+           at auto (where the row would have been) and nudged down level with the price. One row of dots, the
+           name under them, so a long name never moves a dot. */
+        .lp-desk .lp-ans { position: relative; }
+        .lp-desk .lp-ans > .lp-pal { position: absolute; left: 79%; width: 48%; margin-top: 62px; flex-direction: column; align-items: flex-start; gap: 6px; }
+        .lp-desk .lp-ans > .lp-pal .lp-pal-dots { gap: 7px; }
+        .lp-desk .lp-ans > .lp-pal .lp-dot { width: 26px; height: 26px; }
+        .lp-desk .lp-ans > .lp-pal .lp-pal-lbl { font-size: 13px; line-height: 1.3; }
+        .lp-vchips button { min-height: 30px; padding: 3px 10px; border-radius: 8px; border: 1.5px solid #E5E7EB; background: #fff; color: #111827; font: inherit; font-size: clamp(12px, 3.4cqw, 15px); font-weight: 700; line-height: 1.15; cursor: pointer; }
+        .lp-vchips button[aria-pressed="true"] { background: var(--lp-a); border-color: var(--lp-a); color: #fff; }
+        .lp-vchips button:disabled { border: 1px dashed rgba(0,0,0,.18); background: transparent; color: #9ca3af; text-decoration: line-through; font-weight: 600; cursor: default; }
+        .lp-empty { font-size: 14px; color: #6b7280; line-height: 1.5; margin: 10px 0; }
+
+        /* Budget input: the kind switch, then the viewer's number (and
+           commitments); one row on the desktop stage. */
+        .lp-bin { display: flex; flex-direction: column; gap: 8px; }
+        /* Desktop: one centred sum, [pay] x 35% - [commitments] = [up to],
+           then the comment line beside the settings line (the mockup). */
+        .lp-bsum { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
+        .lp-bsum > .lp-bkind { display: flex; flex-direction: column; gap: 3px; flex: none; padding: 3px; border-radius: 10px; background: #F4F3F1; }
+        .lp-bsum > .lp-bkind .lp-chip { min-height: 28px; padding: 2px 10px; border: none; font-size: 12px; white-space: nowrap; }
+        .lp-bsum > .lp-money { flex: 1 1 240px; max-width: 330px; min-width: 0; height: 64px; padding: 0 10px; border: 2px solid #0f1115; }
+        .lp-bsum > .lp-money input { min-width: 4ch; font-size: 38px; }
+        .lp-bsum > .lp-money.lp-long input { min-width: 5ch; font-size: 27px; }
+        .lp-bsum > .lp-money-sm { flex: 0 0 136px; max-width: none; overflow: hidden; border-width: 1.5px; border-color: #D1D5DB; }
+        .lp .lp-bsum > .lp-money-sm input { min-width: 0; height: 28px; font-size: 22px; }
+        /* The label must keep its line: in a fixed-height column the box
+           shrank it to 0px and viewers saw a bare "RM 0" (2026-10-24). */
+        .lp-money-sm small, .lp-money-sm .lp-money-in { flex: none; }
+        .lp-bop { flex: none; font-size: 17px; font-weight: 700; color: #9ca3af; white-space: nowrap; }
+        .lp-bop small { font-size: 15px; }
+        .lp-bres { flex: none; display: flex; flex-direction: column; justify-content: center; min-height: 64px; padding: 4px 12px; border-radius: 12px; background: var(--lp-a); color: #fff; line-height: 1.1; font-variant-numeric: tabular-nums; }
+        .lp-bres small { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+        .lp-bres b { font-size: 25px; font-weight: 800; white-space: nowrap; }
+        .lp-bres b span { font-size: 13px; font-weight: 600; }
+        .lp-bsetrow { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .lp-bsetrow > .lp-cta { flex: none; max-width: 42%; padding: 8px 16px; font-size: 13px; }
+        .lp-bsetrow > .lp-bsetline { flex: 1; min-width: 0; }
+        /* The seller's settings as one line; Change opens the pop-up. */
+        .lp-bsetline { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 5px 5px 12px; border-radius: 10px; background: #F4F3F1; font-size: clamp(12px, 3.4cqw, 14px); color: #374151; font-variant-numeric: tabular-nums; }
+        .lp-bsetline > span { min-width: 0; }
+        .lp-bchange { flex-shrink: 0; min-height: 34px; padding: 0 16px; border: 1.5px solid #0f1115; border-radius: 999px; background: #fff; color: #0f1115; font: inherit; font-weight: 800; cursor: pointer; }
+        .lp-modal .lp-bsetpop { max-width: 460px; }
+        .lp-bsetpop > .lp-wide { display: flex; flex-direction: column; gap: 6px; }
+        .lp-bbrands { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; }
+        .lp-bbrands .lp-chip { width: auto; min-height: 40px; padding: 0 10px; }
+        .lp-bbrands .lp-chip:first-child { grid-column: 1 / -1; }
+        .lp-bsettitle { flex: 1; margin: 0; font-size: 18px; font-weight: 800; color: #0f1115; }
+        .lp-bsetpop > .lp-bdone { display: flex; align-items: center; justify-content: center; }
+        .lp-bdone { min-height: 46px; border: none; border-radius: 12px; background: #0f1115; color: #fff; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+        /* Results: fits | tight + over, side by side on the desktop stage, one
+           column on a phone. A long column pages (lp-bmore), never scrolls. */
+        .lp-bcols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-top: 8px; }
+        .lp-desk .lp-bcols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; }
+        .lp-bcolr { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+        .lp-bh { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; }
+        .lp-bh h3 { display: flex; align-items: center; gap: 6px; margin: 0; }
+        .lp-res h3 i { width: 8px; height: 8px; border-radius: 50%; background: var(--st); flex-shrink: 0; }
+        .lp-bmore { display: inline-flex; align-items: center; gap: 2px; min-height: 30px; padding: 0 8px 0 12px; border: 1.5px solid #0f1115; border-radius: 999px; background: #fff; color: #0f1115; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; font-variant-numeric: tabular-nums; }
+        /* One car: the photo fills the row's height, so no row is mostly blank. */
+        .lp-brow { border: 1.5px solid #E5E7EB; border-radius: 12px; overflow: hidden; background: #fff; }
+        .lp-brow.lp-over { background: #FBF8F1; }
+        .lp-brow-main { display: flex; align-items: stretch; gap: 10px; width: 100%; min-height: clamp(62px, 17cqw, 70px); padding: 7px 10px 7px 7px; border: none; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+        .lp-desk .lp-brow-main { min-height: 64px; }
+        /* The photo sits inset in the card with its own rounded frame, never
+           flush against the card's edge. */
+        .lp-bimg { position: relative; flex: 0 0 clamp(92px, 27cqw, 112px); min-height: clamp(56px, 16cqw, 66px); border-radius: 9px; overflow: hidden; background: #EDEAE3; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+        .lp-desk .lp-bimg { flex-basis: 104px; }
+        .lp-bimg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .lp-bimg .lp-n { position: absolute; top: 4px; left: 4px; min-width: 28px; padding: 3px 4px 1px; border-radius: 6px; background: rgba(255,255,255,.94); color: #111827; font-family: 'Bebas Neue', sans-serif; font-size: clamp(15px, 4.4cqw, 18px); line-height: 1; text-align: center; }
+        .lp-brow-main .lp-rn { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 2px; padding: 1px 0; }
+        .lp-bdsr { font-size: 12px; font-weight: 800; color: var(--st); font-variant-numeric: tabular-nums; }
+        .lp-brow-main .lp-rn b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: clamp(13px, 3.6cqw, 15px); font-weight: 700; line-height: 1.2; color: #111827; }
+        .lp-bfoot { display: flex; align-items: baseline; justify-content: space-between; gap: 2px 8px; min-width: 0; flex-wrap: wrap; }
+        .lp-bfoot > span:first-child { min-width: 0; font-size: 12px; line-height: 1.3; color: #6b7280; font-variant-numeric: tabular-nums; }
+        .lp-bfoot .lp-m { margin-left: auto; }
+        .lp-bfoot > .lp-fitdep { color: #0f1115; font-weight: 700; }
+        .lp-bfoot .lp-m { flex-shrink: 0; font-size: clamp(16px, 4.6cqw, 19px); font-weight: 800; color: #0f1115; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .lp-bfoot .lp-m small { font-size: 11px; font-weight: 600; color: #6b7280; }
+        .lp-brow .lp-vchips { padding: 0 7px 8px; }
+        /* Desktop stage: a smaller title and tighter gaps, so the cars get the height. */
+        .lp-desk .lp-bud { gap: 8px; padding: 12px 14px; }
+        .lp-desk .lp-bud .lp-name { font-size: 26px; }
+        .lp-desk .lp-bud .lp-work { font-size: 15px; line-height: 1.4; }
+        .lp-desk .lp-bud .lp-bkind .lp-chip { min-height: 30px; font-size: 14px; }
+        .lp-desk .lp-bcols { padding-top: 4px; }
+        .lp-desk .lp-bud .lp-note { margin: 0; }
+        /* Budget > Viewer (REVEAL-1): the seller's name + queue row, then one answer.
+           Ink hero, the accent only on the big monthly and the best ladder step. */
+        .lp-bview { flex: none; display: flex; gap: 3px; padding: 3px; border-radius: 10px; background: #F4F3F1; }
+        .lp-bview .lp-chip { min-height: 30px; padding: 2px 10px; border: none; font-size: 13px; white-space: nowrap; }
+        /* Phone: the settings line keeps its full width, the view switch goes under it. */
+        .lp:not(.lp-desk) .lp-bud .lp-bsetrow { flex-wrap: wrap; gap: 6px; }
+        .lp:not(.lp-desk) .lp-bud .lp-bsetrow > .lp-bsetline { flex: 1 1 100%; }
+        .lp:not(.lp-desk) .lp-bview { flex: 1 1 100%; }
+        .lp:not(.lp-desk) .lp-bview .lp-chip { flex: 1; }
+        .lp-rv { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; }
+        .lp-rv-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .lp-rv-name { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 2px solid #0f1115; border-radius: 10px; background: #fff; font: inherit; font-size: clamp(18px, 5.4cqw, 24px); font-weight: 800; color: #0f1115; }
+        .lp-rv-name:focus { outline: none; border-color: var(--lp-a); }
+        .lp-rv-q { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; font-size: 13px; }
+        .lp-rv-ql { color: #6b7280; font-weight: 700; }
+        .lp-rv-chip { padding: 3px 9px; border-radius: 999px; background: #F4F3F1; color: #111827; font-weight: 700; }
+        .lp-rv-add { display: flex; gap: 6px; flex: 1 1 200px; min-width: 0; margin: 0 0 0 auto; }
+        .lp-rv-add input { flex: 1; min-width: 0; height: 34px; padding: 0 10px; border: 1.5px solid #E5E7EB; border-radius: 8px; background: #fff; font: inherit; font-size: 14px; color: #0f1115; }
+        .lp-rv-add input:focus { outline: none; border-color: var(--lp-a); }
+        .lp-rv-add button { flex: none; height: 34px; padding: 0 12px; border: 1.5px solid #0f1115; border-radius: 999px; background: #fff; color: #0f1115; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+        .lp-rv-hero { display: flex; align-items: stretch; gap: 12px; width: 100%; padding: 12px; border: none; border-radius: 14px; background: #0f1115; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+        .lp-rv-hero:disabled { cursor: default; }
+        .lp-rv-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+        .lp-rv-txt > small { font-size: clamp(11px, 3.2cqw, 14px); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #d1d5db; }
+        .lp-rv-txt > b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: clamp(20px, 6.4cqw, 32px); font-weight: 800; line-height: 1.12; }
+        .lp-rv-m { align-self: flex-start; padding: 2px 12px; border-radius: 10px; background: var(--lp-a); color: #fff; font-size: clamp(24px, 7.4cqw, 38px); font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .lp-rv-m small { font-size: 13px; font-weight: 600; opacity: .9; }
+        .lp-bimg.lp-rv-img { flex: 0 0 clamp(112px, 32cqw, 190px); min-height: clamp(88px, 24cqw, 120px); }
+        .lp-rv-next { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 10px; border: 1.5px solid #E5E7EB; border-radius: 12px; background: #FBF8F1; color: #0f1115; font: inherit; text-align: left; cursor: pointer; }
+        .lp-rv-tag { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--st-bg); color: var(--st); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+        .lp-rv-nn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; }
+        .lp-rv-fix { flex: none; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+        .lp-rv-lad { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+        .lp-rv-step { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 5px 6px; border: 1.5px solid #E5E7EB; border-radius: 8px; background: #fff; color: #6b7280; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lp-rv-step i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--st); }
+        .lp-rv-step b { color: #111827; font-variant-numeric: tabular-nums; }
+        .lp-rv-step.lp-s-fit { background: #0f1115; border-color: #0f1115; color: #fff; }
+        .lp-rv-step.lp-s-fit b { color: #fff; }
+        .lp-rv-step.lp-rv-best { background: var(--lp-a); border-color: var(--lp-a); }
+        .lp-rv-step.lp-rv-best i { background: #fff; }
+        .lp-desk .lp-rv-hero { padding: 14px 16px; }
+
+        /* Top bar + nav: ink for what is picked, never the accent. */
+        .lp-top > .lp-seg { min-width: 0; background: #fff; border: 1px solid #E5E7EB; }
+        .lp-brand { flex: 1 1 auto; min-width: 0; text-align: center; font-size: 17px; font-weight: 800; letter-spacing: .04em; color: #0f1115; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+        .lp:not(.lp-desk) .lp-brand { display: none; }
+        /* Look switch in the empty middle of the desktop bar; the phone's bar is full (Adjust has it). */
+        .lp-look { display: none; flex: none; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #E5E7EB; background: #fff; color: #111827; font: 700 13px/1 var(--xd-font-body); align-items: center; gap: 7px; cursor: pointer; white-space: nowrap; }
+        .lp.lp-desk .lp-look { display: inline-flex; }
+        .lp-top > .lp-seg button { flex: 1 1 auto; padding: 0 8px; font-size: 13px; }
+        .lp-top > .lp-seg button[aria-pressed="true"] { background: #0f1115; color: #fff; box-shadow: none; }
+        .lp-tools { display: flex; gap: 8px; flex-shrink: 0; }
+        /* Three mode labels + four buttons must share one row on a 360px phone
+           (BM "Dokumen" is the longest label), so the bar tightens there. */
+        @container (max-width: 400px) {
+          .lp-top { padding: 8px; gap: 6px; }
+          .lp-tools { gap: 4px; }
+          /* Five buttons with the Live QR one (LIVE-QR): a little narrower still. */
+          .lp-top .lp-iconbtn { width: 34px; height: 36px; }
+          .lp-top > .lp-seg { padding: 3px; gap: 2px; }
+          .lp-top > .lp-seg button { padding: 0 6px; font-size: 12px; }
+        }
+        .lp-nav { display: flex; gap: 10px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #EEEDEA; border-top: 1px solid rgba(33,31,30,.08); flex-shrink: 0; }
+        .lp-navbtn { flex: 1; height: 48px; border-radius: 12px; border: 1px solid #E5E7EB; background: #fff; color: #111827; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font-family: inherit; font-variant-numeric: tabular-nums; }
+        .lp-navbtn.lp-next { background: #0f1115; border-color: transparent; color: #fff; }
+        .lp-navbtn.lp-navlist { flex: 0 0 56px; }
+        .lp-navbtn.lp-navlead { position: relative; }
+        .lp-rv-save { flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; }
+        .lp-navn { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--lp-a); color: #fff; font-size: 12px; font-weight: 800; line-height: 20px; text-align: center; }
+        .lp-lead-sum { margin: 0 0 6px !important; color: #0f1115 !important; font-weight: 700; }
+        .lp-lead-tip { margin: 0 0 14px !important; font-size: 13px !important; }
+        .lp-confirm-btns button:disabled { opacity: .5; cursor: default; }
+        .lp-lq-text { width: 100%; box-sizing: border-box; margin: 0 0 12px; padding: 10px; border: 1.5px solid #d1d5db; border-radius: 10px; font: inherit; font-size: 13px; color: #0f1115; background: #fff; resize: none; }
+        .lp-lq-hint { position: absolute; right: 12px; bottom: 84px; z-index: 5; width: min(280px, calc(100% - 24px)); display: flex; flex-direction: column; gap: 6px; padding: 14px 14px 12px; border: 1.5px solid #dc2626; border-radius: 14px; background: #fff; color: #0f1115; box-shadow: 0 10px 28px rgba(0,0,0,.18); }
+        .lp-lq-hint b { font-size: 16px; font-weight: 800; padding-right: 26px; }
+        .lp-lq-hint span { font-size: 13px; line-height: 1.45; color: #4b5563; }
+        .lp-lq-x { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; display: grid; place-items: center; border: none; background: none; color: #4b5563; cursor: pointer; }
+        .lp-lq-try { align-self: flex-start; height: 36px; padding: 0 14px; border: none; border-radius: 10px; background: var(--lp-a); color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .lp-saved { gap: 8px; }
+        .lp-saved-row { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-top: 1px solid #EEEDEA; }
+        .lp-tile.lp-saved .lp-saved-row b { font-size: 18px; line-height: 1.2; }
+        .lp-saved-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+        .lp-saved-btns .lp-copy { margin-top: 0; height: 36px; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; }
+        .lp-saved-btns .lp-copy-ghost { background: #fff; color: #0f1115; border: 1.5px solid #0f1115; }
+        .lp-saved-msg { width: 100%; min-height: 128px; padding: 8px; border: 1.5px solid #d1d5db; border-radius: 8px; font: inherit; font-size: 13px; }
+        /* Jump to a car. Desktop: a card in the margin right of the stage (not
+           zoomed with it, so it never grows into the camera's frame). Phone: a
+           sheet over the stage that closes after a pick. */
+        .lp-pick { position: absolute; top: 16px; right: 16px; bottom: 16px; z-index: 1; display: flex; flex-direction: column; background: #fff; border: 1px solid rgba(33,31,30,.08); border-radius: 16px; box-shadow: 0 1px 2px rgba(17,24,39,.06); overflow: hidden; }
+        .lp-pickwrap { position: absolute; inset: 0; z-index: 6; display: flex; align-items: flex-end; background: rgba(15,17,21,.35); }
+        .lp-picksheet { width: 100%; max-height: 78%; display: flex; flex-direction: column; background: #fff; border-radius: 18px 18px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,.18); padding-bottom: env(safe-area-inset-bottom); animation: lp-sheet-up .3s cubic-bezier(.22,1,.36,1) both; }
+        @keyframes lp-sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+        .lp-pick-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 14px 8px; }
+        .lp-pick-h b { font-size: 15px; font-weight: 700; color: #111827; }
+        .lp-pick-h span { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #6b7280; white-space: nowrap; }
+        .lp-pick-q { display: flex; align-items: center; gap: 8px; margin: 0 12px 8px; padding: 0 10px; height: 42px; border-radius: 10px; background: #F4F3F1; color: #6b7280; }
+        .lp-pick-q input { flex: 1; min-width: 0; border: none; background: none; outline: none; font-family: inherit; color: #111827; }
+        .lp-pick-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 8px 8px; display: flex; flex-direction: column; gap: 2px; }
+        .lp-pick-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 6px 8px; border: none; border-radius: 10px; background: none; color: #111827; font: inherit; text-align: left; cursor: pointer; }
+        .lp-pick-row:hover { background: #F4F3F1; }
+        .lp-pick-row[aria-current="true"] { background: rgba(var(--lp-rgb), .08); box-shadow: inset 0 0 0 1.5px var(--lp-a); }
+        .lp-pick-row[aria-current="true"] .lp-badge { background: var(--lp-a); color: #fff; }
+        .lp-pick-img { position: relative; width: 48px; height: 34px; flex-shrink: 0; border-radius: 6px; overflow: hidden; background: #E9E7E3; }
+        .lp-pick-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .lp-pick-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.25; }
+        .lp-pick-name b { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lp-pick-name small { font-size: 12px; color: #6b7280; }
+        .lp-bgrp + .lp-bgrp { border-top: 1px solid rgba(33,31,30,.06); }
+        .lp-brand-h { display: flex; align-items: center; gap: 2px; padding: 4px 0; }
+        .lp-brand-t { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 4px; border: none; border-radius: 10px; background: none; color: #111827; font: inherit; text-align: left; cursor: pointer; }
+        .lp-brand-t:hover { background: #F4F3F1; }
+        .lp-brand-t b { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lp-brand-t small { font-size: 12px; color: #6b7280; font-variant-numeric: tabular-nums; }
+        .lp-brand-cv { flex-shrink: 0; color: #6b7280; transition: transform .15s ease; }
+        .lp-brand-t[aria-expanded="true"] .lp-brand-cv { transform: rotate(90deg); }
+        .lp-brand-mv { width: 30px; height: 34px; flex-shrink: 0; display: grid; place-items: center; border: none; border-radius: 8px; background: #F4F3F1; color: #111827; cursor: pointer; }
+        .lp-brand-mv:hover:not(:disabled) { background: #E9E7E3; }
+        .lp-brand-mv:disabled { opacity: .3; cursor: default; }
+        .lp-brand-rows { display: flex; flex-direction: column; gap: 2px; padding: 0 0 6px; }
+        .lp-pick-acts { display: inline-flex; align-items: center; gap: 6px; }
+        .lp-pick-btn { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border: none; border-radius: 8px; background: #F4F3F1; color: #111827; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .lp-pick-btn[aria-pressed="true"] { background: #111827; color: #fff; }
+        .lp-pick-ic { width: 30px; padding: 0; justify-content: center; color: #6b7280; }
+        .lp-pick-hint { margin: 0 14px 8px; font-size: 12px; line-height: 1.4; color: #6b7280; }
+        .lp-pick-focus { display: flex; align-items: center; gap: 6px; margin: 0 12px 8px; padding: 7px 10px; border: none; border-radius: 10px; background: #F4F3F1; color: #374151; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+        .lp-pick-focus span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lp-pick-focus b { color: #111827; white-space: nowrap; }
+        .lp-pick-arr { cursor: default; gap: 6px; padding: 4px 4px 4px 8px; min-height: 44px; }
+        .lp-pick-arr .lp-brand-mv { width: 28px; }
+        .lp-pick-h { flex-wrap: wrap; row-gap: 6px; }
+        .lp-pick-h > b { flex: 1 1 auto; }
+        .lp-pick .lp-brand-mv { width: 28px; }
+        .lp-pick .lp-brand-t { padding: 0 2px; gap: 4px; }
+        .lp-pick-arr:hover { background: none; }
+        .lp-bgrp-off .lp-brand-t b, .lp-bgrp-off .lp-brand-rows { opacity: .45; }
+        .lp-brand-mv[aria-pressed="false"] { color: #9ca3af; }
+        .lp-pick-unfold { position: absolute; top: 16px; right: 16px; z-index: 1; width: 40px; height: 40px; display: grid; place-items: center; border: none; border-radius: 12px; background: #fff; color: #6b7280; box-shadow: 0 1px 2px rgba(17,24,39,.08); cursor: pointer; }
+        .lp-pick-none { margin: 12px 8px; font-size: 14px; color: #6b7280; }
+        .lp-pick-f { margin: 0; padding: 10px 14px; border-top: 1px solid rgba(33,31,30,.08); font-size: 12px; line-height: 1.4; color: #6b7280; }
+        .lp-pick-f b { color: #111827; font-size: 14px; }
+        .lp-report { flex: 1; min-height: 0; overflow-y: auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 16px; }
+        .lp-report h2 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 40px; line-height: 1; letter-spacing: .015em; color: #0f1115; margin: 0; }
+        .lp-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .lp-tile { padding: 16px; }
+        .lp-tile b { display: block; font-size: 32px; font-weight: 800; color: #0f1115; font-variant-numeric: tabular-nums; line-height: 1.1; }
+        .lp-tile span { display: block; font-size: 13px; color: #4b5563; margin-top: 4px; }
+        .lp-copy-a { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; align-self: flex-start; }
+        .lp-adjtitle { flex: 1; font-size: 15px; font-weight: 700; color: #111827; }
+        .lp-basicnote { margin-top: 10px; }
+        .lp-copy { margin-top: 12px; height: 40px; padding: 0 16px; border: none; border-radius: 10px; background: #0f1115; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+        /* ===== LIVE-CLASSIC-2 (owner's mockup "1-phones-dark-and-light", 2026-12-24) =====
+           The Classic stage, dark (default) or light (Adjust > Look). Raised chips, two panels
+           (the monthly, the working), the seller's colour on the #N, the picks and the total,
+           and a soft glow of it behind the car. Budget and Docs keep their white cards. */
+        .lp-cl-dark { --c-ink: #F3F4F6; --c-mute: #9CA3AF; --c-bg1: #31343B; --c-bg2: #1B1D21; --c-panel: rgba(16,18,22,.42); --c-pline: rgba(255,255,255,.07);
+          --c-chip1: #3B3E45; --c-chip2: #2D3036; --c-chipline: rgba(255,255,255,.08); --c-chipsh: 0 2px 5px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.05);
+          --c-tag: #4B4F58; --c-well: rgba(0,0,0,.28); --c-rule: rgba(255,255,255,.13); --c-glow: .30; --c-ring: rgba(255,255,255,.35); }
+        .lp-cl-light { --c-ink: #15171C; --c-mute: #6B7280; --c-bg1: #F8F8FA; --c-bg2: #E5E6EA; --c-panel: rgba(225,228,234,.62); --c-pline: rgba(255,255,255,.95);
+          --c-chip1: #FFFFFF; --c-chip2: #F8F8FA; --c-chipline: rgba(17,24,39,.05); --c-chipsh: 0 2px 6px rgba(30,35,60,.10), inset 0 1px 0 #fff;
+          --c-tag: #E1E3E8; --c-well: #E7E8EC; --c-rule: rgba(17,24,39,.12); --c-glow: .20; --c-ring: rgba(17,24,39,.18); }
+        .lp.lp-cl { background: var(--c-bg2); color: var(--c-ink); }
+        .lp.lp-cl .lp-stage { background: radial-gradient(90% 42% at 88% 14%, rgba(var(--lp-rgb), var(--c-glow)) 0%, rgba(var(--lp-rgb), 0) 70%), linear-gradient(180deg, var(--c-bg1) 0%, var(--c-bg2) 100%); }
+        .lp.lp-cl.lp-desk .lp-stage { background: radial-gradient(50% 45% at 22% 32%, rgba(var(--lp-rgb), var(--c-glow)) 0%, rgba(var(--lp-rgb), 0) 70%), linear-gradient(180deg, var(--c-bg1) 0%, var(--c-bg2) 100%); }
+        /* Top bar: no strip, the tabs in a well, round raised buttons. */
+        .lp.lp-cl .lp-top { background: transparent; border-bottom: none; padding: 10px 14px 4px; gap: 6px; }
+        .lp.lp-cl .lp-top > .lp-seg { background: var(--c-well); border: 1px solid var(--c-chipline); border-radius: 12px; padding: 3px; gap: 2px; }
+        .lp.lp-cl .lp-top > .lp-seg button { position: relative; height: 27px; padding: 0 7px; border-radius: 9px; color: var(--c-mute); font-size: 10.5px; font-weight: 600; }
+        .lp.lp-cl .lp-top > .lp-seg button[aria-pressed="true"] { background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); color: var(--c-ink); box-shadow: var(--c-chipsh); font-weight: 700; }
+        .lp.lp-cl .lp-top > .lp-seg button[aria-pressed="true"]::after { content: ''; position: absolute; left: 50%; bottom: 2px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--lp-a); }
+        .lp.lp-cl .lp-tools { gap: 5px; }
+        .lp.lp-cl .lp-iconbtn { width: 30px; height: 30px; border-radius: 10px; background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); border: 1px solid var(--c-chipline); color: var(--c-ink); box-shadow: var(--c-chipsh); }
+        .lp.lp-cl .lp-iconbtn svg { width: 15px; height: 15px; }
+        .lp.lp-cl .lp-iconbtn[aria-pressed="true"] { background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); color: var(--lp-a); border-color: var(--c-chipline); }
+        .lp.lp-cl .lp-lang { font-size: 11px; font-weight: 800; }
+        .lp.lp-cl .lp-brand { color: var(--lp-a); font-size: 17px; }
+        .lp.lp-cl .lp-look { height: 32px; padding: 0 12px; border-radius: 10px; background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); border: 1px solid var(--c-chipline); color: var(--c-ink); box-shadow: var(--c-chipsh); font-size: 11px; }
+        .lp.lp-cl .lp-look svg { display: none; }
+        .lp.lp-cl .lp-body { padding: 6px 14px 4px; }
+        .lp.lp-cl .lp-count { color: var(--c-mute); }
+
+        /* The Cars card: no card, the stage is the surface. Phone: one column. */
+        .lp.lp-cl .lp-sheet.lc { background: transparent; border: none; box-shadow: none; border-radius: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; color: var(--c-ink); }
+        .lc-l, .lc-r { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+        .lc-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .lp.lp-cl .lc-num { font-family: inherit; font-size: 15px; font-weight: 800; letter-spacing: 0; padding: 8px 8px; border-radius: 9px; box-shadow: 0 3px 10px rgba(var(--lp-rgb), .45); }
+        .lc-tt { min-width: 0; }
+        .lc-name { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.15; color: var(--c-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lc-spec { margin: 2px 0 0; display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--c-mute); white-space: nowrap; }
+        .lc-i { display: inline-flex; align-items: center; padding: 0 2px; border: none; background: none; color: var(--c-mute); cursor: pointer; font: inherit; }
+        .lc-i[aria-pressed="true"], .lc-i[aria-expanded="true"] { color: var(--lp-a); }
+        .lc-cta { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 2px 0 0; min-width: 0; }
+        .lc-cta b { min-width: 0; font-size: 12.5px; font-weight: 700; color: var(--c-ink); overflow-wrap: anywhere; }
+        .lc-cta span { flex-shrink: 0; font-size: 10px; color: var(--c-mute); }
+
+        /* The photo straight on the stage: no frame. */
+        .lp.lp-cl .lc-photo { background: transparent; box-shadow: none; border-radius: 0; overflow: visible; aspect-ratio: 337 / 158; }
+        .lp.lp-cl .lc-photo img { padding: 0; }
+        .lp.lp-cl .lc-photo .lp-fit { width: min(calc(98cqw * var(--car-k, 1)), calc(96cqh * var(--car-ar))); }
+        .lc-half { position: absolute; top: 0; bottom: 0; width: 50%; background: none; border: none; cursor: pointer; }
+        .lc-nophoto { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--c-mute); font-size: 13px; }
+        .lp.lp-cl .lc-dots { bottom: -6px; gap: 3px; }
+        .lp.lp-cl .lc-dots span { width: 4px; height: 4px; background: var(--c-mute); opacity: .55; box-shadow: none; }
+        .lp.lp-cl .lc-dots span[data-on="1"] { background: var(--lp-a); opacity: 1; }
+        .lp.lp-cl .lc .lc-round { top: 2px; right: 0; left: auto; width: 28px; height: 28px; border-radius: 9px; background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); border: 1px solid var(--c-chipline); color: var(--c-ink); box-shadow: var(--c-chipsh); }
+        .lp.lp-cl .lc-extras { display: flex; border-radius: 10px; }
+
+        /* Raised chips: variants, tenures, deposit, NCD. The pick takes the seller's colour. */
+        .lp.lp-cl .lc .lc-chip, .lp.lp-cl .lc .lp-chip { display: inline-flex; align-items: center; justify-content: center; gap: 4px; width: auto; min-width: 0; min-height: 28px; padding: 0 6px; border-radius: 9px;
+          background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); border: 1px solid var(--c-chipline); box-shadow: var(--c-chipsh); color: var(--c-ink);
+          font: inherit; font-size: 11.5px; font-weight: 600; line-height: 1.1; cursor: pointer; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .lp.lp-cl .lc .lc-chip[aria-pressed="true"], .lp.lp-cl .lc .lp-chip[aria-pressed="true"] { background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 60%), var(--lp-a); border-color: transparent; color: #fff; box-shadow: 0 3px 10px rgba(var(--lp-rgb), .45); }
+        .lp.lp-cl .lc .lp-chip svg { width: 11px; height: 11px; opacity: .7; }
+        .lp.lp-cl .lc .lp-chip-edit { border: 1.5px solid var(--lp-a); cursor: text; }
+        .lp.lp-cl .lc .lp-chip-edit span { color: var(--c-mute); font-size: 10px; }
+        .lp.lp-cl .lc .lp-chip-edit input { color: var(--c-ink); background: transparent; border: none; outline: none; width: 100%; padding: 0; }
+        .lc-pick { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 8px; min-width: 0; }
+        .lc-vars { display: flex; flex-shrink: 0; gap: 6px; }
+        .lp.lp-cl .lc .lc-vars .lc-chip { min-width: 36px; min-height: 24px; padding: 0 10px; font-size: 10.5px; color: var(--c-mute); }
+        .lp.lp-cl .lc .lc-vars .lc-chip[aria-pressed="true"] { color: #fff; }
+        .lc-pal { display: flex; align-items: center; gap: 7px; min-width: 0; margin-left: auto; }
+        .lc-pal-lbl { min-width: 0; font-size: 10px; color: var(--c-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lc-pal-name { flex-basis: 100%; margin: 0; font-size: 10.5px; line-height: 1.3; color: var(--c-mute); text-align: right; }
+        .lc-pal-name em { font-style: normal; color: var(--c-ink); }
+        .lc-dot { flex-shrink: 0; width: 15px; height: 15px; padding: 0; border-radius: 50%; border: 1px solid var(--c-ring); cursor: pointer; }
+        .lc-dot[aria-checked="true"] { box-shadow: 0 0 0 2px var(--c-bg1), 0 0 0 3.5px var(--c-ink); }
+
+        /* The monthly's panel: the QR left, the number right. */
+        .lc-ans { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 12px; min-height: 104px; padding: 7px 14px 7px 8px; border-radius: 14px; background: var(--c-panel); border: 1px solid var(--c-pline); }
+        .lc-ans.lc-has-qr { grid-template-columns: 82px minmax(0, 1fr); }
+        .lc-ans-n { display: flex; flex-direction: column; align-items: safe flex-end; min-width: 0; text-align: right; container-type: inline-size; }
+        .lc-lbl, .lc-for { margin: 0; font-size: 12.5px; font-weight: 500; color: var(--c-ink); opacity: .88; }
+        /* The big monthly is sized to the width beside the QR, never wider (owner, 2026-12-25: the QR
+           covered "RM" on his Android phone). --n is the figure's length ("2,300" is 5), so the line
+           RM + figure + /bulan fits; RM and /bulan are in em so they shrink with it. If it still runs
+           out of room (very large phone text), /bulan wraps under and the line stays clear of the QR. */
+        .lp.lp-cl .lc-big { margin: 2px 0 0; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; max-width: 100%; color: var(--c-ink); font-size: min(66px, calc(100cqi / (.56 * var(--n, 5) + 1.25))); font-weight: 500; line-height: .9; letter-spacing: -.02em; }
+        .lp.lp-cl .lc-big .lp-rm { margin-right: .15em; font-size: .26em; font-weight: 700; color: var(--lp-a); letter-spacing: 0; }
+        .lp.lp-cl .lc-big small { margin-left: .12em; font-size: .18em; font-weight: 500; color: var(--c-mute); letter-spacing: 0; }
+        .lc-msg { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--c-ink); }
+
+        .lc-tens { display: grid; gap: 8px; }
+        .lp.lp-cl .lc .lc-ten { flex-direction: column; gap: 1px; min-height: 40px; padding: 3px 6px; border-radius: 11px; }
+        .lc-ten span { font-size: 9.5px; font-weight: 500; color: var(--c-mute); }
+        .lc-ten b { font-size: 14px; font-weight: 700; }
+        .lc-ten[aria-pressed="true"] span { color: rgba(255,255,255,.88); }
+        .lc-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
+        .lc-tag { display: flex; align-items: center; justify-content: center; min-height: 28px; border-radius: 9px; background: var(--c-tag); color: var(--c-ink); font-size: 10.5px; font-weight: 700; }
+        .lp.lp-cl .lc .lc-ncd .lp-chip { font-size: 10.5px; padding: 0 2px; }
+
+        /* The working: one table, label | sign | figure. Underlined figures are typed in place. */
+        .lc-brk { position: relative; padding: 6px 14px; border-radius: 14px; background: var(--c-panel); border: 1px solid var(--c-pline); }
+        .lc-brk table { width: 100%; border-collapse: collapse; font-size: 11px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+        .lc-brk td { padding: 1px 0; color: var(--c-mute); white-space: nowrap; }
+        .lc-brk td:first-child { width: 100%; white-space: normal; }
+        .lc-brk td.lc-op { padding: 0 14px 0 8px; text-align: right; font-size: 9.5px; }
+        .lc-brk td:last-child:not(:first-child) { min-width: 52px; text-align: right; color: var(--c-ink); font-weight: 600; }
+        .lc-brk u { text-decoration: underline; text-decoration-color: var(--lp-a); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+        .lc-brk .lp-tap { cursor: pointer; }
+        .lc-brk tr.lc-loan td { padding-top: 3px; border-top: 1px solid var(--c-rule); color: var(--c-ink); font-weight: 700; }
+        .lc-brk tr.lc-loan td.lc-op { font-weight: 500; color: var(--c-mute); }
+        .lc-brk tr.lc-total td:first-child { color: var(--c-ink); font-weight: 700; }
+        .lc-brk tr.lc-total td:last-child { color: var(--lp-a); font-weight: 800; }
+        .lc-rate { cursor: pointer; }
+        .lc-brk .lc-i { vertical-align: -2px; margin-left: 2px; }
+        .lp.lp-cl .lc-brk .lp-cellin { height: 1.6em; padding: 0 4px; background: var(--c-chip1); color: var(--c-ink); }
+        .lp.lp-cl .lc-brk .lc-ratein { display: inline-block; width: 4.2em; text-align: center; }
+
+        .lc-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 3px; align-items: center; font-size: 10px; }
+        .lc-foot > p { margin: 0; }
+        .lc-wide { grid-column: 1 / -1; }
+        .lc-sal { grid-column: 1; display: flex; align-items: center; gap: 4px; font-weight: 700; color: var(--c-ink); }
+        .lc-bank { grid-column: 2; color: var(--c-mute); text-align: right; }
+        .lc-dk { display: none; }
+        .lc-offer { grid-column: 1; min-width: 0; color: var(--c-ink); overflow-wrap: anywhere; }
+        .lc-offer b { margin-right: 8px; color: var(--lp-a); font-weight: 700; }
+        .lc-contact { grid-column: 2; text-align: right; white-space: nowrap; }
+        .lc-contact b { margin-right: 6px; color: var(--c-ink); font-weight: 700; }
+        .lc-contact span { color: var(--lp-a); font-size: 12px; font-weight: 800; letter-spacing: .02em; }
+        .lp.lp-cl .lc-note { margin: 0; font-size: 10px; line-height: 1.4; color: var(--c-mute); }
+        .lp.lp-cl .lc-foot .lp-warn { font-size: 11px; }
+
+        /* Bottom bar: back left, next right in the seller's colour, the round tools between. */
+        .lp.lp-cl .lp-nav { background: transparent; border-top: none; padding: 4px 14px calc(12px + env(safe-area-inset-bottom)); gap: 10px; }
+        .lp.lp-cl .lp-navbtn { flex: 0 0 90px; height: 42px; border-radius: 13px; background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); border: 1px solid var(--c-chipline); color: var(--c-ink); box-shadow: var(--c-chipsh); font-size: 14px; font-weight: 700; }
+        .lp.lp-cl .lp-navbtn svg { width: 17px; height: 17px; }
+        .lp.lp-cl .lp-navbtn.lp-navlist { flex: 0 0 52px; }
+        .lp.lp-cl .lp-nav > .lp-navbtn:first-child { margin-right: auto; }
+        .lp.lp-cl .lp-navbtn.lp-next { margin-left: auto; background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 60%), var(--lp-a); border-color: transparent; color: #fff; box-shadow: 0 4px 14px rgba(var(--lp-rgb), .45); }
+        .lp.lp-cl .lp-navn { top: -7px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; }
+
+        /* Desktop stage (owner, 2026-12-31): three columns, big figures. Title across the top, then
+           the car | the monthly and the viewer's choices | the working. */
+        .lc-top, .lc-m { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+        .lc-side { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; }
+        .lc-who { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; min-width: 0; text-align: center; color: var(--c-ink); }
+        .lc-who .ph { width: 54px; height: 54px; margin-bottom: 3px; border-radius: 34%; overflow: hidden; border: 2px solid var(--lp-a); display: grid; place-items: center; }
+        .lc-who .ph img { width: 100%; height: 100%; object-fit: cover; }
+        .lc-who .ph i { font-style: normal; font-size: 22px; font-weight: 800; }
+        .lc-who small { font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--c-mute); }
+        .lc-who b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 700; }
+        .lc-who .no { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .lp.lp-cl.lp-desk .lp-top { padding: 10px 18px 4px; gap: 10px; }
+        .lp.lp-cl.lp-desk .lp-top > .lp-seg button { height: 34px; padding: 0 18px; font-size: 14px; }
+        .lp.lp-cl.lp-desk .lp-iconbtn { width: 38px; height: 38px; }
+        .lp.lp-cl.lp-desk .lp-iconbtn svg { width: 18px; height: 18px; }
+        .lp.lp-cl.lp-desk .lp-lang { font-size: 14px; }
+        .lp.lp-cl.lp-desk .lp-look { height: 38px; font-size: 13px; }
+        .lp.lp-cl.lp-desk .lp-brand { font-size: 22px; }
+        .lp.lp-cl.lp-desk .lp-body { padding: 4px 18px 2px; }
+        .lp-desk .lp-fit { flex: 1 0 auto; }
+        .lp.lp-cl.lp-desk .lp-sheet.lc { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(0, 1fr);
+          grid-template-rows: auto 1fr; grid-template-areas: "top top top" "car ans work"; column-gap: 18px; row-gap: 8px; align-items: stretch; }
+        .lp-desk .lc-top { grid-area: top; align-items: center; text-align: center; gap: 2px; }
+        .lp-desk .lc-l { grid-area: car; gap: 8px; }
+        .lp-desk .lc-m { grid-area: ans; gap: 9px; }
+        .lp-desk .lc-r { grid-area: work; gap: 9px; }
+        .lp-desk .lc-head { justify-content: center; max-width: 100%; }
+        .lp-desk .lc-tt { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 12px; }
+        .lp-desk .lc-name { font-size: 28px; font-weight: 700; }
+        .lp-desk .lc-spec { font-size: 14px; }
+        .lp.lp-cl.lp-desk .lc-num { font-size: 22px; padding: 9px 11px; }
+        .lp-desk .lc-cta { justify-content: center; margin: 0; }
+        .lp-desk .lc-cta b { font-size: 17px; }
+        .lp-desk .lc-cta span { font-size: 13px; }
+        .lp.lp-cl.lp-desk .lc-photo { flex: 1 1 0; min-height: 190px; aspect-ratio: auto; }
+        .lp-desk .xg-classic { min-height: 70px; }
+        .lp-desk .xg-classic .xg-h { font-size: 15px; }
+        .lp-desk .xg-classic li { font-size: 11.5px; }
+        .lp-desk .lc-pick { justify-content: center; gap: 10px; }
+        .lp-desk .lc-vars { flex-wrap: wrap; justify-content: center; flex-shrink: 1; min-width: 0; max-width: 100%; }
+        .lp.lp-cl.lp-desk .lc .lc-vars .lc-chip { min-height: 34px; padding: 0 12px; font-size: 13.5px; }
+        .lp-desk .lc-pal { margin: 0; justify-content: center; gap: 10px; }
+        .lp-desk .lc-dot { width: 24px; height: 24px; }
+        .lp-desk .lc-pal-lbl { font-size: 13px; }
+        .lp-desk .lc-pal-name { text-align: center; font-size: 13px; }
+        .lp-desk .lc-ans { min-height: 216px; padding: 10px 14px 10px 10px; }
+        .lp-desk .lc-ans.lc-has-qr { grid-template-columns: 118px minmax(0, 1fr); }
+        .lp-desk .lc-ans-n { align-items: center; text-align: center; }
+        .lp-desk .lc-lbl, .lp-desk .lc-for { font-size: 16px; }
+        .lp.lp-cl.lp-desk .lc-big { justify-content: center; font-size: min(100px, calc(100cqi / (.56 * var(--n, 5) + 1.25))); margin: 10px 0 12px; font-weight: 600; }
+        .lp.lp-cl.lp-desk .lc-big small { font-size: .17em; }
+        .lp-desk .lc-msg { font-size: 19px; }
+        .lp-desk .lc-tens { gap: 9px; }
+        .lp.lp-cl.lp-desk .lc .lc-ten { min-height: 66px; border-radius: 12px; align-items: center; }
+        .lp-desk .lc-ten span { font-size: 13px; }
+        .lp-desk .lc-ten b { font-size: 22px; }
+        .lp.lp-cl.lp-desk .lc .lc-row .lp-chip, .lp-desk .lc-tag { min-height: 42px; font-size: 14.5px; }
+        .lp-desk .lc-tag { font-size: 12.5px; }
+        .lp.lp-cl.lp-desk .lc .lc-ncd .lp-chip { font-size: 14px; }
+        .lp-desk .lc-row { gap: 5px; }
+        .lp-desk .lc-dep { grid-auto-columns: minmax(0, 1fr); }
+        .lp-desk .lc-brk { padding: 12px 16px; }
+        .lp-desk .lc-brk table { font-size: 16px; }
+        .lp-desk .lc-brk td { padding: 7px 0; }
+        .lp-desk .lc-brk td.lc-op { padding: 7px 10px 7px 8px; font-size: 12px; }
+        .lp-desk .lc-brk td:last-child:not(:first-child) { font-size: 19px; font-weight: 700; }
+        .lp-desk .lc-brk tr.lc-loan td { border-top: 1px solid var(--c-rule); }
+        .lp-desk .lc-brk tr.lc-total td:last-child { font-size: 24px; }
+        .lp-desk .lc-brk .lc-i svg { width: 15px; height: 15px; }
+        .lp-desk .lc-foot { font-size: 13px; row-gap: 5px; }
+        .lp-desk .lc-sal, .lp-desk .lc-bank, .lp-desk .lc-offer { grid-column: 1 / -1; text-align: left; }
+        .lp-desk .lc-sal { justify-content: space-between; }
+        .lp-desk .lc-ph { display: none; }
+        .lp-desk .lc-dk { display: inline; }
+        .lp.lp-cl.lp-desk .lc-note { font-size: 12px; }
+        .lp.lp-cl.lp-desk .lp-nav { padding: 4px 18px 10px; }
+        .lp.lp-cl.lp-desk .lp-navbtn { flex-basis: 110px; height: 46px; font-size: 17px; }
+        .lp.lp-cl.lp-desk .lp-navbtn.lp-navlist { flex-basis: 56px; }
+        .lp.lp-cl.lp-desk .lp-nav > .lp-navbtn.lp-navlist + .lp-navbtn.lp-navlist { margin-right: 120px; }
+
+        /* ── Classic Budget and Documents in the same look as the Cars card (owner, 2026-12-31). ── */
+        .lp.lp-cl .lp-bud, .lp.lp-cl .lp-docs { background: transparent; border: none; box-shadow: none; padding: 4px 0; color: var(--c-ink); }
+        .lp.lp-cl .lp-bud .lp-name, .lp.lp-cl .lp-docs .lp-name { color: var(--c-ink); }
+        .lp.lp-cl .lp-bud .lp-cta { background: transparent; border: 1.5px solid var(--lp-a); border-radius: 10px; color: var(--c-ink); }
+        .lp.lp-cl .lp-bud .lp-chip, .lp.lp-cl .lp-docs .lp-chip { background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); border: 1px solid var(--c-chipline); border-radius: 10px; color: var(--c-ink); box-shadow: var(--c-chipsh); }
+        .lp.lp-cl .lp-bud .lp-chip[aria-pressed="true"], .lp.lp-cl .lp-docs .lp-chip[aria-pressed="true"] { background: var(--lp-a); border-color: transparent; color: #fff; box-shadow: 0 3px 10px rgba(var(--lp-rgb), .45); }
+        .lp.lp-cl .lp-bsum > .lp-bkind, .lp.lp-cl .lp-bview { background: var(--c-well); }
+        .lp.lp-cl .lp-money, .lp.lp-cl .lp-bsum > .lp-money, .lp.lp-cl .lp-bsum > .lp-money-sm { background: var(--c-panel); border: 1.5px solid var(--c-pline); border-radius: 14px; }
+        .lp.lp-cl .lp-money:focus-within { border-color: var(--lp-a); }
+        .lp.lp-cl .lp-money input, .lp.lp-cl .lp-money.lp-money-sm input { color: var(--c-ink); background: transparent; }
+        .lp.lp-cl .lp-money input::placeholder { color: var(--c-mute); }
+        .lp.lp-cl .lp-money-sm small, .lp.lp-cl .lp-money-sm .lp-money-in > span { color: var(--c-mute); }
+        .lp.lp-cl .lp-bop { color: var(--c-mute); }
+        .lp.lp-cl .lp-bsetline { background: var(--c-panel); border: 1px solid var(--c-pline); color: var(--c-ink); }
+        .lp.lp-cl .lp-bchange, .lp.lp-cl .lp-bmore, .lp.lp-cl .lp-rv-add button { background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); border: 1.5px solid var(--lp-a); border-radius: 10px; color: var(--c-ink); }
+        .lp.lp-cl .lp-work { color: var(--c-ink); }
+        .lp.lp-cl .lp-work em { color: var(--c-mute); }
+        .lp.lp-cl .lp-hl { background: transparent; border: 1.5px solid var(--lp-a); color: var(--c-ink); }
+        .lp.lp-cl .lp-res { border-top-color: var(--c-rule); }
+        .lp.lp-cl .lp-res h3 { color: var(--c-ink); }
+        .lp.lp-cl .lp-note, .lp.lp-cl .lp-empty { color: var(--c-mute); }
+        .lp.lp-cl .lp-bud .lp-warn { background: var(--c-panel); color: var(--c-ink); }
+        .lp.lp-cl .lp-brow, .lp.lp-cl .lp-brow.lp-over { background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); border: 1px solid var(--c-chipline); box-shadow: var(--c-chipsh); }
+        .lp.lp-cl .lp-brow-main .lp-rn b, .lp.lp-cl .lp-bfoot .lp-m, .lp.lp-cl .lp-bfoot > .lp-fitdep { color: var(--c-ink); }
+        .lp.lp-cl .lp-bfoot > span:first-child, .lp.lp-cl .lp-bfoot .lp-m small { color: var(--c-mute); }
+        .lp.lp-cl .lp-bfoot > .lp-fitdep { color: var(--c-ink); }
+        .lp.lp-cl .lp-bimg { background: var(--c-well); box-shadow: none; }
+        .lp.lp-cl .lp-bimg .lp-n { background: var(--lp-a); color: #fff; }
+        .lp.lp-cl .lp-vchips button { background: var(--c-well); border: 1px solid var(--c-chipline); color: var(--c-ink); }
+        .lp.lp-cl .lp-vchips button[aria-pressed="true"] { background: var(--lp-a); border-color: transparent; color: #fff; }
+        .lp.lp-cl .lp-vchips button:disabled { background: transparent; border: 1px dashed var(--c-rule); color: var(--c-mute); }
+        .lp.lp-cl .lp-rv-name, .lp.lp-cl .lp-rv-add input { background: var(--c-panel); border-color: var(--c-pline); color: var(--c-ink); }
+        .lp.lp-cl .lp-rv-ql { color: var(--c-mute); }
+        .lp.lp-cl .lp-rv-chip { background: var(--c-tag); border-radius: 8px; color: var(--c-ink); }
+        .lp.lp-cl .lp-rv-hero { background: var(--c-panel); border: 1.5px solid var(--lp-a); color: var(--c-ink); }
+        .lp.lp-cl .lp-rv-txt > small { color: var(--c-mute); }
+        .lp.lp-cl .lp-rv-next, .lp.lp-cl .lp-rv-step { background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); border: 1px solid var(--c-chipline); color: var(--c-ink); }
+        .lp.lp-cl .lp-rv-step b { color: var(--c-ink); }
+        .lp.lp-cl .lp-rv-step.lp-s-fit { border-color: var(--c-ink); }
+        .lp.lp-cl .lp-rv-step.lp-rv-best { background: var(--lp-a); border-color: var(--lp-a); color: #fff; }
+        .lp.lp-cl .lp-rv-step.lp-rv-best b { color: #fff; }
+        .lp.lp-cl .lp-rv-tag { background: transparent; border: 1px solid var(--st); border-radius: 6px; }
+        .lp.lp-cl-dark .lp-s-fit { --st: #4ade80; }
+        .lp.lp-cl-dark .lp-s-near { --st: #fbbf24; }
+        .lp.lp-cl-dark .lp-s-over { --st: #f87171; }
+        .lp.lp-cl .lp-docs li { background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); border: 1px solid var(--c-chipline); box-shadow: var(--c-chipsh); color: var(--c-ink); }
+        .lp.lp-cl .lp-privacy { background: transparent; border: 1.5px solid var(--lp-a); color: var(--c-ink); }
+        /* Budget and Documents on the computer stage: bigger, the same as the Cars card. */
+        .lp.lp-cl.lp-desk .lp-bud .lp-chip, .lp.lp-cl.lp-desk .lp-docs .lp-chip { min-height: 40px; font-size: 15px; }
+        .lp.lp-cl.lp-desk .lp-bsum > .lp-bkind .lp-chip { min-height: 32px; font-size: 13px; }
+        .lp.lp-cl.lp-desk .lp-bsetline { font-size: 15px; }
+        .lp.lp-cl.lp-desk .lp-bud .lp-cta { font-size: 15px; }
+        .lp.lp-cl.lp-desk .lp-res h3 { font-size: 14px; }
+        .lp.lp-cl.lp-desk .lp-brow-main { min-height: 84px; }
+        .lp.lp-cl.lp-desk .lp-bimg { flex-basis: 132px; }
+        .lp.lp-cl.lp-desk .lp-brow-main .lp-rn b { font-size: 18px; }
+        .lp.lp-cl.lp-desk .lp-bfoot > span:first-child { font-size: 14px; }
+        .lp.lp-cl.lp-desk .lp-bfoot .lp-m { font-size: 24px; }
+        .lp.lp-cl.lp-desk .lp-docs { gap: 16px; padding-top: 14px; }
+        .lp.lp-cl.lp-desk .lp-docs .lp-name { font-size: 40px; }
+        .lp.lp-cl.lp-desk .lp-docs li { min-height: 76px; font-size: 21px; }
+        .lp.lp-cl.lp-desk .lp-privacy { font-size: 18px; }
+        .lp.lp-cl.lp-desk .lp-docs .lp-note { font-size: 15px; }
+
+        /* ── Offers tab: brand, model, then each variant (owner, 2026-12-31). ── */
+        .lp-off-h { display: flex; align-items: center; gap: 8px; margin: 4px 0 2px; font-size: 12px; color: #4b5563; }
+        .lp-off-i { width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 1px solid currentColor; background: none; color: inherit; font-size: 12px; font-weight: 700; display: grid; place-items: center; cursor: pointer; }
+        .lp-off .lp-rebchip { border-radius: 10px; }
+        .lp-off .lp-rebchip i { background: transparent; border: 1px solid currentColor; color: inherit; }
+        .lp-var-off { border-top: 1px solid #EFEEEC; padding: 8px 0; display: flex; flex-direction: column; gap: 8px; }
+        .lp-var-off .lp-reb { border-top: none; padding: 0; }
+        .lp-var-off .lp-reb-in.lp-on { background: #fff; }
+        .lp-gbtn { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--lp-a); background: #fff; color: #111827; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .lp-gbtn[aria-expanded="true"] svg { transform: rotate(90deg); }
+        .lp-var-off .xgp-classic { margin-top: 0; padding-top: 0; border-top: none; }
+        .lp .lp-adjust label.lp-off-other { margin-top: 6px; border-top: 1px solid #EFEEEC; padding-top: 10px; }
+        .lp-desk .lp-modal .lp-adjust { max-width: 640px; }
+
+        /* ── Dark theme for everything the seller opens: settings, pop-ups, the car list
+           (owner, 2026-12-31: a white panel beside a dark calculator was blinding). Both looks. ── */
+        .lp.lp-th-dark { color-scheme: dark; } /* dark scrollbars and native fields, never a white bar */
+        .lp.lp-th-dark .lp-adjust, .lp.lp-th-dark .lp-confirm-card, .lp.lp-th-dark .lp-picksheet, .lp.lp-th-dark .lp-pick, .lp.lp-th-dark .lp-lq-hint { background: #181a20; color: #f3f4f6; border-color: rgba(255,255,255,.12); }
+        .lp.lp-th-dark .lp-adjust label, .lp.lp-th-dark .lp-rate, .lp.lp-th-dark .lp-hint, .lp.lp-th-dark .lp-rebs-h, .lp.lp-th-dark .lp-colours > span, .lp.lp-th-dark .lp-insadj, .lp.lp-th-dark .lp-off-h { color: #b6bcc8; }
+        .lp.lp-th-dark .lp-adjtitle, .lp.lp-th-dark .lp-bsettitle, .lp.lp-th-dark .lp-rebs-h b, .lp.lp-th-dark .lp-rebcar, .lp.lp-th-dark .lp-reb-car b, .lp.lp-th-dark .lp-pick-h b, .lp.lp-th-dark .lp-brand-t, .lp.lp-th-dark .lp-pick-row, .lp.lp-th-dark .lp-pick-focus b, .lp.lp-th-dark .lp-confirm-card h2, .lp.lp-th-dark .lp-lead-sum, .lp.lp-th-dark .lp-off-h b { color: #f3f4f6 !important; }
+        .lp.lp-th-dark .lp-confirm-card p, .lp.lp-th-dark .lp-flat-in span, .lp.lp-th-dark .lp-reb-car small, .lp.lp-th-dark .lp-pick-hint, .lp.lp-th-dark .lp-pick-name small, .lp.lp-th-dark .lp-pick-f, .lp.lp-th-dark .lp-pick-none, .lp.lp-th-dark .lp-lq-hint span { color: #9ca3af; }
+        .lp.lp-th-dark .lp-pick-f b { color: #f3f4f6; }
+        .lp.lp-th-dark .lp-in, .lp.lp-th-dark .lp-rate-in, .lp.lp-th-dark .lp-rate-in input, .lp.lp-th-dark .lp-reb-in, .lp.lp-th-dark .lp-reb-in input, .lp.lp-th-dark .lp-var-off .lp-reb-in.lp-on, .lp.lp-th-dark .lp-flat-in input, .lp.lp-th-dark .lp-pick-q, .lp.lp-th-dark .lp-pick-q input, .lp.lp-th-dark .lp-saved-msg, .lp.lp-th-dark .lp-lq-text { background: #23262f; color: #f3f4f6; border-color: rgba(255,255,255,.14); }
+        .lp.lp-th-dark .lp-reb-in.lp-on { border-color: var(--lp-a); }
+        .lp.lp-th-dark .lp-adjust .lp-seg, .lp.lp-th-dark .lp-bview { background: #101217; }
+        .lp.lp-th-dark .lp-adjust .lp-seg button { color: #b6bcc8; }
+        .lp.lp-th-dark .lp-adjust .lp-seg button[aria-pressed="true"] { background: var(--lp-a); color: #fff; }
+        .lp.lp-th-dark .lp-adjust .lp-chip, .lp.lp-th-dark .lp-rebchip, .lp.lp-th-dark .lp-gbtn, .lp.lp-th-dark .lp-pick-btn, .lp.lp-th-dark .lp-brand-mv, .lp.lp-th-dark button.lp-reb-x, .lp.lp-th-dark .lp-confirm-end, .lp.lp-th-dark .lp-pick-unfold, .lp.lp-th-dark .lp-badge, .lp.lp-th-dark .lp-pick-focus { background: #23262f; color: #f3f4f6; border-color: rgba(255,255,255,.14); }
+        .lp.lp-th-dark .lp-gbtn { border-color: var(--lp-a); }
+        .lp.lp-th-dark .lp-adjust .lp-chip[aria-pressed="true"], .lp.lp-th-dark .lp-rebchip[aria-pressed="true"], .lp.lp-th-dark .lp-pick-btn[aria-pressed="true"], .lp.lp-th-dark .lp-pick-row[aria-current="true"] .lp-badge { background: var(--lp-a); border-color: var(--lp-a); color: #fff; }
+        .lp.lp-th-dark .lp-rebchip[aria-pressed="true"] b { color: #fff; }
+        .lp.lp-th-dark .lp-pick-row:hover, .lp.lp-th-dark .lp-brand-t:hover { background: #23262f; }
+        .lp.lp-th-dark .lp-reb, .lp.lp-th-dark .lp-var-off, .lp.lp-th-dark .lp-bgrp + .lp-bgrp, .lp.lp-th-dark .lp-pick-f, .lp.lp-th-dark .xgp-classic, .lp.lp-th-dark .lp-adjust label.lp-off-other { border-color: rgba(255,255,255,.1); }
+        .lp.lp-th-dark .lp-bdone { background: var(--lp-a); }
+        .lp.lp-th-dark .xgp-classic { color: #f3f4f6; }
+        .lp.lp-th-dark .xgp-classic .xgp-t i { background: #3a3f4b; }
+        .lp.lp-th-dark .xgp-classic .xgp-t[aria-checked="true"] i { background: var(--lp-a); }
+        .lp.lp-th-dark .xgp-classic .xgp-o input { color: #f3f4f6; border-color: rgba(255,255,255,.14); }
+
+      ` }), _jsxs("div", { className: "lp-stage", style: studioOn ? { width: '100%', background: '#05070c' } : deskZoom ? { width: deskW, height: STAGE_H, zoom: deskZoom } : undefined, children: [studioOn ? studioEl : (_jsxs(_Fragment, { children: [_jsxs("div", { className: "lp-top", children: [report ? _jsx("span", { className: "lp-count", children: t.liveEnded }) : !budgetOk ? _jsx("span", { className: "lp-count", children: t.cars }) : (_jsxs("div", { className: "lp-seg", role: "group", "aria-label": "Show", children: [_jsx("button", { type: "button", "aria-pressed": mode === 'cars', onClick: () => setMode('cars'), children: t.cars }), _jsx("button", { type: "button", "aria-pressed": mode === 'budget', onClick: () => setMode('budget'), children: t.budget }), !basic && _jsx("button", { type: "button", "aria-pressed": mode === 'docs', onClick: () => setMode('docs'), children: t.docs })] })), _jsx("span", { className: "lp-brand", "aria-hidden": "true", children: "Drevo" }), canLook && !report && (_jsxs("button", { type: "button", className: "lp-look", onClick: () => changeDark(true), "aria-label": `${t.lookLabel}: ${t.lookDark}`, children: [_jsx(LayoutTemplate, { size: 15 }), t.lookDark] })), _jsxs("div", { className: "lp-tools", children: [_jsx("button", { className: "lp-iconbtn lp-lang", onClick: toggleLang, "aria-label": t.langLabel, children: lang === 'ms' ? 'BM' : 'EN' }), !report && mode === 'cars' && contact && (_jsx("button", { className: "lp-iconbtn", onClick: () => setShowContact((v) => !v), "aria-label": showContact ? t.hideContact : t.showContact, "aria-pressed": showContact, children: _jsx(Contact, { size: 17 }) })), !report && mode === 'cars' && qrOk && (_jsx("button", { className: "lp-iconbtn", onClick: () => setShowQr((v) => !v), "aria-label": showQr ? t.hideQr : t.showQr, "aria-pressed": showQr, children: _jsx(QrCode, { size: 17 }) })), deskZoom && canFull && (_jsx("button", { className: "lp-iconbtn", onClick: toggleFull, "aria-label": isFull ? t.exitFullScreen : t.fullScreen, "aria-pressed": isFull, children: isFull ? _jsx(Shrink, { size: 17 }) : _jsx(Expand, { size: 17 }) })), !report && mode !== 'docs' && (_jsx("button", { "data-adjust-open": "", className: "lp-iconbtn", onClick: () => setAdjustOpen((v) => !v), "aria-label": t.adjust, "aria-pressed": adjustOpen, children: _jsx(SlidersHorizontal, { size: 17 }) })), !embedded && (_jsx("button", { className: "lp-iconbtn", onClick: report ? onClose : requestExit, "aria-label": !report && adjustOpen ? t.closeAdjust : t.exit, children: _jsx(X, { size: 18 }) }))] })] }), report ? _jsx(LiveReport, { report: report, onDone: onClose, t: t, slug: slug, basic: basic, fullTaste: liteFull, lang: lang, canInvite: canInvite, panelPath: panelPath, saved: savedLeads, me: me }) : (_jsxs(_Fragment, { children: [_jsx("div", { className: "lp-body", onTouchStart: mode === 'cars' ? onTouchStart : undefined, onTouchEnd: mode === 'cars' ? onTouchEnd : undefined, children: _jsx("div", { className: "lp-fit", ref: fitRef, children: mode === 'cars' ? (_jsxs("div", { className: `lp-card lp-sheet lc${showQr && qrOk ? ' lp-qr-on' : ''}`, "data-in": dir > 0 ? 'next' : dir < 0 ? 'prev' : 'fade', children: [_jsxs("div", { className: "lc-top", children: [_jsxs("div", { className: "lc-head", children: [_jsxs("span", { className: "lp-num lc-num", children: ["#", idx + 1] }), _jsxs("div", { className: "lc-tt", children: [_jsxs("h2", { className: "lc-name", children: [carName(car), titleVar ? _jsxs("span", { children: [" ", titleVar] }) : null] }), _jsxs("p", { className: "lc-spec", children: [(shown.condition === 'new'
+                                                                                        ? [t.newTag, shown.transmission]
+                                                                                        : [shown.mileage ? `${fmt(shown.mileage)} km` : null, shown.transmission]).filter(Boolean).join(' · ') || ' ', (extras?.items.length > 0 || extras?.seats) && (_jsx("button", { type: "button", className: "lc-i", "aria-label": extrasOver ? t.extrasOver(extrasOver) : t.extrasTop, "aria-pressed": showExtras, onClick: () => setShowExtras((v) => !v), children: _jsx(Info, { size: 12 }) }))] })] })] }), _jsxs("p", { className: "lc-cta", children: [_jsx("b", { children: ctaLine(basic ? '' : ctaCustom, idx + 1, t.cta(idx + 1)) }), (basic || bioOn) && _jsx("span", { children: t.bioShort })] })] }), _jsxs("div", { className: "lc-l", children: [_jsxs("div", { className: `lp-photo lc-photo keep-alpha${carGifts.length ? ' lc-photo-g' : ''}`, children: [images[imgIdx]
+                                                                        ? _jsx(PhotoFit, { src: images[imgIdx], alt: carLabel(shown), onError: imgFallback(images[imgIdx]) }, images[imgIdx])
+                                                                        : _jsx("div", { className: "lc-nophoto", children: t.noPhoto }), images.length > 1 && (_jsxs(_Fragment, { children: [_jsx("button", { "aria-label": t.prevPhoto, className: "lc-half", onClick: () => setImgIdx((i) => (i - 1 + images.length) % images.length), style: { left: 0 } }), _jsx("button", { "aria-label": t.nextPhoto, className: "lc-half", onClick: () => setImgIdx((i) => (i + 1) % images.length), style: { right: 0 } }), _jsx("div", { className: "lp-dots lc-dots", children: images.slice(0, 12).map((_, i) => _jsx("span", { "data-on": i === imgIdx ? '1' : '0' }, i)) })] })), showExtras && (extras?.items.length > 0 || extras?.seats) && (_jsxs("div", { className: "lp-extras lc-extras", children: [_jsx("b", { children: extrasOver ? t.extrasOver(extrasOver) : t.extrasTop }), _jsx("span", { children: [
+                                                                                    ...(extras.seats ? [t.seatsN(extras.seats)] : []),
+                                                                                    ...extras.items.map((x) => (extrasOver ? `+ ${x}` : x)),
+                                                                                ].join('  ·  ') })] })), images[imgIdx] && (_jsx("button", { type: "button", className: "lp-expand lc-round", "aria-label": t.fullPhoto, onClick: () => setPhotoFull(true), children: _jsx(Maximize2, { size: 14 }) }))] }), _jsx(GiftRow, { keys: carGifts, lang: lang, t: t }), (variants.length > 1 || palette.length > 0) && (_jsxs("div", { className: "lc-pick", children: [variants.length > 1 && (_jsx("div", { className: "lc-vars", role: "group", "aria-label": t.variant, children: variants.map((v, i) => (_jsx("button", { type: "button", className: "lc-chip", "aria-pressed": v.model_id === variant?.model_id, onClick: () => chooseVariant(v.model_id), children: variantChips[i] }, v.model_id))) })), palette.length > 0 && (_jsxs("div", { className: "lc-pal", role: "radiogroup", "aria-label": t.carColourPick, children: [!pickedColour && _jsx("span", { className: "lc-pal-lbl", children: t.carColourPick }), palette.map((r) => {
+                                                                                const on = pickedColour?.colour === r.colour;
+                                                                                const x = colourExtra(r, colourExtras);
+                                                                                return (_jsx("button", { type: "button", role: "radio", "aria-checked": on, className: "lc-dot", "aria-label": `${r.colour}, ${x > 0 ? t.carColourPlus(fmt(x)) : t.carColourStd}`, title: r.colour, style: { background: swatchFor(r.colour, r.hex) }, onClick: () => setColourPick((m) => ({ ...m, [car.id]: on ? undefined : r.colour })) }, r.colour));
+                                                                            })] })), palette.length > 0 && pickedColour && (_jsxs("p", { className: "lc-pal-name", children: [pickedColour.colour, colourPlus > 0 ? _jsxs("em", { children: [" ", t.carColourPlus(fmt(colourPlus))] }) : null] }))] }))] }), _jsxs("div", { className: "lc-m", children: [_jsxs("div", { className: `lc-ans${(showQr && qrOk) || (deskZoom && showContact && contact) ? ' lc-has-qr' : ''}`, children: [((showQr && qrOk) || (deskZoom && showContact && contact)) && (_jsxs("div", { className: "lc-side", children: [deskZoom && showContact && contact && (_jsxs("div", { className: "lc-who", children: [_jsx("span", { className: "ph", children: contact.photo ? _jsx("img", { src: cdnImg(contact.photo, 160, 80), alt: "" }) : _jsx("i", { children: (contact.name || 'D').charAt(0).toUpperCase() }) }), _jsx("small", { children: t.contactMe }), contact.name && _jsx("b", { children: contact.name }), contact.phone && _jsx("span", { className: "no", children: contact.phone })] })), showQr && qrOk && _jsx(SectionBoundary, { name: "live-qr", silent: true, children: _jsx(LiveQr, { slug: slug, card: true, scanLabel: liveQrHasOffer({ pageOffers, rebates, gifts: carGifts, offer: basic ? '' : offer }) ? t.scanOfferShort : t.scanMeShort, alt: t.qrAlt }) })] })), _jsx("div", { className: "lc-ans-n", children: !financeable ? (price > 0 && rebate >= price ? _jsx("p", { className: "lc-msg", children: t.rebateCovers }) : _jsx("p", { className: "lc-msg", children: price > 0 ? null : t.onRequest }))
+                                                                            : noLoan ? _jsx("p", { className: "lc-msg", children: t.depositCovers })
+                                                                                : !tenures.length ? _jsx("p", { className: "lc-msg", children: t.tooOld(MAX_CAR_AGE_AT_END) }) : (_jsxs(_Fragment, { children: [_jsx("p", { className: "lc-lbl", children: t.monthlyEst }), _jsxs("p", { className: "lp-big lc-big", style: { '--n': fmt(answer).length }, children: [_jsx("span", { className: "lp-rm", children: "RM" }), _jsx(RollingNumber, { value: answer, snapKey: car?.id }), _jsx("small", { children: t.perMonth })] }), _jsx("p", { className: "lc-for", children: tenuresDesc.length === 1 && tenureCapped ? t.yearsMax(pickYears) : t.forYears(pickYears) })] })) })] }), financeable && tenures.length > 0 && !noLoan && (_jsx("div", { className: "lc-tens", role: "group", "aria-label": t.tenure, style: { gridTemplateColumns: `repeat(${tenuresDesc.length}, minmax(0, 1fr))` }, children: tenuresDesc.map((y) => (_jsxs("button", { type: "button", className: "lc-chip lc-ten", "aria-pressed": y === pickYears, onClick: () => setPick((p) => ({ ...p, years: y })), children: [_jsx("span", { children: tenuresDesc.length === 1 && tenureCapped ? t.yearsMax(y) : t.years(y) }), _jsxs("b", { children: ["RM ", fmt(monthlyFor(picked.down, y))] })] }, y))) })), financeable && (_jsxs("div", { className: "lc-row lc-dep", role: "group", "aria-label": t.deposit, children: [_jsx("span", { className: "lc-tag", children: t.deposit }), _jsx(DepositChip, { editing: depEdit, value: customDown, pressed: picked.custom === true, label: custom > 0 ? `RM ${fmt(custom)}` : t.other, aria: t.customDeposit, onOpen: () => setDepEdit(true), onType: typeDeposit, onClose: closeDeposit }), rows.filter((r) => !r.custom).map((r) => (_jsx("button", { type: "button", className: "lp-chip", "aria-pressed": r.key === picked.key, onClick: () => { setDepEdit(false); setPick((p) => ({ ...p, row: r.key })); }, children: r.key === 0 ? t.none : `${r.key}%` }, r.key)))] })), price > 0 && (_jsxs("div", { className: "lc-row lc-ncd", role: "group", "aria-label": t.ncd, children: [_jsx("span", { className: "lc-tag", children: t.ncd }), NCD_TIERS.map((n) => (_jsx("button", { type: "button", className: "lp-chip", "aria-pressed": n === ncd, onClick: () => setNcd(n), children: ncdLabel(n) }, n)))] }))] }), _jsxs("div", { className: "lc-r", children: [_jsxs("div", { className: "lc-brk", children: [_jsx("table", { children: _jsxs("tbody", { children: [_jsxs("tr", { children: [_jsx("td", { children: t.carPrice }), price > 0 ? _jsxs(_Fragment, { children: [_jsx("td", { className: "lc-op", children: "RM" }), _jsx("td", { children: fmt(price - colourPlus) })] }) : _jsx("td", { colSpan: 2, children: t.onRequest })] }), pickedColour && colourPlus > 0 && (_jsxs("tr", { children: [_jsx("td", { children: t.carColourRow(pickedColour.colour) }), _jsx("td", { className: "lc-op", children: "+ RM" }), _jsx("td", { children: fmt(colourPlus) })] })), price > 0 && (insEdit ? (_jsxs("tr", { children: [_jsx("td", { children: t.insuranceBeforeNcd }), _jsx("td", { colSpan: 2, children: _jsx("input", { className: "lp-cellin", autoFocus: true, type: "text", inputMode: "numeric", placeholder: ins ? String(ins) : '0', "aria-label": t.insuranceEdit, value: insTyped[insK] ?? '', onChange: (e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 6); setInsTyped((m) => ({ ...m, [insK]: d })); }, onBlur: () => setInsEdit(false), onKeyDown: (e) => { if (e.key === 'Enter' || e.key === 'Escape')
+                                                                                                    e.currentTarget.blur(); } }) })] })) : (_jsxs("tr", { className: "lp-tap", role: "button", tabIndex: 0, "aria-label": t.insuranceEdit, onClick: () => setInsEdit(true), onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') {
+                                                                                        e.preventDefault();
+                                                                                        setInsEdit(true);
+                                                                                    } }, children: [_jsx("td", { children: insIsTyped ? t.insurance : t.insuranceEst }), ins > 0 ? _jsxs(_Fragment, { children: [_jsx("td", { className: "lc-op", children: "+ RM" }), _jsx("td", { children: _jsx("u", { children: fmt(ins) }) })] }) : _jsxs(_Fragment, { children: [_jsx("td", { className: "lc-op" }), _jsx("td", { children: _jsx("u", { children: "-" }) })] })] }))), price > 0 && (rebate > 0 || shown.condition === 'new' || rebateEdit) && (rebateEdit ? (_jsxs("tr", { className: "lp-r-reb", children: [_jsx("td", { children: t.rebate }), _jsx("td", { colSpan: 2, children: _jsx("input", { className: "lp-cellin", autoFocus: true, type: "text", inputMode: "numeric", placeholder: "0", "aria-label": t.rebateEdit, value: rebates[rk] ?? '', onFocus: () => rememberRebate(rk), onChange: (e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 6); setRebates((r) => ({ ...r, [rk]: d })); }, onBlur: () => { setRebateEdit(false); checkRebate(rk, price); }, onKeyDown: (e) => { if (e.key === 'Enter' || e.key === 'Escape')
+                                                                                                    e.currentTarget.blur(); } }) })] })) : (_jsxs("tr", { className: "lp-r-reb lp-tap", role: "button", tabIndex: 0, "aria-label": t.rebateEdit, onClick: () => setRebateEdit(true), onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') {
+                                                                                        e.preventDefault();
+                                                                                        setRebateEdit(true);
+                                                                                    } }, children: [_jsx("td", { children: t.rebate }), rebate > 0 ? _jsxs(_Fragment, { children: [_jsx("td", { className: "lc-op", children: "- RM" }), _jsx("td", { children: _jsx("u", { children: fmt(rebate) }) })] }) : _jsxs(_Fragment, { children: [_jsx("td", { className: "lc-op" }), _jsx("td", { children: _jsx("u", { children: t.none }) })] })] }))), financeable && (_jsxs(_Fragment, { children: [_jsxs("tr", { children: [_jsx("td", { children: t.deposit }), picked.down > 0 ? _jsxs(_Fragment, { children: [_jsx("td", { className: "lc-op", children: "- RM" }), _jsx("td", { children: fmt(picked.down) })] }) : _jsxs(_Fragment, { children: [_jsx("td", { className: "lc-op" }), _jsx("td", { children: t.none })] })] }), _jsxs("tr", { className: "lc-loan", children: [_jsx("td", { children: t.loan }), _jsx("td", { className: "lc-op", children: "= RM" }), _jsx("td", { children: fmt(loanAmt) })] }), _jsxs("tr", { className: "lc-r-rate", children: [_jsxs("td", { children: [totals && !basic ? `${t.interest} ` : `${t.rate} `, rateEdit ? (_jsx("input", { className: "lp-cellin lc-ratein", autoFocus: true, type: "text", inputMode: "decimal", placeholder: fmtRate(rates[rateGroup].eir), "aria-label": t.rateEdit, value: carRates[car.id]?.r ?? '', onChange: (e) => typeCarRate(e.target.value), onBlur: () => { setRateEdit(false); if (ownRate)
+                                                                                                                askIfFlat({ carId: car.id }, rate, basis); }, onKeyDown: (e) => { if (e.key === 'Enter' || e.key === 'Escape')
+                                                                                                                e.currentTarget.blur(); } })) : (_jsx("span", { className: "lp-tap lc-rate", role: "button", tabIndex: 0, "aria-label": t.rateEdit, onClick: () => setRateEdit(true), onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') {
+                                                                                                                e.preventDefault();
+                                                                                                                setRateEdit(true);
+                                                                                                            } }, children: _jsxs("u", { children: [fmtRate(rate), "%"] }) })), ' ', basis === 'flat' ? t.flat : 'EIR', totals && !basic ? `, ${t.years(pickYears)}` : '', _jsx("button", { type: "button", className: "lc-i", "aria-label": t.rateInfoLabel, "aria-expanded": rateInfo, onClick: () => setRateInfo((v) => !v), onPointerEnter: (e) => { if (e.pointerType === 'mouse')
+                                                                                                                setRateInfo(true); }, onPointerLeave: (e) => { if (e.pointerType === 'mouse')
+                                                                                                                setRateInfo(false); }, children: _jsx(Info, { size: 12 }) })] }), totals && !basic ? _jsxs(_Fragment, { children: [_jsx("td", { className: "lc-op", children: "+ RM" }), _jsx("td", { children: fmt(totals.totalInterest) })] }) : _jsxs(_Fragment, { children: [_jsx("td", { className: "lc-op" }), _jsx("td", {})] })] }), totals && !basic && (_jsxs(_Fragment, { children: [picked.down > 0 && _jsxs("tr", { children: [_jsx("td", { children: t.depositFirst }), _jsx("td", { className: "lc-op", children: "+ RM" }), _jsx("td", { children: fmt(picked.down) })] }), _jsxs("tr", { className: "lc-total", children: [_jsx("td", { children: t.totalPay }), _jsx("td", { className: "lc-op", children: "= RM" }), _jsx("td", { children: fmt(picked.down + totals.totalRepayment) })] })] }))] }))] }) }), rateInfo && _jsx("p", { className: "lp-tip lc-tip", role: "tooltip", children: t.rateInfo(fmtRate(rate), basis === 'flat') })] }), _jsxs("div", { className: "lc-foot", children: [rateWarn && (_jsx("p", { className: "lp-warn lc-wide", children: rateWarn === 'looksFlat'
+                                                                            ? _jsxs(_Fragment, { children: [t.looksFlat, _jsx("button", { type: "button", onClick: () => (ownRate
+                                                                                            ? setCarRates((m) => ({ ...m, [car.id]: { ...m[car.id], b: 'flat' } }))
+                                                                                            : setRate(rateGroup, { basis: 'flat' })), children: t.switchFlat })] })
+                                                                            : t.aboveCap(eirCap(pickYears)) })), financeable && (_jsxs(_Fragment, { children: [_jsxs("p", { className: "lc-sal", children: [!basic && salary ? _jsxs(_Fragment, { children: [t.salaryShort(`RM ${fmt(salary)}`, Math.round(SALARY_SHARE * 100)), ' '] }) : null, _jsx("button", { type: "button", className: "lc-i", "aria-label": t.noteInfo, "aria-expanded": noteInfo, onClick: () => setNoteInfo((v) => !v), children: _jsx(Info, { size: 12 }) })] }), _jsx("p", { className: "lc-bank", children: highValue ? t.highValue : _jsxs(_Fragment, { children: [_jsx("span", { className: "lc-ph", children: t.bankDecides }), _jsx("span", { className: "lc-dk", children: t.bankDecidesLong })] }) }), (noteInfo || tenureCapped) && (_jsxs("p", { className: "lp-note lc-note lc-wide", children: [tenureCapped ? `${t.tenureCap(Math.max(...tenures), MAX_CAR_AGE_AT_END)} ` : '', noteInfo ? _jsxs(_Fragment, { children: [!basic && salary ? `${t.salary(pickYears)}${t.about(`RM ${fmt(salary)}`)}${t.salaryRule(Math.round(SALARY_SHARE * 100))} ` : '', officialNew && car.condition === 'new' && car.is_model_card !== false ? `${t.newPriceNote} ` : '', t.reducing, basis === 'flat' ? t.flatAsEir(pickYears, fmtRate(rateFor(pickYears))) : '', ". ", highValue ? t.highValue : t.subjectBank] }) : null] }))] })), !basic && offer.trim() && _jsxs("p", { className: "lc-offer", children: [_jsx("b", { children: t.offer }), offer.trim()] }), !deskZoom && showContact && contact && (_jsxs("p", { className: "lc-contact", children: [contact.name && _jsx("b", { children: contact.name }), contact.phone && _jsx("span", { children: contact.phone })] }))] })] })] }, car?.id || idx)) : mode === 'docs' ? (_jsxs("div", { className: "lp-card lp-docs", children: [_jsxs("div", { className: "lp-head", children: [_jsx("h2", { className: "lp-name", children: t.docsTitle }), _jsxs("div", { className: "lp-chips lp-chips2 lp-ink", role: "group", "aria-label": t.docsTitle, children: [_jsx("button", { type: "button", className: "lp-chip", "aria-pressed": docsKind === 'employee', onClick: () => setDocsKind('employee'), children: t.docsEmployee }), _jsx("button", { type: "button", className: "lp-chip", "aria-pressed": docsKind === 'self', onClick: () => setDocsKind('self'), children: t.docsSelf })] })] }), _jsxs("p", { className: "lp-privacy", children: [_jsx(Lock, { size: 18, "aria-hidden": "true" }), t.docsPrivacy] }), _jsx("ol", { children: t.docsList[docsKind].map((d, i) => _jsxs("li", { children: [_jsx("span", { children: i + 1 }), d] }, d)) }), _jsxs("p", { className: "lp-note", children: [t.docsAnyCar, " ", t.docsNote] })] })) : (_jsxs("div", { className: "lp-card lp-bud", children: [deskZoom ? (_jsxs(_Fragment, { children: [_jsxs("div", { className: "lp-bsum", children: [budgetKindSwitch, moneyIn, budgetKind === 'pay' && _jsxs(_Fragment, { children: [_jsxs("span", { className: "lp-bop", children: ["\u00D7 ", Math.round(SALARY_SHARE * 100), "% \u2212"] }), commitIn] }), budgetOn && _jsxs(_Fragment, { children: [_jsx("span", { className: "lp-bop", children: "=" }), _jsxs("div", { className: "lp-bres", children: [_jsx("small", { children: t.upTo.trim() }), _jsxs("b", { children: ["RM ", fmt(maxMonthly), _jsx("span", { children: t.perMonth })] })] })] })] }), _jsxs("div", { className: "lp-bsetrow", children: [_jsx("p", { className: "lp-cta", children: t.budgetCta }), budgetSetLine, budgetViewSwitch] })] })) : (_jsxs(_Fragment, { children: [_jsxs("div", { className: "lp-head", children: [_jsx("h2", { className: "lp-name", children: t.budgetTitle }), _jsx("p", { className: "lp-cta", children: t.budgetCta })] }), _jsxs("div", { className: "lp-bin", children: [budgetKindSwitch, _jsxs("div", { className: budgetKind === 'pay' ? 'lp-moneys lp-moneys2' : 'lp-moneys', children: [moneyIn, budgetKind === 'pay' && commitIn] })] }), budgetOn && (_jsxs("p", { className: "lp-work", children: [payMode && _jsxs(_Fragment, { children: ["RM ", fmt(amount), " ", _jsx("em", { children: "\u00D7" }), " ", Math.round(SALARY_SHARE * 100), "%", commit > 0 && _jsxs(_Fragment, { children: [" ", _jsx("em", { children: "\u2212" }), " RM ", fmt(commit), " ", t.commitWord] }), " ", _jsx("em", { children: "=" }), " "] }), _jsxs("mark", { className: "lp-hl", children: [t.upTo, "RM ", fmt(maxMonthly), t.perMonth] })] })), budgetKind === 'pay' ? _jsxs("div", { className: "lp-bsetrow", children: [budgetSetLine, budgetViewSwitch] }) : budgetSetLine] })), _jsx("div", { className: "lp-res", children: revealOn ? (_jsx(BudgetReveal, { reveal: reveal, on: budgetOn, amount: amount, viewer: viewer, queue: viewerQueue, onViewer: (v) => setViewer(String(v).slice(0, HANDLE_MAX)), onViewerDone: () => setViewer((v) => viewerHandle(v)), draft: viewerDraft, onDraft: setViewerDraft, onAdd: addToQueue, onNext: nextViewer, onOpen: openFromBudget, t: t, onSave: canSaveLead && (reveal?.best || reveal?.next) ? () => openLeadSave(leadFromReveal()) : null, note: (_jsxs("p", { className: "lp-note", children: [maxMonthly === 0 ? `${t.noRoom(Math.round(SALARY_SHARE * 100))} ` : '', t.budgetNote, anyHighValue ? t.budgetHigh : '', " ", t.dsrRule(Math.round(SALARY_SHARE * 100))] })) })) : !budgetOn ? (_jsx("p", { className: "lp-empty", children: t.budgetEmpty })) : (_jsxs(_Fragment, { children: [payMode && maxMonthly === 0 && _jsx("p", { className: "lp-warn", children: t.noRoom(Math.round(SALARY_SHARE * 100)) }), _jsx("div", { className: "lp-bcols", children: ['fit', 'side'].map((st) => {
+                                                                        const { p, pages, rows } = pageOf(st);
+                                                                        const head = (g) => _jsxs("h3", { children: [_jsx("i", { "aria-hidden": "true" }), stLabel(g), " \u00B7 ", groups[g].length] });
+                                                                        const more = pages > 1 && (_jsxs("button", { type: "button", className: "lp-bmore", "aria-label": t.morePage, onClick: () => nextPage(st, pages), children: [p + 1, "/", pages, _jsx(ChevronRight, { size: 14, "aria-hidden": "true" })] }));
+                                                                        const rowOf = (m) => (_jsx(BudgetRow, { m: m, over: m.status !== 'fit', years: budgetYears, dsrFor: dsrFor, pay: payMode, pick: budgetPick[m.n], onPick: pickBudgetVariant, onOpen: openFromBudget, t: t }, `${m.car.id}-${m.car._variantId || ''}`));
+                                                                        if (st === 'fit') {
+                                                                            return (_jsxs("div", { className: "lp-bcolr lp-s-fit", children: [_jsxs("div", { className: "lp-bh", children: [head('fit'), more] }), rows.map(rowOf)] }, st));
+                                                                        }
+                                                                        // Right column: tight rows, then over-budget rows, as full
+                                                                        // rows (owner, 2026-10-24: the over list was only #N chips).
+                                                                        const near = rows.filter((m) => m.status === 'near');
+                                                                        const over = rows.filter((m) => m.status === 'over');
+                                                                        return (_jsxs("div", { className: "lp-bcolr", children: [_jsxs("div", { className: "lp-s-near lp-bh", children: [head('near'), more] }), near.map(rowOf), groups.over.length > 0 && (near.length < rows.length || p === pages - 1) && (_jsx("div", { className: "lp-s-over lp-bh", children: head('over') })), over.map(rowOf)] }, st));
+                                                                    }) }), _jsxs("p", { className: "lp-note", children: [t.budgetNote, anyHighValue ? t.budgetHigh : '', budgetKind === 'pay' ? ` ${t.dsrRule(Math.round(SALARY_SHARE * 100))}` : ''] })] })) })] })) }) }), mode === 'cars' && (listings.length > 1 || canSaveLead || canLiteQuote) && (_jsxs("div", { className: "lp-nav", children: [listings.length > 1 && _jsxs("button", { className: "lp-navbtn", onClick: () => go(-1), children: [_jsx(ChevronLeft, { size: 20 }), " #", stepNo(-1)] }), canSaveLead && (_jsxs("button", { className: "lp-navbtn lp-navlist lp-navlead", onClick: () => openLeadSave(leadFromCar()), "aria-label": t.saveLeadAria, title: t.saveLead, children: [_jsx(UserPlus, { size: 20 }), savedLeads.length > 0 && _jsx("span", { className: "lp-navn", children: savedLeads.length })] })), canLiteQuote && (_jsx("button", { className: "lp-navbtn lp-navlist", onClick: openLiteQuote, "aria-label": i18n.t('liteTaste.liveQuote.title', { lng: lang }), title: i18n.t('liteTaste.liveQuote.title', { lng: lang }), children: _jsx(Receipt, { size: 20 }) })), canPick && !pickRail && (_jsx("button", { className: "lp-navbtn lp-navlist", onClick: () => setPickOpen(true), "aria-label": t.jumpTitle, children: _jsx(List, { size: 20 }) })), listings.length > 1 && _jsxs("button", { className: "lp-navbtn lp-next", onClick: () => go(1), children: ["#", stepNo(1), " ", _jsx(ChevronRight, { size: 20 })] })] }))] })), photoFull && images[imgIdx] && !report && (_jsxs("div", { className: "lp-full", role: "dialog", "aria-label": carLabel(shown), onTouchStart: (e) => { photoTouchX.current = e.touches[0].clientX; }, onTouchEnd: (e) => {
+                                    if (photoTouchX.current == null)
+                                        return;
+                                    const dx = e.changedTouches[0].clientX - photoTouchX.current;
+                                    photoTouchX.current = null;
+                                    if (Math.abs(dx) > 50)
+                                        stepPhoto(dx < 0 ? 1 : -1);
+                                }, children: [_jsxs("div", { className: "lp-full-top", children: [_jsxs("span", { children: ["#", idx + 1, " ", carLabel(shown)] }), _jsx("button", { type: "button", className: "lp-iconbtn", onClick: () => setPhotoFull(false), "aria-label": t.closePhoto, children: _jsx(X, { size: 18 }) })] }), _jsxs("div", { className: "lp-full-img", style: isSeeThroughPhoto(images[imgIdx]) ? { background: '#fff' } : undefined, children: [_jsx("img", { src: photoUrl(images[imgIdx]), alt: carLabel(shown), decoding: "async", onError: imgFallback(images[imgIdx]) }, images[imgIdx]), images.length > 1 && (_jsxs(_Fragment, { children: [_jsx("button", { type: "button", className: "lp-full-half", style: { left: 0 }, "aria-label": t.prevPhoto, onClick: () => stepPhoto(-1), children: _jsx(ChevronLeft, { size: 28 }) }), _jsx("button", { type: "button", className: "lp-full-half", style: { right: 0, justifyContent: 'flex-end' }, "aria-label": t.nextPhoto, onClick: () => stepPhoto(1), children: _jsx(ChevronRight, { size: 28 }) })] }))] }), images.length > 1 && _jsxs("p", { className: "lp-full-count", children: [imgIdx + 1, " / ", images.length] })] }))] })), budgetSetOpen && mode === 'budget' && !report && (_jsx("div", { className: "lp-modal", onClick: (e) => { if (e.target === e.currentTarget)
+                            setBudgetSetOpen(false); }, onKeyDown: (e) => { if (e.key === 'Escape') {
+                            e.stopPropagation();
+                            setBudgetSetOpen(false);
+                        } }, children: _jsxs("div", { className: "lp-card lp-adjust lp-bsetpop", role: "dialog", "aria-modal": "true", "aria-label": t.budgetSetTitle, children: [_jsxs("div", { className: "lp-adjhead", children: [_jsx("h2", { className: "lp-bsettitle", children: t.budgetSetTitle }), _jsx("button", { type: "button", className: "lp-adjclose", onClick: () => setBudgetSetOpen(false), "aria-label": t.done, children: _jsx(X, { size: 20 }) })] }), _jsxs("div", { className: "lp-wide", children: [_jsx("span", { className: "lp-lbl", children: t.deposit }), _jsxs("div", { className: "lp-chips lp-chips4 lp-ink", role: "group", "aria-label": t.deposit, children: [_jsx(DepositChip, { editing: budgetDepEdit, value: budgetCustom, pressed: budgetDep === 'c', label: Number(budgetCustom) > 0 ? `RM ${fmt(budgetCustom)}` : t.other, aria: t.customDeposit, onOpen: () => setBudgetDepEdit(true), onType: typeBudgetDeposit, onClose: closeBudgetDeposit }), BUDGET_DOWNS.map((d) => (_jsx("button", { type: "button", className: "lp-chip", "aria-pressed": budgetDep === d, onClick: () => { setBudgetDepEdit(false); setBudgetDep(d); }, children: d === 0 ? t.none : `RM ${d / 1000}k` }, d)))] })] }), _jsxs("div", { className: "lp-wide", children: [_jsx("span", { className: "lp-lbl", children: t.yearsAria }), _jsx("div", { className: "lp-chips lp-chips3 lp-ink", role: "group", "aria-label": t.yearsAria, children: [...TENURES].reverse().map((y) => (_jsx("button", { type: "button", className: "lp-chip", "aria-pressed": budgetYears === y, onClick: () => setBudgetYears(y), children: t.years(y) }, y))) })] }), brands.length > 1 && (_jsxs("div", { className: "lp-wide", children: [_jsx("span", { className: "lp-lbl", children: t.brandsLbl }), _jsxs("div", { className: "lp-bbrands lp-ink", role: "group", "aria-label": t.brandsLbl, children: [_jsx("button", { type: "button", className: "lp-chip", "aria-pressed": !focusOn, onClick: showAllBrands, children: t.allBrands }), brands.map((b) => (_jsx("button", { type: "button", className: "lp-chip", "aria-pressed": focusOn && shownBrands.includes(b), onClick: () => pickBudgetBrand(b), children: b }, b)))] })] })), rateGroups.map((g) => rateRow(g, 'lp-brate')), _jsx("button", { type: "button", className: "lp-bdone lp-wide", onClick: () => setBudgetSetOpen(false), children: t.done })] }) })), adjustOpen && mode !== 'docs' && !report && (_jsx("div", { className: "lp-modal", children: _jsxs("div", { ref: adjustRef, className: "lp-card lp-adjust", role: "dialog", "aria-modal": "true", "aria-label": t.adjust, children: [!basic && (_jsxs("div", { className: "lp-seg lp-looksw", role: "group", "aria-label": t.lookLabel, children: [_jsx("button", { type: "button", "aria-pressed": !dark, onClick: () => changeDark(false), children: t.lookClassic }), _jsx("button", { type: "button", "aria-pressed": dark, onClick: () => changeDark(true), children: t.lookDark })] })), _jsxs("div", { className: "lp-adjhead", children: [basic ? _jsx("b", { className: "lp-adjtitle", children: t.adjFin }) : (_jsxs("div", { className: "lp-seg lp-adjtabs", role: "group", "aria-label": t.adjust, children: [_jsx("button", { type: "button", "aria-pressed": adjustTab === 'fin', onClick: () => setAdjustTab('fin'), children: t.adjFin }), _jsxs("button", { type: "button", "aria-pressed": adjustTab === 'rebates', onClick: () => setAdjustTab('rebates'), children: [t.adjRebates, rebateCount > 0 ? ` · ${rebateCount}` : ''] }), palette.length > 0 && (_jsx("button", { type: "button", "aria-pressed": adjustTab === 'colours', onClick: () => setAdjustTab('colours'), children: t.adjColours })), _jsx("button", { type: "button", "aria-pressed": adjustTab === 'look', onClick: () => setAdjustTab('look'), children: t.adjLook })] })), _jsx("button", { type: "button", className: "lp-adjclose", onClick: () => setAdjustOpen(false), "aria-label": t.closeAdjust, children: _jsx(X, { size: 20 }) })] }), (basic || adjustTab === 'fin') && (_jsxs(_Fragment, { children: [rateGroups.map((g) => rateRow(g, 'lp-rate')), mode === 'cars' && car && (_jsx(_Fragment, { children: _jsx("p", { className: "lp-hint", children: t.carRateNote(`#${idx + 1}`, `${fmtRate(rate)}% ${basis === 'flat' ? t.flat : 'EIR'}`) }) })), basic && liteFull && _jsx("p", { className: "lp-hint lp-basicnote", style: { border: '1px solid #dc2626', borderRadius: 8, padding: '8px 10px', color: '#111827' }, children: t.fullLiveAdjust(Number(liteAllowance?.full_live_grace_min) || 5) }), basic && !liteFull && _jsx("p", { className: "lp-hint lp-basicnote", children: t.basicNote })] })), !basic && adjustTab === 'rebates' && (_jsx("div", { className: "lp-wide lp-rebs lp-off", children: (() => {
+                                        const sel = listings.find((c) => c.id === rebCar) || car || listings[0];
+                                        if (!sel)
+                                            return null;
+                                        const brand = brandName(sel);
+                                        const models = listings.map((c, i) => ({ c, i })).filter(({ c }) => brandName(c) === brand);
+                                        const setFor = (c) => Object.entries(rebates).filter(([k, v]) => Number(v) > 0 && k.split(':')[0] === c.id).length;
+                                        const vs = sel.is_model_card ? (cardInfos[sel.id]?.variants || []).filter((x) => x.price != null) : [];
+                                        const rows = vs.length
+                                            ? vs.map((x) => ({ key: `${sel.id}:${x.model_id}`, label: x.variant || carLabel(sel), price: x.price }))
+                                            : sel.is_model_card ? [] : [{ key: sel.id, label: t.rebateOne, price: Number(sel.selling_price) || 0 }];
+                                        const pickCar = (id) => { setRebCar(id); setGiftOpen(null); };
+                                        return (_jsxs(_Fragment, { children: [_jsxs("p", { className: "lp-off-h", children: [_jsx("b", { children: t.offBrand }), _jsx("button", { type: "button", className: "lp-off-i", "aria-expanded": offHelp, "aria-label": t.offAbout, onClick: () => setOffHelp((v) => !v), children: "i" })] }), offHelp && _jsxs("p", { className: "lp-hint", children: [embedded ? t.rebatesHintDemo : t.rebatesHint, " ", t.rebateModelNote] }), _jsx("div", { className: "lp-rebchips", role: "group", "aria-label": t.offBrand, children: orderedBrands(listings, []).map((b) => (_jsx("button", { type: "button", className: "lp-rebchip", "aria-pressed": b === brand, onClick: () => pickCar(listings.find((c) => brandName(c) === b).id), children: b }, b))) }), _jsx("p", { className: "lp-off-h", children: _jsx("b", { children: t.offModel }) }), _jsx("div", { className: "lp-rebchips", role: "group", "aria-label": t.offModel, children: models.map(({ c, i }) => {
+                                                        const n = setFor(c);
+                                                        return (_jsxs("button", { type: "button", className: "lp-rebchip", "aria-pressed": c.id === sel.id, onClick: () => pickCar(c.id), children: [_jsxs("b", { children: ["#", i + 1] }), " ", c.model || carLabel(c), n > 0 ? _jsx("i", { children: n }) : null] }, c.id));
+                                                    }) }), _jsx("p", { className: "lp-rebcar", children: [sel.year, sel.brand, sel.model].filter(Boolean).join(' ') }), sel.is_model_card && !rows.length && _jsx("p", { className: "lp-hint", children: t.rebateLoading }), rows.map((row) => {
+                                                    const v = rebates[row.key] ?? '';
+                                                    const on = Number(v) > 0;
+                                                    const gifts = giftsFor(giftMap, row.key);
+                                                    const open = giftOpen === row.key;
+                                                    return (_jsxs("div", { className: "lp-var-off", children: [_jsxs("div", { className: "lp-reb", children: [_jsxs("label", { className: "lp-reb-car", htmlFor: `lp-reb-${row.key}`, children: [_jsx("b", { children: row.label }), row.price > 0 && _jsxs("small", { children: ["RM ", fmt(row.price)] })] }), _jsxs("span", { className: on ? 'lp-reb-in lp-on' : 'lp-reb-in', children: [_jsx("span", { children: "- RM" }), _jsx("input", { id: `lp-reb-${row.key}`, type: "text", inputMode: "numeric", placeholder: "0", value: v, onFocus: () => rememberRebate(row.key), onBlur: () => checkRebate(row.key, row.price), onChange: (e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 6); setRebates((r) => ({ ...r, [row.key]: d })); } })] }), on
+                                                                        ? _jsx("button", { type: "button", className: "lp-reb-x", onClick: () => setRebates((r) => { const n = { ...r }; delete n[row.key]; return n; }), "aria-label": `${t.clear} ${row.label}`, children: _jsx(X, { size: 15 }) })
+                                                                        : _jsx("span", { className: "lp-reb-x", "aria-hidden": "true" })] }), _jsxs("button", { type: "button", className: "lp-gbtn", "aria-expanded": open, onClick: () => setGiftOpen(open ? null : row.key), children: [t.offGifts(gifts.length), _jsx(ChevronRight, { size: 14, "aria-hidden": "true" })] }), open && (_jsx(GiftPicker, { keys: gifts, onToggle: (k) => flipGift(row.key, k), lang: lang, t: t, onAll: rows.length > 1 ? () => giftsEveryVariant(sel.id, gifts) : null }))] }, row.key));
+                                                }), _jsxs("label", { className: "lp-off-other", children: [t.giftsOther, _jsx("input", { className: "lp-in", type: "text", maxLength: OFFER_MAX, value: offer, placeholder: t.giftsOtherPh, onChange: (e) => changeOffer(e.target.value) })] })] }));
+                                    })() })), !basic && adjustTab === 'colours' && (_jsxs("div", { className: "lp-wide lp-rebs", children: [_jsxs("p", { className: "lp-rebs-h", children: [_jsx("b", { children: t.adjColours }), t.coloursHint] }), _jsx("p", { className: "lp-rebcar", children: [car?.brand, car?.model, variant?.variant].filter(Boolean).join(' ') }), palette.length === 0 && _jsx("p", { className: "lp-hint", children: t.coloursNone }), palette.map((r) => {
+                                            const k = colourKey(r);
+                                            const v = colourExtras[k] ?? '';
+                                            return (_jsxs("div", { className: "lp-reb", children: [_jsxs("label", { className: "lp-reb-car", htmlFor: `lp-col-${k}`, children: [_jsx("b", { children: r.colour }), _jsx("small", { children: t.coloursOurs(Number(r.surcharge) > 0 ? `+ RM ${fmt(Number(r.surcharge))}` : t.carColourStd) })] }), _jsxs("span", { className: String(v) !== '' ? 'lp-reb-in lp-on' : 'lp-reb-in', children: [_jsx("span", { children: "+ RM" }), _jsx("input", { id: `lp-col-${k}`, type: "text", inputMode: "numeric", placeholder: String(Math.round(Number(r.surcharge) || 0)), value: v, onChange: (e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 5); setColourExtras((m) => ({ ...m, [k]: d })); } })] }), String(v) !== ''
+                                                        ? _jsx("button", { type: "button", className: "lp-reb-x", onClick: () => setColourExtras((m) => { const n = { ...m }; delete n[k]; return n; }), "aria-label": `${t.clear} ${r.colour}`, children: _jsx(X, { size: 15 }) })
+                                                        : _jsx("span", { className: "lp-reb-x", "aria-hidden": "true" })] }, k));
+                                        })] })), !basic && adjustTab === 'look' && (_jsxs(_Fragment, { children: [_jsxs("div", { className: "lp-wide lp-insadj", children: [_jsx("span", { children: t.classicTheme }), _jsxs("div", { className: "lp-seg", role: "group", "aria-label": t.classicTheme, children: [_jsx("button", { type: "button", "aria-pressed": classicTheme === 'dark', onClick: () => changeClassicTheme('dark'), children: t.classicDark }), _jsx("button", { type: "button", "aria-pressed": classicTheme === 'light', onClick: () => changeClassicTheme('light'), children: t.classicLight })] })] }), _jsxs("div", { className: "lp-colours", role: "group", "aria-label": t.colour, children: [_jsx("span", { children: t.colour }), ACCENT_PRESETS.map((c) => (_jsx("button", { type: "button", className: "lp-sw", style: { background: accentTheme(c).accent }, "aria-label": c, "aria-pressed": theme.accent === accentTheme(c).accent, onClick: () => pickAccent(c) }, c))), _jsx("label", { className: "lp-sw lp-sw-any", "aria-label": t.colourAny, "data-on": ACCENT_PRESETS.every((c) => accentTheme(c).accent !== theme.accent) ? '1' : '0', children: _jsx(ColorField, { type: "color", value: theme.accent.toLowerCase(), onChange: (e) => pickAccent(e.target.value) }) })] }), _jsx("small", { className: "lp-hint lp-wide", children: t.lookHint }), _jsxs("label", { className: "lp-wide", children: [t.ctaLabel, _jsx("input", { className: "lp-in", type: "text", maxLength: CTA_MAX, placeholder: t.cta(''), value: ctaCustom, onChange: (e) => changeCta(e.target.value) }), _jsx("small", { className: "lp-hint", children: t.ctaHint })] }), _jsxs("div", { className: "lp-wide lp-insadj", children: [_jsx("span", { children: t.bioLabel }), _jsxs("div", { className: "lp-seg", role: "group", "aria-label": t.bioLabel, children: [_jsx("button", { type: "button", "aria-pressed": !bioOn, onClick: () => changeBio(false), children: t.bioOff }), _jsx("button", { type: "button", "aria-pressed": bioOn, onClick: () => changeBio(true), children: t.bioOn })] }), _jsx("small", { className: "lp-hint", children: t.bioHint })] })] }))] }) })), canLook && !report && sellerId && (_jsx(SectionBoundary, { name: "live-LiveLookIntro", silent: true, children: _jsx(LiveLookIntro, { sellerId: sellerId, lang: lang, desk: !!deskZoom, dark: dark, adjustOpen: adjustOpen, paused: confirmEnd || photoFull || pickOpen || budgetSetOpen || !!rebateAsk || !!leadAsk, onFinish: () => setAdjustOpen(false) }) })), liteHint && !liteQuote && !report && mode === 'cars' && (_jsx(SectionBoundary, { name: "live-LiteQuoteHint", silent: true, children: _jsx(LiteQuoteHint, { lang: lang, onOpen: openLiteQuote, onClose: closeLiteHint }) })), liteQuote && !report && (_jsx(SectionBoundary, { name: "live-LiteQuoteSheet", silent: true, onError: () => setLiteQuote(null), children: _jsx(LiteQuoteSheet, { entry: liteQuote, lang: lang, me: me, allowance: liteAllowance, onUsed: reloadLiteAllowance, onClose: () => setLiteQuote(null), onSaveLead: (e, quoteText) => saveViewerLead({ ...e, handle: viewerHandle(e.handle) }, { quoteText }) }) })), leadAsk && !report && (_jsx("div", { className: "lp-confirm", role: "dialog", "aria-modal": "true", "aria-labelledby": "lp-lead-h", onClick: (e) => { if (e.target === e.currentTarget)
+                            setLeadAsk(null); }, children: _jsxs("form", { className: "lp-confirm-card", onSubmit: (e) => { e.preventDefault(); submitLead(); }, children: [_jsx("h2", { id: "lp-lead-h", children: t.saveTitle }), _jsxs("label", { className: "lp-flat-in", children: [_jsx("span", { children: t.saveField }), _jsx("input", { autoFocus: true, type: "text", value: leadAsk.handle, placeholder: "@", maxLength: 40, autoComplete: "off", onChange: (e) => setLeadAsk((a) => ({ ...a, handle: e.target.value })), onKeyDown: (e) => { if (e.key === 'Escape')
+                                                setLeadAsk(null); } })] }), _jsx("p", { className: "lp-lead-sum", children: t.saveWhat(`#${leadAsk.entry.n} ${carLabel(leadAsk.entry.car)} · ${leadAsk.entry.monthly > 0 ? t.savedLine(fmt(leadAsk.entry.monthly), leadAsk.entry.years) : t.savedNoLoan}`) }), _jsx("p", { className: "lp-lead-tip", children: t.saveNoPhone }), _jsxs("div", { className: "lp-confirm-btns", children: [_jsx("button", { type: "button", className: "lp-confirm-end", onClick: () => setLeadAsk(null), children: t.saveCancel }), _jsx("button", { type: "submit", className: "lp-confirm-keep", disabled: !viewerHandle(leadAsk.handle) || leadSaving, children: t.saveBtn })] })] }) })), confirmEnd && !report && (_jsx("div", { className: "lp-confirm", role: "alertdialog", "aria-modal": "true", "aria-labelledby": "lp-confirm-h", onClick: (e) => { if (e.target === e.currentTarget)
+                            setConfirmEnd(false); }, children: _jsxs("div", { className: "lp-confirm-card", children: [_jsx("h2", { id: "lp-confirm-h", children: t.endTitle }), _jsx("p", { children: t.endBody }), _jsxs("div", { className: "lp-confirm-btns", children: [_jsx("button", { type: "button", className: "lp-confirm-end", onClick: () => { setConfirmEnd(false); finish(); }, children: t.endYes }), _jsx("button", { type: "button", className: "lp-confirm-keep", autoFocus: true, onClick: () => setConfirmEnd(false), children: t.endKeep })] })] }) })), flatNotice && (_jsx("div", { className: "lp-confirm", role: "dialog", "aria-modal": "true", "aria-labelledby": "lp-flat-h", children: _jsxs("div", { className: "lp-confirm-card", children: [_jsx("h2", { id: "lp-flat-h", children: t.flatNoticeTitle }), _jsx("p", { children: t.flatNoticeBody }), _jsxs("label", { className: "lp-flat-in", children: [_jsx("span", { children: t.flatNoticeField }), _jsx("input", { type: "text", inputMode: "decimal", value: flatDraft, onChange: (e) => setFlatDraft(e.target.value.replace(/[^\d.]/g, '').slice(0, 5)), onKeyDown: (e) => { if (e.key === 'Enter')
+                                                closeFlatNotice(true); } })] }), _jsxs("div", { className: "lp-confirm-btns", children: [_jsx("button", { type: "button", className: "lp-confirm-end", onClick: () => closeFlatNotice(false), children: t.flatNoticeKeep }), _jsx("button", { type: "button", className: "lp-confirm-keep", onClick: () => closeFlatNotice(true), children: t.flatNoticeApply })] })] }) })), rateAsk && (_jsx("div", { className: "lp-confirm", role: "alertdialog", "aria-modal": "true", "aria-labelledby": "lp-rate-ask-h", onClick: (e) => { if (e.target === e.currentTarget)
+                            setRateAsk(null); }, children: _jsxs("div", { className: "lp-confirm-card", children: [_jsx("h2", { id: "lp-rate-ask-h", children: t.rateAskTitle(fmtRate(rateAsk.rate)) }), _jsx("p", { children: t.rateAskBody(fmtRate(rateAsk.rate), fmtRate(eirForTenure(rateAsk.rate, 'flat', DEFAULT_TENURE)), DEFAULT_TENURE) }), _jsxs("div", { className: "lp-confirm-btns", children: [_jsx("button", { type: "button", className: "lp-confirm-end", onClick: () => answerRateAsk(false), children: t.rateAskEir }), _jsx("button", { type: "button", className: "lp-confirm-keep", onClick: () => answerRateAsk(true), children: t.rateAskFlat })] })] }) })), rebateAsk && (_jsx("div", { className: "lp-confirm", role: "alertdialog", "aria-modal": "true", "aria-labelledby": "lp-reb-ask-h", onClick: (e) => { if (e.target === e.currentTarget)
+                            undoRebate(); }, children: _jsxs("div", { className: "lp-confirm-card", children: [_jsx("h2", { id: "lp-reb-ask-h", children: t.rebateAskTitle }), _jsxs("p", { children: [t.rebateAskBody(fmt(rebateAsk.value), fmt(rebateAsk.price), Math.round((rebateAsk.value / rebateAsk.price) * 100)), rebateAsk.value >= rebateAsk.price ? ` ${t.rebateAskAll}` : ''] }), _jsxs("div", { className: "lp-confirm-btns", children: [_jsx("button", { type: "button", className: "lp-confirm-end", onClick: () => setRebateAsk(null), children: t.rebateAskKeep }), _jsx("button", { type: "button", className: "lp-confirm-keep", autoFocus: true, onClick: undoRebate, children: t.rebateAskChange })] })] }) })), pickOpen && canPick && (!pickRail || studioOn) && (_jsx("div", { className: "lp-pickwrap", role: "dialog", "aria-modal": "true", "aria-label": t.jumpTitle, onClick: (e) => { if (e.target === e.currentTarget)
+                            setPickOpen(false); }, children: _jsx("div", { className: "lp-picksheet", children: pickBody }) }))] }), pickRail && !studioOn && !listFolded && (_jsx("aside", { className: "lp-pick", style: { width: Math.min(300, gutter - 32) }, "aria-label": t.jumpTitle, children: pickBody })), pickRail && !studioOn && listFolded && (_jsx("button", { type: "button", className: "lp-pick-unfold", "aria-label": t.unfoldList, title: t.unfoldList, onClick: () => { setListFolded(false); try {
+                    localStorage.removeItem(LIST_FOLDED_KEY);
+                }
+                catch { /* private mode */ } }, children: _jsx(List, { size: 18 }) }))] }));
+    return embedded ? screen : createPortal(screen, document.body);
+}
+// One budget result. Tapping it opens that car on the Cars screen with the
+// same deposit and years picked, so the big number matches this row.
+// A car the budget's tenure is too long for is priced at its own limit, and
+// the row says which; a "just above" car says the longer tenure, or else the
+// deposit, that makes it fit. In take-home pay mode it also says its DSR.
+// A model card shows its variants on top: the ones this budget buys are
+// tappable (the row's price and monthly follow the pick, and so does the car
+// it opens); the rest are dimmed and struck through. Never blurred: on a
+// camera filming a screen, blur reads as a glitch.
+// One car in a Budget column: a photo that fills the row's height, #N, the
+// name (a model card names the variant it is priced at, and lists the others
+// that fit as chips), the price, and the monthly. A tight / just-above row
+// says what would make it fit instead of the price.
+function BudgetRow({ m, over, years, dsrFor, pay, pick, onPick, onOpen, t }) {
+    const row = m.options?.find((o) => o.car._variantId === pick && o.fits) || m;
+    const img = Array.isArray(m.car.images) ? m.car.images.find(Boolean) : null;
+    const names = m.options ? shortVariantNames(m.options.map((o) => o.car.variant)) : [];
+    const fix = !over ? null
+        : row.fitYears ? t.fitIfYears(row.fitYears, pay)
+            : row.topUp > 0 ? (pay ? t.topUpComfort(`RM ${fmt(row.topUp)}`) : t.topUp(`RM ${fmt(row.topUp)}`))
+                : null;
+    const dsr = dsrFor(row.monthly);
+    const band = dsr == null ? null : dsr <= SALARY_SHARE ? 'fit' : dsr <= DSR_TIGHT ? 'near' : 'over';
+    return (_jsxs("div", { className: over ? 'lp-brow lp-over' : 'lp-brow', children: [_jsxs("button", { type: "button", className: "lp-brow-main", onClick: () => onOpen(row), children: [_jsxs("span", { className: "lp-bimg", children: [img ? _jsx("img", { src: cdnImg(img, 320, 70), alt: "", decoding: "async", onError: imgFallback(img) }) : null, _jsxs("span", { className: "lp-n", children: ["#", m.n] })] }), _jsxs("span", { className: "lp-rn", children: [_jsx("b", { children: carLabel(m.options ? { ...row.car, variant: null } : row.car) }), band && _jsx("span", { className: `lp-bdsr lp-s-${band}`, children: t.dsrLine(Math.round(dsr * 100)) }), _jsxs("span", { className: "lp-bfoot", children: [_jsxs("span", { className: fix ? 'lp-fitdep' : undefined, children: [fix || `RM ${fmt(row.price)}`, row.years !== years ? ` · ${t.yrsShort(row.years)}` : ''] }), _jsxs("span", { className: "lp-m", children: ["RM ", fmt(row.monthly), _jsx("small", { children: t.perMonth })] })] })] })] }), m.options && (_jsx("div", { className: "lp-vchips", role: "group", "aria-label": t.variant, children: m.options.map((o, i) => (_jsx("button", { type: "button", disabled: !o.fits, "aria-pressed": o.car._variantId === row.car._variantId, onClick: () => onPick(m.n, o.car._variantId), children: names[i] }, o.car._variantId))) }))] }));
+}
+// Budget > Viewer (REVEAL-1, owner 2026-10-30): one viewer's name, their take-home
+// pay, and ONE answer: the dearest comfortable car, the next one up with what
+// would make it fit, and a short ladder of the stock by price. Rows come from
+// budgetAll via revealPick, so this view and the List view can never disagree.
+// Never worded as approval: "best fit", with the 35% rule printed under it.
+function BudgetReveal({ reveal, on, amount, viewer, queue, onViewer, onViewerDone, draft, onDraft, onAdd, onNext, onOpen, onSave, note, t }) {
+    const { best, next, ladder } = reveal || { best: null, next: null, ladder: [] };
+    const img = best && Array.isArray(best.car.images) ? best.car.images.find(Boolean) : null;
+    const fixOf = (m) => (m.fitYears ? t.fitIfYears(m.fitYears, true)
+        : m.topUp > 0 ? t.topUpComfort(`RM ${fmt(m.topUp)}`) : `RM ${fmt(m.monthly)}${t.perMonth}`);
+    const shown = queue.slice(0, 4);
+    return (_jsxs("div", { className: "lp-rv", children: [_jsxs("div", { className: "lp-rv-who", children: [_jsx("input", { className: "lp-rv-name", type: "text", value: viewer, placeholder: t.viewerPh, "aria-label": t.viewerAria, onChange: (e) => onViewer(e.target.value), onBlur: onViewerDone, onKeyDown: (e) => { if (e.key === 'Enter')
+                            e.currentTarget.blur(); } }), onSave && _jsx("button", { type: "button", className: "lp-bchange lp-rv-save", onClick: onSave, "aria-label": t.saveLeadAria, title: t.saveLead, children: _jsx(UserPlus, { size: 18, "aria-hidden": "true" }) }), _jsx("button", { type: "button", className: "lp-bchange", onClick: onNext, children: t.nextViewer })] }), _jsxs("div", { className: "lp-rv-q", children: [_jsxs("span", { className: "lp-rv-ql", children: [t.queueLabel, ":"] }), shown.length ? shown.map((q, i) => _jsx("span", { className: "lp-rv-chip", children: q }, `${q}-${i}`)) : _jsx("span", { className: "lp-rv-ql", children: t.queueEmpty }), queue.length > shown.length && _jsxs("span", { className: "lp-rv-ql", children: ["+", queue.length - shown.length] }), _jsxs("form", { className: "lp-rv-add", onSubmit: (e) => { e.preventDefault(); onAdd(); }, children: [_jsx("input", { type: "text", value: draft, placeholder: t.queuePh, "aria-label": t.queueAria, maxLength: 40, onChange: (e) => onDraft(e.target.value) }), _jsx("button", { type: "submit", children: t.queueAdd })] })] }), !on ? (_jsx("p", { className: "lp-empty", children: t.revealEmpty(viewer) })) : (_jsxs(_Fragment, { children: [_jsxs("button", { type: "button", className: "lp-rv-hero", disabled: !best, onClick: () => best && onOpen(best), children: [_jsxs("span", { className: "lp-rv-txt", children: [_jsx("small", { children: best ? t.revealHead(viewer, fmt(amount)) : (viewer || t.revealNone) }), _jsx("b", { children: best ? carLabel(best.car) : t.revealNone }), best && _jsxs("span", { className: "lp-rv-m", children: ["RM ", fmt(best.monthly), _jsxs("small", { children: [t.perMonth, " \u00B7 ", t.yrsShort(best.years)] })] })] }), best && (_jsxs("span", { className: "lp-bimg lp-rv-img", children: [img ? _jsx("img", { src: cdnImg(img, 480, 70), alt: "", decoding: "async", onError: imgFallback(img) }) : null, _jsxs("span", { className: "lp-n", children: ["#", best.n] })] }))] }), next && (_jsxs("button", { type: "button", className: "lp-rv-next lp-s-near", onClick: () => onOpen(next), children: [_jsx("span", { className: "lp-rv-tag", children: t.revealNear }), _jsxs("span", { className: "lp-rv-nn", children: ["#", next.n, " ", carLabel(next.car)] }), _jsx("span", { className: "lp-rv-fix", children: fixOf(next) })] })), ladder.length > 0 && (_jsx("div", { className: "lp-rv-lad", role: "list", "aria-label": t.ladderAria, children: ladder.map((m) => (_jsxs("span", { role: "listitem", className: `lp-rv-step lp-s-${m.status}${m.best ? ' lp-rv-best' : ''}`, children: [_jsx("i", { "aria-hidden": "true" }), _jsxs("b", { children: ["#", m.n] }), m.car.model || carLabel(m.car)] }, `${m.car.id}-${m.car._variantId || ''}`))) })), note] }))] }));
+}
+// After the live. Counts only: this can still be on the stream, so no buyer
+// name, phone or message ever renders here.
+// LITE-TASTE: how long a Lite seller's Live must run before the report introduces Live Quote
+// (owner, 2026-12-21 "more than 10 minutes", then 2026-12-22 "make it 5 minutes"). Same number as the in-Live hint.
+const LITE_QUOTE_INTRO_MS = LITE_QUOTE_HINT_MS;
+function LiveReport({ report, onDone, t, slug, basic, fullTaste = false, lang, canInvite, panelPath, saved = [], me = null }) {
+    const [copied, setCopied] = useState(false);
+    const [carCopied, setCarCopied] = useState(false);
+    const fc = report.focus;
+    // The car's own page, credited to this seller (?ref) and counted as a share.
+    const carLink = fc?.slug ? `${SITE_URL}/showroom/${fc.slug}?ref=${slug}&src=share` : null;
+    const copyCar = () => { if (carLink)
+        navigator.clipboard?.writeText(carLink).then(() => setCarCopied(true), () => { }); };
+    const copyLink = () => {
+        navigator.clipboard?.writeText(`${SITE_URL}/s/${slug}`).then(() => setCopied(true), () => { });
+    };
+    const { i18n } = useTranslation();
+    // LITE-TASTE: only Lite sellers on their own page (panelPath is set for the owner, not a dealer-linked rep).
+    const { allowance } = usePlanAllowances(!!(basic && panelPath));
+    if (report.loading) {
+        return _jsx("div", { className: "lp-report", children: _jsx("p", { className: "lp-note", children: t.adding }) });
+    }
+    const quoteIntro = !!(basic && panelPath && allowance && allowance.quote_limit != null
+        && Number(report.liveMs) > LITE_QUOTE_INTRO_MS);
+    const n = (v) => (v === null || v === undefined ? '-' : fmt(v));
+    return (_jsxs("div", { className: "lp-report", children: [_jsx("h2", { children: t.yourLive(report.minutes) }), _jsxs("div", { className: "lp-tiles", children: [_jsxs("div", { className: "lp-card lp-tile", children: [_jsx("b", { children: report.eventsFailed ? '-' : n(report.visitors) }), _jsx("span", { children: t.openedPage })] }), _jsxs("div", { className: "lp-card lp-tile", children: [_jsx("b", { children: report.eventsFailed ? '-' : n(report.carTaps) }), _jsx("span", { children: t.carTaps })] }), _jsxs("div", { className: "lp-card lp-tile", children: [_jsx("b", { children: report.eventsFailed ? '-' : n(report.whatsappTaps) }), _jsx("span", { children: t.waTaps })] }), _jsxs("div", { className: "lp-card lp-tile", children: [_jsx("b", { children: n(report.newLeads) }), _jsx("span", { children: t.newLeads })] })] }), saved.length > 0 && _jsx(LiveSavedList, { saved: saved, t: t, lang: lang, me: me }), report.topCar && report.topCar.n !== fc?.n && (_jsxs("div", { className: "lp-card lp-tile", children: [_jsx("span", { children: t.mostTapped }), _jsxs("b", { style: { fontSize: 22 }, children: ["#", report.topCar.n, " ", report.topCar.name] }), _jsx("span", { children: t.topTaps(report.topCar.taps) })] })), fc && (_jsxs("div", { className: "lp-card lp-tile", children: [_jsx("span", { children: t.mostShown }), _jsxs("b", { style: { fontSize: 22 }, children: ["#", fc.n, " ", fc.name] }), _jsx("span", { children: t.shownFacts(fc) }), _jsx("span", { children: fc.pageTaps + fc.waTaps > 0 ? t.shownBuyers(fc.pageTaps, fc.waTaps) : t.shownNoTaps }), report.focusStep === 'poster' && panelPath ? (_jsxs(_Fragment, { children: [_jsx("span", { children: t.shownPoster }), _jsx("a", { className: "lp-copy lp-copy-a", href: `${panelPath}?poster=${fc.id}`, style: { alignSelf: 'flex-start' }, children: t.shownPosterBtn })] })) : carLink ? (_jsxs(_Fragment, { children: [_jsx("span", { children: t.shownShare }), _jsx("button", { type: "button", className: "lp-copy", onClick: copyCar, style: { alignSelf: 'flex-start' }, children: carCopied ? t.bioCopied : t.shownShareBtn })] })) : null] })), !report.eventsFailed && (report.fromBio > 0 ? (_jsxs("p", { className: "lp-note", children: [_jsx("b", { children: fmt(report.fromBio) }), " ", t.fromBio] })) : slug ? (_jsxs("div", { className: "lp-card lp-tile", children: [_jsx("span", { children: t.noBioTitle }), _jsx("span", { children: t.noBioBody }), _jsx("button", { type: "button", className: "lp-copy", onClick: copyLink, children: copied ? t.bioCopied : t.bioCopy })] })) : null), canInvite && !basic && slug && (_jsxs("div", { className: "lp-card lp-tile", children: [_jsx("span", { children: t.inviteTitle }), _jsx("span", { children: t.inviteBody }), _jsx("button", { type: "button", className: "lp-copy", onClick: () => runInviteShare(slug, lang), style: { alignSelf: 'flex-start' }, children: t.inviteBtn })] })), _jsx("p", { className: "lp-note", children: t.reportNote }), basic && fullTaste ? (_jsxs("div", { className: "lp-card lp-tile", style: { border: '1px solid #dc2626' }, children: [_jsx("span", { children: Number(report.liveMs) < (Number(allowance?.full_live_grace_min) || 5) * 60000 ? t.fullTasteShort(Number(allowance?.full_live_grace_min) || 5) : t.fullTasteReport }), _jsx("a", { className: "lp-copy lp-copy-a", href: "/salesman-lite/settings?section=premium", children: t.basicReportCta })] })) : quoteIntro ? (_jsxs("div", { className: "lp-card lp-tile", style: { border: '1px solid #dc2626' }, children: [_jsx("b", { style: { fontSize: 20 }, children: i18n.t('liteTaste.liveIntro.title', { lng: lang }) }), _jsx("span", { children: i18n.t('liteTaste.liveIntro.body', { lng: lang }) }), _jsx("span", { children: Number(allowance.quotes_left) > 0
+                            ? i18n.t('liteTaste.liveIntro.left', { lng: lang, left: allowance.quotes_left, limit: allowance.quote_limit })
+                            : i18n.t('liteTaste.liveIntro.usedUp', { lng: lang, limit: allowance.quote_limit }) }), _jsx("a", { className: "lp-copy lp-copy-a", style: { alignSelf: 'flex-start' }, href: Number(allowance.quotes_left) > 0 ? '/salesman-lite/leads?quote=1' : '/salesman-lite/settings?section=premium', children: Number(allowance.quotes_left) > 0 ? i18n.t('liteTaste.liveIntro.cta', { lng: lang }) : i18n.t('liteTaste.quote.cta', { lng: lang }) })] })) : basic && (_jsxs("div", { className: "lp-card lp-tile", children: [_jsx("span", { children: t.basicReport }), _jsx("a", { className: "lp-copy lp-copy-a", href: "/salesman-lite/settings?section=premium", children: t.basicReportCta })] })), _jsx("button", { className: "lp-navbtn lp-next", onClick: onDone, style: { flex: 'none' }, children: t.done })] }));
+}
+// LIVE-LEADS: the viewers saved during this Live, each with a quote link to copy (for
+// their TikTok DM or WhatsApp) and their lead to open. Names stay hidden until the
+// seller taps: the screen may still be on stream (LIVE-1 report rule). A quote is made
+// once per viewer; a second tap copies the same message again.
+function LiveSavedList({ saved, t, lang, me }) {
+    const [show, setShow] = useState(false);
+    const [msgs, setMsgs] = useState({}); // lead id -> { text, copied, manual }
+    const [busy, setBusy] = useState('');
+    const [err, setErr] = useState('');
+    const copyText = async (id, text) => {
+        let ok = false;
+        try {
+            await navigator.clipboard.writeText(text);
+            ok = true;
+        }
+        catch { /* no clipboard: show the text */ }
+        setMsgs((m) => ({ ...m, [id]: { text, copied: ok, manual: !ok } }));
+    };
+    const quote = async (v) => {
+        setErr('');
+        if (msgs[v.id]?.text) {
+            copyText(v.id, msgs[v.id].text);
+            return;
+        }
+        // LITE-QUOTE-LEAD: saved from a Lite Live quote, so the link already exists. Copy it again.
+        if (v.quoteText) {
+            copyText(v.id, v.quoteText);
+            return;
+        }
+        const args = quoteArgsFor(v);
+        if (!args)
+            return;
+        setBusy(v.id);
+        try {
+            const { data, error } = await supabase.rpc('create_quote', args);
+            if (error || !data?.token)
+                throw error || new Error('no_token');
+            if (me?.id)
+                saveQuoteToken(me.id, data.id, data.token);
+            const url = `${SITE_URL}/q/${data.token}`;
+            // The monthly from the price the server used: the buyer's page works from that one.
+            const price = Number(data.price) > 0 ? Number(data.price) : Number(v.car?.selling_price) || 0;
+            const fx = quoteFigures({ price, rebate: args.p_rebate, insurance: args.p_insurance, deposit: args.p_deposit, years: args.p_years, rate: args.p_rate, basis: args.p_basis });
+            await copyText(v.id, quoteMessage({ lang, car: carLabel(v.car), monthly: fx.monthly, years: args.p_years, url, buyer: v.handle }));
+        }
+        catch (e) {
+            console.error('liveQuote:', e);
+            setErr(v.id);
+        }
+        finally {
+            setBusy('');
+        }
+    };
+    return (_jsxs("div", { className: "lp-card lp-tile lp-saved", children: [_jsx("b", { style: { fontSize: 20 }, children: t.savedTitle(saved.length) }), _jsx("span", { children: t.savedNext }), !show ? (_jsxs(_Fragment, { children: [_jsx("span", { children: t.savedHidden }), _jsx("button", { type: "button", className: "lp-copy", onClick: () => setShow(true), style: { alignSelf: 'flex-start' }, children: t.savedShow })] })) : saved.map((v) => {
+                const path = v.id ? leadPathFor(me, v.id) : null;
+                const m = msgs[v.id];
+                return (_jsxs("div", { className: "lp-saved-row", children: [_jsx("b", { children: v.handle }), _jsxs("span", { children: ["#", v.n, " ", carLabel(v.car), " \u00B7 ", v.monthly > 0 ? t.savedLine(fmt(v.monthly), v.years) : t.savedNoLoan] }), _jsxs("div", { className: "lp-saved-btns", children: [(v.quoteText || quoteArgsFor(v)) && (_jsx("button", { type: "button", className: "lp-copy", disabled: busy === v.id, onClick: () => quote(v), children: busy === v.id ? t.savedQuoteBusy : m?.copied ? t.savedQuoteCopied : t.savedQuote })), path && _jsx("a", { className: "lp-copy lp-copy-ghost", href: path, children: t.savedOpen })] }), err === v.id && _jsx("span", { style: { color: '#b91c1c' }, children: t.savedQuoteFail }), m?.manual && (_jsxs(_Fragment, { children: [_jsx("span", { children: t.savedQuoteManual }), _jsx("textarea", { className: "lp-saved-msg", readOnly: true, value: m.text, onFocus: (e) => e.currentTarget.select() })] }))] }, v.id || v.handle));
+            })] }));
+}
+// The first deposit chip: shows the typed amount (or "Other") with a pencil;
+// tapped, it turns into an RM box the same size, in the same slot, so the row
+// never moves. The sheet follows each keystroke; Enter or tapping away sets it.
+function DepositChip({ editing, value, pressed, label, aria, onOpen, onType, onClose }) {
+    if (editing) {
+        return (_jsxs("label", { className: "lp-chip lp-chip-edit", children: [_jsx("span", { children: "RM" }), _jsx("input", { autoFocus: true, type: "text", inputMode: "numeric", "aria-label": aria, value: value, placeholder: "0", onChange: (e) => onType(e.target.value), onBlur: onClose, onKeyDown: (e) => { if (e.key === 'Enter' || e.key === 'Escape')
+                        e.currentTarget.blur(); } })] }));
+    }
+    return (_jsxs("button", { type: "button", className: "lp-chip", "aria-pressed": pressed, onClick: onOpen, children: [label, _jsx(Pencil, { size: 13, "aria-hidden": "true" })] }));
+}

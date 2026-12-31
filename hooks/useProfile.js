@@ -1,0 +1,1 @@
+export const useProfile=()=>({profile:null,loading:false});export const getDealerIdFromProfile=()=>null;

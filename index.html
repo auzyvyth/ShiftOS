@@ -1,0 +1,2 @@
+<!doctype html><meta charset="utf-8"><title>Live phone preview</title><style>body{margin:0;background:#777;display:flex;justify-content:center}iframe{border:0;background:#fff}</style><body><script>
+const q=new URLSearchParams(location.search);const f=document.createElement('iframe');f.style.width=(q.get('w')||412)+'px';f.style.height=(q.get('h')||800)+'px';f.src='app.html?'+q;document.body.append(f);</script>
