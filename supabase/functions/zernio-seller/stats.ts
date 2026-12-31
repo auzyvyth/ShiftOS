@@ -1,4 +1,5 @@
-// Views and likes of a seller's own posts of the last 30 days (POST-STATS, 2026-12-23).
+// Views, likes and the other numbers of a seller's own posts of the last 30 days (POST-STATS,
+// 2026-12-23; comments, shares, saves, reach and link clicks added 2026-12-30, same Zernio call).
 //
 // What it is: the `post_stats` action of zernio-seller (index.ts). Read live from Zernio each time,
 // nothing is written to the database. Zernio includes analytics with each connected account

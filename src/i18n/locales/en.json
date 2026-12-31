@@ -1190,8 +1190,6 @@
       "hintReserved": "Deposit / on hold",
       "hintSold": "Deal closed",
       "myMargin": "My margin:",
-      "views": "views",
-      "enquiries": "enquiries",
       "view": "View",
       "edit": "Edit",
       "copyLinkTip": "Copy link",
@@ -2303,8 +2301,6 @@
       "included": "Included: {{list}}",
       "improve": "Improve: {{list}}",
       "quality": "Listing quality",
-      "viewsLower": "views",
-      "enquiriesLower": "enquiries",
       "hot": "Hot",
       "stale": "Stale",
       "addPhotos_one": "Add {{count}} more photo. Listings with 3+ photos get 3x more views",
@@ -3459,7 +3455,7 @@
     "actions": "Actions",
     "performance": "Performance",
     "views": "Views",
-    "enquiries": "Enquiries",
+    "enquiries": "WhatsApp taps",
     "cvr": "CVR",
     "status": "Status",
     "listed": "Listed {{date}}"
@@ -6580,6 +6576,20 @@
     "toastSignIn": "Opening Google sign-in",
     "toastSignInFailed": "Couldn't open Google sign-in. Please try again."
   },
+  "shr": {
+    "all": "All cars",
+    "newCars": "New cars",
+    "brandModel": "Brand & Model",
+    "year": "Year",
+    "anyYear": "Any year",
+    "priceRange": "Price Range",
+    "anyPrice": "Any price",
+    "anyCondition": "Used & Recon",
+    "anyGear": "Auto & Manual",
+    "more": "More",
+    "sortPrefix": "Sort: {{by}}",
+    "searchPh": "Type a model or variant, e.g. Vellfire, RX 350, S580"
+  },
   "lst": {
     "f": {
       "selected": "Selected",
@@ -8663,9 +8673,9 @@
   },
   "sellerSocial": {
     "stats": {
-      "title": "Post views and likes",
+      "title": "Post results",
       "period": "Last 30 days",
-      "info": "Numbers from Facebook, Instagram and TikTok for car posts made through Drevo. Updated about every 90 minutes. A — means the platform has not sent a number yet.",
+      "info": "Numbers from Facebook, Instagram and TikTok for car posts made through Drevo. Updated about every 90 minutes. A — means the platform has not sent a number yet. Each network shows only what it reports. Reach is added up post by post, so one person can be counted twice.",
       "views": "views",
       "likes": "likes",
       "loading": "Loading...",
@@ -8673,7 +8683,12 @@
       "failed": "Statistics could not be read. Try again in a while.",
       "needsGrant": "{{name}} has not allowed statistics.",
       "showAll": "Show all ({{count}})",
-      "showLess": "Show fewer"
+      "showLess": "Show fewer",
+      "comments": "comments",
+      "shares": "shares",
+      "saves": "saves",
+      "reach": "reached",
+      "clicks": "link clicks"
     },
     "inbox": {
       "title": "Buyer questions go to Leads",
@@ -8682,6 +8697,20 @@
       "intro": "Only comments and messages with words like price, loan or \"available\" become leads. Once someone is a lead, you can read and answer their conversation inside Drevo. It is fetched from Zernio when you open it and is not saved in Drevo. Zernio (the service that connects your accounts) can see all messages once you allow comments and messages. Unanswered leads are deleted after 90 days.",
       "needsGrant": "{{name}} not allowed yet",
       "consent": "Drevo will read this account's comments and messages."
+    },
+    "dmLog": {
+      "show": "Show DM log",
+      "hide": "Hide DM log",
+      "totals": "Sent: {{sent}} · Failed: {{failed}}",
+      "none": "No DM yet.",
+      "info": "Read from Zernio each time. A line appears when someone comments HARGA, LOAN, MINAT or INFO on a car post. The latest 20 are shown.",
+      "state": {
+        "sent": "Sent",
+        "failed": "Failed",
+        "pending": "Waiting",
+        "skipped": "Not sent",
+        "gated": "Waiting"
+      }
     },
     "commentDm": {
       "title": "Reply to comments by itself",
@@ -8828,15 +8857,17 @@
       "kind": {
         "new": "New car",
         "price": "Price drop",
-        "sold": "Sold, Facebook post taken down"
+        "sold": "Sold: take down the Facebook post"
       },
       "status": {
         "queued": "Waiting",
         "sent": "Done",
         "failed": "Failed",
+        "partial": "Partly failed",
         "skipped": "Skipped"
       },
       "why": {
+        "takedown_failed": "delete it on Facebook yourself",
         "autopost_off": "posting by itself was off",
         "not_allowed": "not on this plan",
         "car_not_live": "car not live",
@@ -9281,5 +9312,98 @@
     "show_other": "See {{count}} cars",
     "showAll": "See cars",
     "from": "From"
+  },
+  "listingSearch": {
+    "placeholder": "Search car or plate",
+    "filters": "Filters",
+    "clear": "Clear search",
+    "clearAll": "Clear filters",
+    "dealerOnly": "Dealer cars only",
+    "brand": "Brand",
+    "yearFrom": "Year from",
+    "priceMin": "Min price",
+    "priceMax": "Max price",
+    "transmission": "Transmission",
+    "all": "All",
+    "noMatch": "No cars match under this status."
+  },
+  "carTraffic": {
+    "views_one": "view",
+    "views_other": "views",
+    "taps_one": "WhatsApp tap",
+    "taps_other": "WhatsApp taps",
+    "saves_one": "save",
+    "saves_other": "saves",
+    "likes_one": "like",
+    "likes_other": "likes",
+    "comments_one": "comment",
+    "comments_other": "comments",
+    "period": "30 days",
+    "posts": "Your posts:",
+    "pending": "no numbers yet",
+    "info": "Views and WhatsApp taps over the last 30 days, one per visit.",
+    "infoLink": "Only visits through your link or your page, over the last 30 days, one per visit.",
+    "infoSaves": "Saves are all time.",
+    "infoPosts": "Post numbers: your Facebook, Instagram and TikTok posts from the last 30 days. They can be a few hours behind.",
+    "infoGrant": "One account has not allowed statistics yet: allow it in Analytics."
+  },
+  "profileSteps": {
+    "info": "More about this",
+    "done": "Done",
+    "stepsLabel": "Steps on this screen",
+    "openPage": "Open my page",
+    "path": {
+      "you": "About you",
+      "id": "ID",
+      "link": "Link",
+      "look": "Look",
+      "delivered": "Delivered",
+      "sections": "Sections"
+    },
+    "next": "Next: {{name}}",
+    "checkPage": "Check your page",
+    "s1": {
+      "title": "About you",
+      "sub": "Shows on your page and link",
+      "tip": "Your name and job title show on your page and on the link picture. Your bio is the text under the link picture."
+    },
+    "s2": {
+      "title": "ID check",
+      "sub": "Adds the verified tick to your page and link"
+    },
+    "s3": {
+      "title": "Photos and link picture",
+      "sub": "What people see when you share your link"
+    },
+    "coverHead": "Cover photo, for your link picture",
+    "coverTip": "This is the top of the picture people see when you share your page link. The Big photo layout also shows it behind you, and so can Business card and Recon.",
+    "linkWith": "Your link picture with a cover",
+    "linkWithout": "Your link picture without a cover",
+    "linkTip": "With no cover, a car with its background removed fills the top. With no such car, it is a plain band. This shows what is saved.",
+    "linkAlt": "The picture shown when your page link is shared",
+    "linkFailed": "The link picture could not load here.",
+    "lookSub": "Changes your page, shown below",
+    "addPhoto": "Add your photo (optional)",
+    "ownTopProfile": "Profile style has its own top",
+    "ownTopRecon": "Recon puts your car photos on top",
+    "ownTopTip": "The layout choice and your big photo would do nothing here. They come back when you pick Standard.",
+    "previewHead": "Your page now",
+    "previewTip": "With no car listed, the preview shows a sample car that only you can see. Buyers never see it.",
+    "sampleCar": "Sample car · only you see this",
+    "s5": {
+      "title": "Delivered cars",
+      "sub": "Shows on your page as Handover day",
+      "tip": "Show buyers the cars you have handed over. Only upload a photo the buyer agreed to. It shows the car and month, never their name or plate."
+    },
+    "saveList": "Save list",
+    "listSaved": "Saved. Your page shows this now.",
+    "howLooks": "How it looks on your page",
+    "sample": "Sample, only you see this",
+    "handoverOff": "Handover day is switched off in Page sections.",
+    "s6": {
+      "title": "Page sections",
+      "sub": "Under the top of your page"
+    },
+    "reconHidden": "Recon style never shows Pick a model, Delivery, How buying works or Book a visit, so they are hidden here."
   }
 }

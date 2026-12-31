@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { zernio, ownerTag } from "../_shared/zernio.ts";
+import { zernio, ownerTag, platformsOf } from "../_shared/zernio.ts";
+import { alertPostFailed, postOutcome, outcomeError } from "../_shared/postFailures.js";
 import { INBOX_EVENTS, readInboxEvent, safeLink } from "../_shared/socialInbox.js";
 import { sellerAccess } from "../zernio-seller/context.ts";
 
@@ -11,15 +12,18 @@ import { sellerAccess } from "../zernio-seller/context.ts";
 //      Leads"): a comment or DM with a buying word becomes a lead; the seller's own reply marks it
 //      contacted. A DM without one only counts when its sender is already a lead (OMNICHAT).
 //      The seller answers in Instagram / Facebook, or inside Drevo (zernio-seller/inbox.ts).
+//   3. post.failed / post.partial (POST-ALERT, 2026-12-30): a network refused a seller's post,
+//      perhaps after Zernio had already answered (TikTok does). The seller is alerted once
+//      (_shared/postFailures.js) and the queue row, if the post came from the queue, turns 'failed'.
 //
 // Called by: Zernio, from the webhook endpoint the owner registers in Zernio (Settings > Webhooks)
 // pointing at  https://<project>.supabase.co/functions/v1/zernio-webhook  with a signing secret
-// that is ALSO saved as the edge secret ZERNIO_WEBHOOK_SECRET. Tick all four events above.
+// that is ALSO saved as the edge secret ZERNIO_WEBHOOK_SECRET. Tick all six events above.
 // Deploy with --no-verify-jwt (Zernio sends no Supabase login); the signature is the check.
 //
 // Writes: public.salesman_notifications (reconnect; its trigger sends the push), and through
 // social_lead_ingest() / social_lead_replied() (migration 20261231a) and social_lead_followup()
-// (20270101a): leads, social_leads.
+// (20270101a): leads, social_leads; and seller_social_queue (status, error) for a failed post.
 // The seller is found from the event's profile externalId (we set it to the seller's user id when
 // their Zernio profile was made, _shared/zernio.ts sellerProfile). Drevo's own profile has no
 // externalId, so its events do nothing.
@@ -117,6 +121,39 @@ async function handleInbox(type: string, ev: any): Promise<Response> {
   return reply("ok");
 }
 
+const POST_EVENTS = ["post.failed", "post.partial"];
+
+// The event only says which post. The post itself is read back from Zernio, and it must carry the
+// tag of a seller named in the event, so one seller can never raise another's alert.
+async function handlePostFailed(ev: any): Promise<Response> {
+  const postId = String(ev?.post?.id || ev?.post?._id || "");
+  const sellers = (Array.isArray(ev?.profiles) ? ev.profiles : []).map((p: any) => String(p?.externalId || "")).filter((x: string) => UUID.test(x));
+  if (!/^[a-f0-9]{24}$/i.test(postId) || !sellers.length) return reply("ok"); // Drevo's own pages
+  let r: { ok: boolean; status: number; data: any };
+  try { r = await zernio("GET", `/posts/${postId}`, undefined, 3500); }
+  catch { return reply("retry", 503); }
+  if (!r.ok && r.status >= 500) return reply("retry", 503);
+  const post = r.data?.post;
+  if (!r.ok || !post || !Array.isArray(post.tags)) return reply("ok");
+  let sellerId = "";
+  for (const id of sellers) if (post.tags.includes(await ownerTag(id, "drevo-seller:"))) { sellerId = id; break; }
+  if (!sellerId) return reply("ok");
+  const outcome = postOutcome(platformsOf(post));
+  if (!outcome.failed.length) return reply("ok");
+
+  const admin = admin_();
+  const slug = String(post.metadata?.slug || "");
+  const { data: car } = slug
+    ? await admin.from("car_listings").select("id, year, brand, model").eq("slug", slug).maybeSingle()
+    : { data: null };
+  const { error } = await admin.from("seller_social_queue")
+    .update({ status: "failed", error: outcomeError(outcome) }).eq("seller_id", sellerId).eq("zernio_post_id", postId);
+  if (error && !notThere(error)) return reply("retry", 500);
+  await alertPostFailed(admin, { sellerId, car, outcome });
+  console.log("social post failed", outcome.failed.join(","));
+  return reply("ok");
+}
+
 serve(async (req) => {
   if (req.method !== "POST") return new Response("method_not_allowed", { status: 405 });
   const secret = (Deno.env.get("ZERNIO_WEBHOOK_SECRET") || "").trim();
@@ -129,6 +166,7 @@ serve(async (req) => {
   try { ev = JSON.parse(raw); } catch { return new Response("bad_json", { status: 400 }); }
   const type = String(req.headers.get("X-Zernio-Event") || ev?.event || ev?.type || "");
   if (INBOX_EVENTS.includes(type)) return handleInbox(type, ev);
+  if (POST_EVENTS.includes(type)) return handlePostFailed(ev);
   if (type !== "account.disconnected") return new Response("ok", { status: 200 });
   // The seller removed it themselves (Putuskan in Settings): no alert.
   if (String(ev?.disconnectionType || ev?.account?.disconnectionType || "") === "intentional") return new Response("ok", { status: 200 });

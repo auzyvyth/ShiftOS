@@ -37,7 +37,7 @@ export default function ProDashboardTab({
   const daily = (key) => Array.from({ length: 7 }, (_, i) =>
     Object.values(carStatsMap).reduce((s, v) => s + (Number(v[key]?.[i]) || 0), 0));
   const views = daily('daily');
-  const taps = daily('waDaily');
+  const taps = daily('waDaily').map((n, i) => n + (minipageStats.pageTaps?.daily?.[i] || 0));
   const today = todayKey();
   const week = views.map((v, i) => {
     const d = addDays(today, i - 6);

@@ -99,6 +99,9 @@ function useChunks(names) {
 
 const fmt = (n) => Number(n).toLocaleString('en-MY');
 
+// The car the Settings preview shows a seller who has none yet (labelled; never on a buyer's page).
+const PREVIEW_SAMPLE = [{ id: 'preview-sample', brand: 'Perodua', model: 'Bezza', images: ['/home/sedan.webp'], selling_price: 38800 }];
+
 // Owner-only setup nudge: closing it dismisses only the CURRENT next step —
 // stored against that step's key, not a flat yes/no. So closing "Add a
 // profile photo" and later actually adding one clears the photo step out of
@@ -734,6 +737,9 @@ export default function SalesmanProfilePage() {
   // width and posts the unsaved photo + settings here. Only a parent on our own origin is listened to;
   // the frame shows the buyer's view (no owner buttons) and logs no visit.
   const [heroOverride, setHeroOverride] = useState(null); // { url, cut }
+  // PROFILE-STEPS: the Settings preview asks for a sample car while the seller has none to show. Set ONLY by a
+  // message from our own parent frame, so a buyer's page (no parent) can never draw it.
+  const [previewSample, setPreviewSample] = useState(false);
   useEffect(() => {
     if (!heroPreviewMode) return undefined;
     const on = (e) => {
@@ -742,6 +748,7 @@ export default function SalesmanProfilePage() {
       if (d?.type !== 'xd-hero-preview') return;
       const u = typeof d.url === 'string' && /^(blob:|https:)/.test(d.url) ? d.url : null;
       setHeroOverride(u ? { url: withHeroFrame(u, d.frame || {}), cut: !!d.cut } : null);
+      setPreviewSample(!!d.sample);
     };
     window.addEventListener('message', on);
     window.parent.postMessage({ type: 'xd-hero-preview-ready' }, window.location.origin);
@@ -765,7 +772,10 @@ export default function SalesmanProfilePage() {
   const heroCutChecked = useSeeThrough(profile && !profile.page_basic && !heroOverride ? heroImgUrl : null);
   const heroCutState = heroOverride ? heroOverride.cut : heroCutChecked;
   const ringAll = useRingCars(profile && !profile.page_basic && (heroFrameSet.layout === 'card' || heroFrameSet.layout === 'showroom') ? listings : null);
-  const ringCars = useMemo(() => (ringAll ? ringCarsFor(ringAll, heroFrameSet.ringBrand || cleanSite(siteRaw).ringBrand) : null), [ringAll, heroFrameSet.ringBrand, siteRaw]);
+  const realRingCars = useMemo(() => (ringAll ? ringCarsFor(ringAll, heroFrameSet.ringBrand || cleanSite(siteRaw).ringBrand) : null), [ringAll, heroFrameSet.ringBrand, siteRaw]);
+  const sampleRing = useRingCars(heroPreviewMode && previewSample ? PREVIEW_SAMPLE : null);
+  const sampleShown = !!(heroPreviewMode && previewSample && ringAll && ringAll.length === 0 && sampleRing?.length);
+  const ringCars = sampleShown ? sampleRing : realRingCars;
   const heroCarPick = useFirstSeeThrough(heroCutState === true ? heroCarCandidates(listings, heroFrameSet) : [], true);
   const heroCarUrl = heroCarPick.hit;
   // PAGE-FAST: the page is drawn ONCE, in the seller's chosen look. Until the look (site + hero link), the
@@ -1643,6 +1653,11 @@ export default function SalesmanProfilePage() {
 
   return (
     <>
+      {sampleShown && (
+        <p role="note" style={{ position: 'fixed', top: 8, left: '50%', transform: 'translateX(-50%)', zIndex: 300, margin: 0, whiteSpace: 'nowrap', background: '#fff', color: '#111827', border: '2px solid #dc2626', borderRadius: 6, padding: '4px 10px', fontSize: 12, fontWeight: 700 }}>
+          {t('profileSteps.sampleCar')}
+        </p>
+      )}
       <Helmet>
         {/* Malay first (owner, 2026-12-02): the page follows the BM | EN choice. */}
         <html lang={lang} />

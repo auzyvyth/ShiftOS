@@ -1,6 +1,7 @@
 // The Drevo Apex sections on /for-salesmen (owner, 2026-12-28: ready to use, not "coming soon",
 // in the Apex dashboard's dark theme; then "just put the moving parts", no switches, few words).
-// Four moving pictures, each under one short line: the car going out to the networks, a comment
+// Four moving pictures, each under one short line: the car going out to the networks (with what
+// Apex does on each one listed under it, copy.post.nets), a comment
 // turning into a DM and a buyer, post numbers counting up, visits filling in. A line joins them
 // and draws with the scroll (apexMotion.jsx). The numbers and charts are the app's OWN components
 // fed sample data (apexDemo.js); the chat is drawn here with the words _shared/commentDm.js
@@ -16,6 +17,7 @@ import { PLAN_CONFIG } from "../../../utils/planConfig";
 import SectionBoundary from "../../SectionBoundary";
 import NetworkLogo from "../../chat/social/NetworkLogo";
 import PostStatsCard from "../../pro/PostStatsCard";
+import InfoDot from "../../pro/dashboard/InfoDot";
 import ProVisitsChart from "../../pro/dashboard/ProVisitsChart";
 import ProPlatformBars from "../../pro/dashboard/ProPlatformBars";
 import { CARD_SELLER_ID } from "../LiveDemo";
@@ -53,6 +55,21 @@ function CountingStats({ stats, phase }) {
   return <PostStatsCard demo={demo} isMobile />;
 }
 
+// What Apex does on each network, one column under each logo of the fan-out drawing above it
+// (same order and spacing as NETS in apexMotion.jsx).
+const NET_NAMES = { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok" };
+function NetList({ nets }) {
+  return (
+    <div className="apx-nets apx-rv" style={{ "--d": "1.4s" }}>
+      {Object.entries(NET_NAMES).map(([k, name]) => (
+        <ul key={k} aria-label={name}>
+          {(nets?.[k] || []).map((line) => <li key={line}>{line}</li>)}
+        </ul>
+      ))}
+    </div>
+  );
+}
+
 export default function ApexSections({ copy, lang, onCta }) {
   const card = salesmanPricingCards(lang, { withPro: true }).find((c) => c.key === "pro");
   const photo = useSamplePhoto();
@@ -86,7 +103,9 @@ export default function ApexSections({ copy, lang, onCta }) {
             <Seq>
               {photo && <img className="apx-photo apx-rv" src={photo} alt="" loading="lazy" />}
               <FanOut />
+              <NetList nets={post.nets} />
             </Seq>
+            <div className="apx-more"><InfoDot label={post.more} text={post.info} /></div>
           </div>
 
           <div className="apx-block" data-chip>
@@ -148,6 +167,12 @@ const CSS = `
 .apx-block { max-width: 520px; margin: 52px auto 0; padding: 24px 16px; border-radius: 22px; background: linear-gradient(135deg, #1b130f 0%, #120d0b 100%); min-width: 0; }
 .apx-sample { margin: 12px 0 0; text-align: center; font-size: 12px; color: var(--sp-muted); }
 .apx-photo { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 16px; }
+.apx-nets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 8px; }
+.apx-nets ul { list-style: none; margin: 0; padding: 0 5px; }
+.apx-nets li { padding: 8px 0; border-top: 1px solid rgba(255,255,255,.1); text-align: center; font-size: 12.5px; line-height: 1.35; color: var(--sp-soft); }
+.apx-more { display: flex; justify-content: center; margin-top: 12px; }
+/* The open "i" text must sit above the next block (each block is its own layer for the line). */
+.apx-flow > [data-chip]:has([aria-expanded="true"]) { z-index: 3; }
 .apx-chat { display: flex; flex-direction: column; gap: 10px; margin: 0; }
 .apx-dmrow { position: relative; display: flex; flex-direction: column; }
 .apx-bubble { align-self: flex-start; display: flex; align-items: center; gap: 8px; max-width: 90%; padding: 11px 14px; border-radius: 16px 16px 16px 4px; background: var(--sp-raised); font-size: 14px; }

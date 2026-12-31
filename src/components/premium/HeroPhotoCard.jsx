@@ -12,6 +12,7 @@ import DragSlider from '../studio/DragSlider';
 import PagePreviewFrame from './PagePreviewFrame';
 import { useRingCars, ringBrands, ringCarsFor } from '../agent/site/CarRing';
 import { useTranslation } from 'react-i18next';
+import { TipRow } from './ProfileSteps';
 
 // Premium Settings > Hero photo (PAGE-HERO, 2026-11-25). The big photo at the top
 // of the seller's page. The background is removed ON THE PHONE (CUTOUT-1, no
@@ -26,7 +27,11 @@ const MB = Math.round(CUTOUT_MODEL_BYTES / 1e6);
 
 // LOOK-1 (2026-12-19): `bare` draws it without its own card, as the last part of the one "How your page looks" card
 // (PageSiteCard heroSlot); `reloadKey` reloads the preview of the real page when light/dark or the style is saved.
-export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '#fff', bare = false, reloadKey = '' }) {
+// PROFILE-STEPS (2026-12-31): the look can be picked with NO photo. The pick is saved in page_site (`onLayout`,
+// `onBrand`, both PageSiteCard's saveLayout) and, when there is a photo, on the photo link too (the link wins on the
+// page). `ownTop` = 'profile' | 'recon' when the page style draws its own top, so nothing here would show.
+export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '#fff', bare = false, reloadKey = '',
+  startLayout, siteBrand = '', onLayout, onBrand, ownTop = null }) {
   const { t } = useTranslation();
   const [saved, setSaved] = useState(undefined);      // undefined = loading, null = none
   const [notReady, setNotReady] = useState(false);    // column/function not live yet
@@ -147,7 +152,7 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
   };
 
   // Only the size / position / car changed: same file, new settings on its URL.
-  const savedFrame = withStartLayout(heroFrame(saved), heroStart);
+  const savedFrame = withStartLayout(heroFrame(saved), startLayout !== undefined ? startLayout : heroStart);
   const frameDirty = !!saved && !preview && JSON.stringify(savedFrame) !== JSON.stringify(frame);
   const saveFrame = async () => {
     setError(null);
@@ -159,6 +164,28 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
     setSaved(url);
   };
 
+  // A tapped layout or brand saves at once. Sliders still wait for "Save changes".
+  const saveOnPhoto = async (next) => {
+    if (!saved || preview) return; // no photo yet: page_site holds it; a new photo takes it when saved
+    setError(null);
+    const url = withHeroFrame(saved, next);
+    const { error: e } = await supabase.rpc('set_my_hero_photo', { p_url: url });
+    if (e) { setError(heroErrorText(e)); return; }
+    setSaved(url);
+  };
+  const pickLayout = (k) => {
+    const next = { ...frame, layout: k, layoutSet: true };
+    setFrame(next);
+    onLayout?.(k);
+    saveOnPhoto(next);
+  };
+  const pickBrand = (brand) => {
+    const next = { ...frame, ringBrand: brand };
+    setFrame(next);
+    onBrand?.(brand);
+    saveOnPhoto(next);
+  };
+
   const remove = async () => {
     setError(null);
     setBusy('Removing...');
@@ -167,6 +194,7 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
     if (e) { setError(heroErrorText(e)); return; }
     setSaved(null);
     setLocal(null);
+    onLayout?.(frame.layout); // the look stays when the photo goes
   };
 
   // What the band shows: the preview, else the saved photo.
@@ -174,7 +202,7 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
   const carList = cars || [];
   const ringAll = useRingCars(rows);
   const brands = ringBrands(ringAll);
-  const ringPick = ringCarsFor(ringAll || [], frame.ringBrand);
+  const ringPick = ringCarsFor(ringAll || [], frame.ringBrand || siteBrand);
   // HERO-DESK: the sliders edit the screen being previewed. Desktop starts from the phone's numbers
   // and becomes its own set on the first move.
   const onDesk = view === 'desktop';
@@ -192,12 +220,15 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
 
   return (
     <div id="sp-hero-field" style={bare ? undefined : { background: PD.card, borderRadius: PD.radius.card, padding: 18 }}>
-      <p style={{ margin: 0, fontSize: bare ? 13 : 14, fontWeight: 700, color: PD.text }}>{bare ? t("heroPhoto.topOfPage", { defaultValue: "Top of your page" }) : t("heroPhoto.yourPhotoOnYourPage")}</p>
-      <p style={{ margin: '4px 0 14px', fontSize: 12.5, lineHeight: 1.5, color: PD.textMuted }}>
-        {t("heroPhoto.theBigPhotoOfYou")}
-      </p>
+      {ownTop ? (
+        <TipRow tip={t('profileSteps.ownTopTip')} style={{ marginBottom: 6 }}>
+          <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: PD.text }}>{t(ownTop === 'profile' ? 'profileSteps.ownTopProfile' : 'profileSteps.ownTopRecon')}</p>
+        </TipRow>
+      ) : (<>
+      <TipRow tip={t("heroPhoto.theBigPhotoOfYou")} style={{ marginBottom: 12 }}>
+        <p style={{ margin: 0, fontSize: bare ? 13 : 14, fontWeight: 700, color: PD.text }}>{bare ? t("heroPhoto.topOfPage", { defaultValue: "Top of your page" }) : t("heroPhoto.yourPhotoOnYourPage")}</p>
+      </TipRow>
 
-      <p style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 700, color: PD.text }}>{t("heroPhoto.layout")}</p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, marginBottom: 6 }} role="radiogroup" aria-label={t("heroPhoto.layout")}>
         {[
           ['stage', t("heroPhoto.layoutStage", { defaultValue: "Big photo" }), t("heroPhoto.layoutStageHint", { defaultValue: "You on the dark band, a car in front" })],
@@ -206,19 +237,15 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
         ].map(([k, name, d]) => {
           const on = frame.layout === k;
           return (
-            <button key={k} type="button" role="radio" aria-checked={on} onClick={() => setFrame((f) => ({ ...f, layout: k, layoutSet: true }))}
-              disabled={k !== 'stage' && !saved && !preview}
+            <button key={k} type="button" role="radio" aria-checked={on} onClick={() => { if (!on || !frame.layoutSet) pickLayout(k); }}
               style={{ textAlign: 'left', padding: '10px 12px', borderRadius: 12, border: 'none', fontFamily: 'inherit', cursor: 'pointer',
-                background: on ? PD.text : PD.hover, color: on ? (PD.canvas || 'var(--sp-canvas,#0b0c0f)') : PD.text, opacity: k !== 'stage' && !saved && !preview ? 0.5 : 1 }}>
+                background: on ? PD.text : PD.hover, color: on ? (PD.canvas || 'var(--sp-canvas,#0b0c0f)') : PD.text }}>
               <span style={{ display: 'block', fontSize: 13, fontWeight: 700 }}>{name}</span>
               <span style={{ display: 'block', marginTop: 2, fontSize: 11.5, opacity: 0.75 }}>{d}</span>
             </button>
           );
         })}
       </div>
-      {!saved && !preview && (
-        <p style={{ margin: '0 0 10px', fontSize: 12, color: PD.textMuted }}>{t("heroPhoto.saveAPhotoFirstThe")}</p>
-      )}
       {frame.layout === 'card' && (
         <p style={{ margin: '0 0 10px', fontSize: 12, color: PD.textMuted }}>{t("heroPhoto.layoutHint", { avatarNote: avatar ? '' : t("heroPhoto.avatarNote"), coverNote: cover ? '' : t("heroPhoto.coverNote") })}</p>
       )}
@@ -233,7 +260,7 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
               {brands.map((b) => {
                 const on = b.key === pickedKey;
                 return (
-                  <button key={b.key} type="button" role="radio" aria-checked={on} onClick={() => setFrame((f) => ({ ...f, ringBrand: b.brand }))}
+                  <button key={b.key} type="button" role="radio" aria-checked={on} onClick={() => { if (!on) pickBrand(b.brand); }}
                     style={{ padding: '7px 12px', borderRadius: 8, border: 'none', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 600, cursor: 'pointer',
                       background: on ? PD.text : PD.hover, color: on ? (PD.canvas || 'var(--sp-canvas,#0b0c0f)') : PD.text }}>
                     {b.brand} <span style={{ opacity: 0.6, fontWeight: 500 }}>{b.count} {b.count === 1 ? 'model' : 'models'}</span>
@@ -244,6 +271,10 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
           </div>
         );
       })()}
+      </>)}
+      <TipRow tip={t('profileSteps.previewTip')} style={{ marginTop: 10 }}>
+        <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: PD.text }}>{t('profileSteps.previewHead')}</p>
+      </TipRow>
       <div style={{ display: 'flex', gap: 6, margin: '10px 0' }} role="group" aria-label={t("heroPhoto.preview")}>
         {[['phone', Smartphone, t("heroPhoto.viewPhone", { defaultValue: "Phone" })], ['desktop', Monitor, t("heroPhoto.viewDesktop", { defaultValue: "Desktop" })]].map(([k, Icon, label]) => (
           <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}
@@ -253,22 +284,13 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
         ))}
       </div>
       <div style={{ position: 'relative' }}>
-        {shown ? (
-          <PagePreviewFrame slug={slug} view={view} url={shown.url} cut={shown.cut} frame={frame} reloadKey={reloadKey} />
-        ) : (
-          <div style={{ height: 220, borderRadius: 16, background: 'var(--sp-canvas,#0c0d10)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <button type="button" onClick={() => inputRef.current?.click()} disabled={!!busy || saved === undefined}
-              style={{ ...soft, background: 'rgba(255,255,255,.1)', color: '#fff' }}>
-              <ImagePlus size={16} /> {t("heroPhoto.chooseAPhoto")}
-            </button>
-          </div>
-        )}
+        <PagePreviewFrame slug={slug} view={view} url={shown?.url} cut={!!shown?.cut} frame={frame} reloadKey={reloadKey} sample />
         {busy && (
           <span role="status" style={{ position: 'absolute', inset: 0, borderRadius: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, textAlign: 'center', background: 'rgba(0,0,0,.6)', color: '#fff', fontSize: 13, fontWeight: 700 }}>{busy}</span>
         )}
       </div>
 
-      {shown && frame.layout === 'stage' && (
+      {!ownTop && shown && frame.layout === 'stage' && (
         <div style={{ marginTop: 14, display: 'grid', gap: 10 }}>
           <p style={{ margin: 0, fontSize: 12, color: PD.textMuted }}>
             {!onDesk ? t("heroPhoto.thePreviewAboveIsYour")
@@ -298,7 +320,7 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
         </div>
       )}
 
-      {shown?.cut && frame.layout === 'stage' && (
+      {!ownTop && shown?.cut && frame.layout === 'stage' && (
         <div style={{ marginTop: 16 }}>
           <p style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 700, color: PD.text }}>{t("heroPhoto.carInFrontOfYou")}</p>
           {cars === null ? (
@@ -336,7 +358,7 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
       )}
       <input ref={inputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={onPick} />
 
-      {!modelSaved && !preview && !saved && (
+      {!ownTop && !modelSaved && !preview && !saved && (
         <p style={{ margin: '10px 0 0', fontSize: 12, color: PD.textMuted }}>{t("heroPhoto.downloadHint", { mb: MB })}</p>
       )}
       {notReady && !error && (
@@ -344,7 +366,7 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
       )}
       {error && <p role="alert" style={{ margin: '10px 0 0', fontSize: 12.5, color: PD.danger || '#f87171' }}>{error}</p>}
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+      {!ownTop && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
         {preview ? (
           <>
             <button type="button" className="lk-red" onClick={save} disabled={!!busy} style={{ ...main, background: undefined }}>{t("heroPhoto.useThis")}</button>
@@ -361,8 +383,12 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
           </>
         ) : error && original ? (
           <button type="button" onClick={usePlain} disabled={!!busy} style={soft}>{t("heroPhoto.usePhotoAsItIs")}</button>
-        ) : null}
-      </div>
+        ) : (
+          <button type="button" onClick={() => inputRef.current?.click()} disabled={!!busy || saved === undefined} style={{ ...soft, width: '100%' }}>
+            <ImagePlus size={16} /> {t('profileSteps.addPhoto')}
+          </button>
+        )}
+      </div>}
     </div>
   );
 }

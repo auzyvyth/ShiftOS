@@ -1,5 +1,6 @@
 // PRO-DASH: turns the rows of get_seller_pro_traffic() into what the two charts draw.
 // Pure functions (no React, no Supabase) so tests/proTraffic.test.mjs can run them in node.
+// "On one of their cars" includes visits with no page name in the link (migration 20270119a).
 // A row is { d: 'YYYY-MM-DD' (Malaysian day), ch: channel, v: visits, t: WhatsApp + call taps }.
 // 'shared' = links passed on (Share button, copied link, Telegram) and auto-posts; 'direct' = no source
 // seen. Both used to sit in 'other', which held most visits and said nothing.

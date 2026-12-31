@@ -1,5 +1,5 @@
 // PRO-DASH: one read of the seller's own visits per day and channel.
-// DB: get_seller_pro_traffic() (migration 20270102a). `rows` stays null when the read fails,
+// DB: get_seller_pro_traffic() (migration 20270102a; 20270119a adds name-less views of own cars). `rows` stays null when the read fails,
 // e.g. before that migration is applied, and the charts then draw what the panel already has.
 import { useEffect, useState } from 'react';
 import { supabase } from '../../../supabaseClient';

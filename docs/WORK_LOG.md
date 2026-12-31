@@ -10,12 +10,86 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- Release to drevo.my of everything on staging (owner: "push everything from today to prod"): the new /showroom and
+  header, Listings search and card numbers, Public Profile steps, the Live variant comparison, range pickers, tap
+  counting and Apex posting fixes, the Apex platform list, the home header fix, and releases now waiting for a Live
+  to close. No database change ran: `20270119a` and `20270120a` are still waiting and the app works without them.
+  Known on the S70 comparison: the three sedan turbo variants are switched off in the price list and show brochure-era
+  prices, marked to confirm only behind the (i). (live)
 - Live presentation update released to drevo.my on its own (owner asked for it): free gifts on Live (both looks),
   the cleaner Drevo Live screen and controller, the Live and Classic calculator fixes, and typing insurance,
   deposit and rebate on the phone stage. Staging PRs #826, #828 and #832; nothing else on staging went with it.
   No database change and no function to deploy. Gifts are saved on the seller's device only. A page left open
   from before a release reloads itself, so a Live open at release time closes and has to be started again. (live)
-
+- Staging sweep before the next release (owner: nothing finished may be left behind). Every remote branch was compared
+  with staging by the lines it adds. One finished piece was waiting, #837, now merged. Left out on purpose, all still
+  on GitHub: the Google reviews draft (#779, owner dropped it); #704 (replaced by #705); ad, mockup, preview and
+  screenshot branches; the tint shop client app (`claude/tinted-*`, a separate project); old work from before
+  December that was never merged and would need a fresh look (two-sided invite reward `ccr-0a0a4e5a-qec5cl`, loan
+  desk prices per variant `ccr-461aacc1-mjpsvv`, Lite wording proofread #481, Lite starter card phase two #458); the
+  29-package update (#815), which needs its own round.
+- Build-tool libraries updated in the lockfile only (`npm audit fix --package-lock-only`); no library the site ships
+  to buyers changed.
+- Checked: 119 of the 132 unit test files pass without installed packages (the other 13 need them), a check for
+  undefined names and repeated keys, and every database function and table the code calls exists on the live
+  database. Not checked: the project's lint, a local build, the screens. Still not run: migrations `20270119a` and
+  `20270120a`; `zernio-seller` redeploy (so a broker car's original post design names the broker).
+- A release no longer closes a running Live screen (owner: "Do something about it"). The app's own reload after a
+  release now waits until the seller closes Live, its end report included (`src/utils/reloadAfterLive.js`). Takes
+  effect for pages that have already loaded this change: the release that ships it still reloads open pages. No
+  database change. `npm run test:livehold` and the older reload test pass; lint and build were not run (project
+  packages not installed), and it was not tried in a browser. PR into staging, not merged when written.
+- Variant comparison on Live (owner: a seller's viewers ask what the lowest variant does not have against the
+  highest). Rebuilt from the owner's approved mockup: every variant of a model side by side in words, laid out like
+  the marketplace compare page, only what differs first, features and engine tabs, white and soft dark screens.
+  Equipment is typed from Proton's official brochures into `src/data/protonEquipment.js` (nine Proton models), not
+  taken from the database; other brands have no button. Premium Live only. No database change. Branch
+  `claude/live-variant-compare`, PR into staging, not merged when written, not on drevo.my. Before release: check the
+  lists against the brochures, confirm the prices of the S70 turbo variants (switched off in the price list but in
+  the brochure) and that S70 1.5TD Premium has no CarPlay. Checked: unit tests for the comparison rules and the Live
+  tests, a parse of the changed files. Not checked: lint, the full test run and screenshots (packages not installed).
+- Settings > Public Profile (Drive) rebuilt as six numbered steps from a mockup the owner approved ("build it into
+  staging"): about you, ID check, photos and link picture, page look, delivered cars (Handover day), page sections.
+  The page layout and Showroom brand can now be picked with no seller photo (saved in `page_site`); the real page
+  preview is always shown, with a labelled sample car in the preview only while the seller has no car; the real link
+  picture and its text show under the cover photo; controls that do nothing on the Profile and Recon styles are
+  hidden; "Open my page" sits at the top. No database change. Branch `claude/public-profile-steps`, PR into staging.
+  Checked by a syntax pass and the pure tests that run without installed packages; the screens were not looked at.
+- Tap counting fixes (PR #824) merged into staging, with a second fix (owner: "Do both"): the Apex visits chart and
+  "by platform" missed visits to the seller's own cars when the link carried no page name (marketplace, Google,
+  plain links). `get_seller_pro_traffic()` now counts them too, past ones included. Both database changes are in
+  one file, `20270119a_tap_and_visit_counts.sql` (renamed from the 30 Dec file), NOT applied yet: after midnight.
+  Checked with a read-only query and the unit tests; the screens were not looked at.
+- Range pickers move from the low end to the high end by themselves (owner). The `/showroom` Year and Price chips
+  open on From / Min; a pick switches to To / Max in the same popup, and closing it there keeps the minimum. In the
+  two-field versions (advanced search price and year, listing filters year, Find me custom years) a pick in the
+  first field opens the second list. The phone price wheels and the desktop price slider already show both ends.
+  No database change. Branch `claude/range-picker-auto-max`, PR into staging, not merged when written. The range
+  rule has a test (`npm run test:rangepick`); the app was not built or opened in a browser.
+- Listings cards show what Drevo counted (owner: the counts were half done): views, WhatsApp taps (was labelled
+  "enquiries") and saves over 30 days; dealer stock cards now show the visits that came through the seller's own
+  link; sellers who post through Drevo also see their posts' views, likes and comments per car. The "No views in
+  over 7 days" line now says "No new views". Migration `20270120a` (a car tapped but never opened lost its taps)
+  is written, not applied. No server function change. PR into staging, not merged when written. Build, lint and
+  `npm test` pass (the spreadsheet library was stubbed, its download host is blocked); card text checked by
+  rendering with sample data; no screenshots.
+- Home page crash alert ("toggleAttribute is not a function"): traced to an automated headless browser that lacks
+  that standard function, not to a visitor on a normal browser and not to the day's releases (the line shipped with
+  #818). The header now sets and removes the attribute instead. No database change. Branch
+  `fix/header-toggle-attribute`, PR into staging, not merged when written, not on drevo.my.
+- Search and filters on the seller Listings tab (Spark, Drive, Apex): one search field (brand, model, year, plate,
+  colour) and a Filters panel (brand, year from, price range, transmission). Drive and Apex sellers who work a
+  dealer's stock also get "Dealer cars only". The status tabs count what matched. Filtered on the device, no
+  database change. Branch `feat/listings-search-filters`, #829 into staging, not merged when written. Build and
+  `npm test` passed (the spreadsheet library was stubbed, its download host is blocked); screenshots on sample data.
+- Drevo Live on phones: insurance, deposit and rebate are three boxes at the foot of the viewer screen; tap one,
+  type, done, without opening the controller. The car, monthly, years and the line under them moved up to make room,
+  the price line no longer repeats the deposit, and the rebate sticker sits beside a short variant name. The contact
+  card, when shown, now sits beside the model name instead of under it, so the car stays large (owner: "now the
+  car is small"). Desktop and Classic unchanged. No database change. Branch `claude/live-phone-quick-money`, PR into staging, not merged when
+  written, not on drevo.my. Checked in a browser preview of the real screen with sample data (preview files on branch
+  `preview-live-quick-money`, not part of the app); the app's build and the tests that need installed packages were
+  not run.
 - Seller post pictures now name "seller • dealership" (owner: a post of a dealer's car showed no name). Cause: the
   picture was made before the broker signing fix reached drevo.my, so a dealer's car found no seller and drew "?".
   Now on every cover and Story of the original look, the five white designs and the Showroom, Story and Card
@@ -24,9 +98,66 @@ the chat notes and not checked against code.
   2-photo slides are unchanged. No database change. PR #830 merged to staging, then released to drevo.my on its own
   (owner: "Put the fix live"); nothing else on staging went with it. `zernio-seller` was not redeployed, so the
   original look names a broker only after its next redeploy. (live)
+- Live calculator, both looks, after the owner tested staging. Drevo Live: the contact card (photo, name,
+  number) sits under the car name; the seller's insurance, interest, rebate and gifts are four boxes that open a
+  pop-up with the box already focused, so nothing on the controller moves; the colour picker and promo screen
+  left the controller; the bottom strip is gone and the screen fills the window; reds use the deep red of the
+  dealer page unless the seller picks a colour; dark, light and colour choices now apply. Classic, desktop only:
+  three columns with bigger figures, contact above the QR, themed Budget, Documents and Settings. Settings:
+  the monthly budget box left Financing; Offers goes brand, model, variant, with a rebate and free gifts per
+  variant (saved on the device). No database change. Branch `fix/live-classic-calculator`, PR into staging,
+  not merged when written, not on drevo.my. Checked on sample data in a browser; the app's build and the tests
+  that need installed packages were not run.
+- Release to drevo.my (#825), after a check that nobody was live except an owner test account: what was on staging
+  at 30 Dec 11:26 (new car model pages, marketplace home and search, compare page, buyer posts, Wagon, drive filter,
+  ad cost tab). Migrations applied first: 20261229a wagon, 20270114a ads, 20270115a saved-sold, 20270118a drive.
+  `notify-saved-sold` deployed and its hourly job switched on. `zernio-seller` left as deployed from #823. (live)
+- NOT in that release, still staging only: the /showroom redesign and header change, the Apex platform list (#822),
+  the site parts of the posting fixes (#823) and the cleaner Drevo Live screen with free gifts (#826). The release
+  was built from an out-of-date local copy of staging.
 
 ## 30 Dec 2026
 
+- WhatsApp taps that were not being counted, two fixes (owner: "Fix both"; PR #824 into staging, to be merged after
+  tonight's release): (1) Spark and Drive "WhatsApp taps" only counted taps about one car, so the seller page's
+  own buttons never showed. The dashboards now add them (`src/utils/pageTaps.js`, no database change); Spark
+  shows "30 days" instead of the tap rate when such taps are in the number, and a seller with taps but no lead
+  yet now sees the tiles. (2) The WhatsApp button on `/for-salesmen` inside TikTok, Instagram and Facebook sent
+  a tap type the server refused. Migration `20270119a` written, NOT applied. Tests pass; the site build and the
+  screens were not run or looked at.
+- Cleaner Drevo Live (owner approved the mockup: "Build it"): the viewer screen keeps the car, rebate,
+  gifts, monthly and years; price, deposit and total sit on one line with interest and insurance behind an
+  (i). The LIVE, DREVO and "selected" labels, the four coloured boxes, the deposit and rebate bar with its
+  pencils and the feature icons are gone from that screen. The controller folds insurance, interest, rebate
+  and gifts into four boxes that open their editor, with the screen buttons pinned at the foot. Classic look
+  unchanged. No database change. On its own branch `claude/live-cleaner-studio`, built on top of the free
+  gifts below: not merged, not released. Checked on sample data in a browser, not built with the app's own
+  tooling yet.
+- Free gifts on Live, both looks (owner approved the mockups, then asked to see it built): the seller ticks up
+  to 8 gifts per car (Drevo Live controller, or Adjust > Offers, the old Rebates tab) and viewers see them
+  under the car with a line below; the typed all-cars offer moved from Adjust > Look to the same places.
+  Drive only, saved on the device, no database change. New file `src/components/live/liveGifts.jsx`. On its
+  own branch `claude/live-free-gifts`: not merged, not released. Gifts from a new car's page offer are not
+  pre-ticked. Not built with the app's own tooling yet.
+- Apex posting and numbers, four small fixes (owner: "Build the fixes"; PR into staging, open, to be merged
+  after tonight's release): (1) a post a network refuses is no longer recorded as done, and the seller gets an
+  alert, also from Zernio's `post.failed` / `post.partial` webhooks; a queued car that gives up alerts too.
+  (2) Settings > Social media shows the comment auto DM's send log. (3) Post results add comments, shares,
+  saves, reach and link clicks where the network reports them. (4) A sold car's Facebook post is taken down
+  however old it is, retried, then the seller is told. No database change. Needs `zernio-seller` and
+  `zernio-webhook` deployed, and the two post events ticked on the Zernio webhook. Tested on sample data only.
+- `zernio-webhook` deployed about 4:20 PM on the owner's word ("deploy the webhook first"): the live shared
+  files plus the post-failed handler. `zernio-seller` not deployed; the PR is still open.
+- About 6:30 PM, owner: "Merge em now". The posting fixes go into staging before the 31 Dec release, so they
+  reach drevo.my with it; `zernio-seller` is deployed from the merge commit (a pinned import of the reviewed
+  source, as on 28 Dec). No migration added.
+- Showroom: site header removed on /showroom only; logo, saved cars, account and language now sit in the page (staging).
+- /showroom redesigned to the owner's mockup: red body-type side menu, search, five filter chips and larger
+  cards. Filter sidebar replaced by the "More" drawer. Dealer /cars unchanged. No database change. (staging)
+- `/for-salesmen`, Apex section (owner: list the platforms that make sense for selling cars): under the drawing
+  of the car going out, each of Facebook, Instagram and TikTok now lists what Apex does there, with an "i"
+  circle for the account rules. Only what is built for a paying seller is listed; the other Zernio networks are
+  not. Malay and English; the crawler page carries the same lines. No database or edge-function change. (staging)
 - Release prep: sellers can pick Wagon (goes live only after its migration); privacy policy now covers public buyer
   photo posts (BM and English); the marketplace "New" tab goes to a brand page when there are no offers; dealer
   subdomains send the /en and /u pages to drevo.my (the route test was failing). (staging)
@@ -85,8 +216,6 @@ the chat notes and not checked against code.
 
 ## 28 Dec 2026
 
-- Release to drevo.my (owner: "Ship everything to prod now"), after a check that nobody was live: the pricing card
-  changes, and the price alert save fix (20270111b, applied as a policy change).
 - Seller "Post to my socials": switching apps mid-post could drop the reply while the post still went out, and
   the sheet showed "Could not reach the server". The sheet now looks the post up (up to about 2.5 minutes)
   before it says anything. Site only, no function or database change. Not tried on a phone yet. (staging)
@@ -115,6 +244,8 @@ the chat notes and not checked against code.
   networks, the comment-to-DM chat playing through, numbers, bars and chart filling in. (staging)
 - /for-salesmen gets a Drevo Apex section and the Apex price card, both marked coming soon (owner: "Build it"). The
   interest message no longer calls TikTok posting automatic. (staging)
+- Release to drevo.my (owner: "Ship everything to prod now"), after a check that nobody was live: the pricing card
+  changes, and the price alert save fix (20270111b, applied as a policy change).
 
 - Pricing cards: the button keeps space around its words when they run to two lines (owner: "Red button, spacing is
   bad"), and the "Done for you" card is gone from /plans and /for-salesmen (owner: "Remove kami setkan untuk ada

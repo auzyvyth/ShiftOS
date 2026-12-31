@@ -1179,8 +1179,6 @@
       "hintReserved": "Deposit / ditahan",
       "hintSold": "Deal selesai",
       "myMargin": "Margin saya:",
-      "views": "tontonan",
-      "enquiries": "pertanyaan",
       "view": "Lihat",
       "edit": "Edit",
       "copyLinkTip": "Salin pautan",
@@ -2292,8 +2290,6 @@
       "included": "Termasuk: {{list}}",
       "improve": "Perbaiki: {{list}}",
       "quality": "Kualiti listing",
-      "viewsLower": "tontonan",
-      "enquiriesLower": "pertanyaan",
       "hot": "Panas",
       "stale": "Lesu",
       "addPhotos_one": "Tambah {{count}} lagi gambar. Listing dengan 3+ gambar dapat 3x lebih tontonan",
@@ -3468,7 +3464,7 @@
     "actions": "Tindakan",
     "performance": "Prestasi",
     "views": "Tontonan",
-    "enquiries": "Pertanyaan",
+    "enquiries": "Tekan WhatsApp",
     "cvr": "CVR",
     "status": "Status",
     "listed": "Disenaraikan {{date}}"
@@ -6583,6 +6579,20 @@
     "toastSignIn": "Membuka log masuk Google",
     "toastSignInFailed": "Log masuk Google tidak dapat dibuka. Sila cuba lagi."
   },
+  "shr": {
+    "all": "Semua kereta",
+    "newCars": "Kereta baru",
+    "brandModel": "Jenama & Model",
+    "year": "Tahun",
+    "anyYear": "Semua tahun",
+    "priceRange": "Julat Harga",
+    "anyPrice": "Semua harga",
+    "anyCondition": "Terpakai & Recon",
+    "anyGear": "Auto & Manual",
+    "more": "Lagi",
+    "sortPrefix": "Susun: {{by}}",
+    "searchPh": "Taip model atau varian, contoh: Vellfire, RX 350, S580"
+  },
   "lst": {
     "f": {
       "selected": "Dipilih",
@@ -6675,7 +6685,7 @@
     "cancel": "Batal",
     "sort": "Susun",
     "sortBy": {
-      "newest": "Terbaru Dahulu",
+      "newest": "Terbaru dahulu",
       "price_asc": "Harga: Rendah ke Tinggi",
       "price_desc": "Harga: Tinggi ke Rendah",
       "year_desc": "Tahun: Terbaru",
@@ -8643,9 +8653,9 @@
   },
   "sellerSocial": {
     "stats": {
-      "title": "Tontonan dan suka siaran",
+      "title": "Prestasi siaran",
       "period": "30 hari lepas",
-      "info": "Nombor daripada Facebook, Instagram dan TikTok untuk siaran kereta yang dibuat melalui Drevo. Dikemas kini lebih kurang setiap 90 minit. Tanda — bermaksud platform belum memberikan nombor.",
+      "info": "Nombor daripada Facebook, Instagram dan TikTok untuk siaran kereta yang dibuat melalui Drevo. Dikemas kini lebih kurang setiap 90 minit. Tanda — bermaksud platform belum memberikan nombor. Setiap platform hanya menunjukkan nombor yang dilaporkannya. Jangkauan ditambah siaran demi siaran, jadi seorang mungkin dikira dua kali.",
       "views": "tontonan",
       "likes": "suka",
       "loading": "Sedang dimuatkan...",
@@ -8653,7 +8663,12 @@
       "failed": "Statistik belum dapat dibaca. Cuba sebentar lagi.",
       "needsGrant": "{{name}} belum membenarkan statistik.",
       "showAll": "Lihat semua ({{count}})",
-      "showLess": "Tunjuk kurang"
+      "showLess": "Tunjuk kurang",
+      "comments": "komen",
+      "shares": "dikongsi",
+      "saves": "disimpan",
+      "reach": "jangkauan",
+      "clicks": "klik pautan"
     },
     "inbox": {
       "title": "Soalan pembeli masuk ke Lead",
@@ -8662,6 +8677,20 @@
       "intro": "Hanya komen dan mesej yang mengandungi perkataan seperti harga, loan atau \"masih ada\" dijadikan lead. Selepas seseorang menjadi lead, perbualan mereka boleh dibaca dan dibalas dalam Drevo. Perbualan itu diambil daripada Zernio semasa dibuka dan tidak disimpan di Drevo. Zernio (perkhidmatan yang menyambungkan akaun) dapat melihat semua mesej selepas komen dan mesej dibenarkan. Lead yang tidak dibalas dipadam selepas 90 hari.",
       "needsGrant": "{{name}} belum dibenarkan",
       "consent": "Drevo akan membaca komen dan mesej akaun ini."
+    },
+    "dmLog": {
+      "show": "Lihat rekod DM",
+      "hide": "Tutup rekod DM",
+      "totals": "Dihantar: {{sent}} · Gagal: {{failed}}",
+      "none": "Belum ada DM.",
+      "info": "Dibaca daripada Zernio setiap kali dibuka. Satu baris muncul apabila seseorang menulis HARGA, LOAN, MINAT atau INFO pada komen siaran kereta. 20 yang terkini dipaparkan.",
+      "state": {
+        "sent": "Dihantar",
+        "failed": "Gagal",
+        "pending": "Menunggu",
+        "skipped": "Tidak dihantar",
+        "gated": "Menunggu"
+      }
     },
     "commentDm": {
       "title": "Balas komen secara automatik",
@@ -8808,15 +8837,17 @@
       "kind": {
         "new": "Kereta baru",
         "price": "Penurunan harga",
-        "sold": "Terjual, siaran Facebook diturunkan"
+        "sold": "Terjual: turunkan siaran Facebook"
       },
       "status": {
         "queued": "Menunggu",
         "sent": "Selesai",
         "failed": "Gagal",
+        "partial": "Sebahagian gagal",
         "skipped": "Dilangkau"
       },
       "why": {
+        "takedown_failed": "sila padamkan di Facebook",
         "autopost_off": "siar automatik ditutup",
         "not_allowed": "tiada dalam pelan ini",
         "car_not_live": "kereta tidak aktif",
@@ -9259,5 +9290,98 @@
     "show_other": "Lihat {{count}} kereta",
     "showAll": "Lihat kereta",
     "from": "Dari"
+  },
+  "listingSearch": {
+    "placeholder": "Cari kereta atau plat",
+    "filters": "Tapis",
+    "clear": "Kosongkan carian",
+    "clearAll": "Kosongkan tapisan",
+    "dealerOnly": "Kereta dealer sahaja",
+    "brand": "Jenama",
+    "yearFrom": "Tahun dari",
+    "priceMin": "Harga minimum",
+    "priceMax": "Harga maksimum",
+    "transmission": "Transmisi",
+    "all": "Semua",
+    "noMatch": "Tiada kereta yang sepadan di bawah status ini."
+  },
+  "carTraffic": {
+    "views_one": "tontonan",
+    "views_other": "tontonan",
+    "taps_one": "tekan WhatsApp",
+    "taps_other": "tekan WhatsApp",
+    "saves_one": "simpanan",
+    "saves_other": "simpanan",
+    "likes_one": "like",
+    "likes_other": "like",
+    "comments_one": "komen",
+    "comments_other": "komen",
+    "period": "30 hari",
+    "posts": "Post:",
+    "pending": "angka belum masuk",
+    "info": "Tontonan dan tekan WhatsApp untuk 30 hari lepas, dikira sekali setiap lawatan.",
+    "infoLink": "Hanya lawatan melalui link atau page sendiri, untuk 30 hari lepas, dikira sekali setiap lawatan.",
+    "infoSaves": "Simpanan dikira sepanjang masa.",
+    "infoPosts": "Angka post: post Facebook, Instagram dan TikTok untuk 30 hari lepas. Angka mungkin lewat beberapa jam.",
+    "infoGrant": "Ada akaun belum benarkan statistik: benarkan di Analitik."
+  },
+  "profileSteps": {
+    "info": "Maklumat lanjut",
+    "done": "Selesai",
+    "stepsLabel": "Langkah pada skrin ini",
+    "openPage": "Buka halaman saya",
+    "path": {
+      "you": "Anda",
+      "id": "Pengenalan",
+      "link": "Pautan",
+      "look": "Rupa",
+      "delivered": "Serahan",
+      "sections": "Bahagian"
+    },
+    "next": "Seterusnya: {{name}}",
+    "checkPage": "Semak halaman anda",
+    "s1": {
+      "title": "Tentang anda",
+      "sub": "Dipaparkan pada halaman dan pautan anda",
+      "tip": "Nama dan jawatan anda dipaparkan pada halaman dan gambar pautan. Bio anda ialah teks di bawah gambar pautan."
+    },
+    "s2": {
+      "title": "Semakan pengenalan",
+      "sub": "Menambah tanda disahkan pada halaman dan pautan anda"
+    },
+    "s3": {
+      "title": "Foto dan gambar pautan",
+      "sub": "Paparan apabila anda kongsi pautan"
+    },
+    "coverHead": "Foto muka depan, untuk gambar pautan anda",
+    "coverTip": "Ini bahagian atas gambar yang orang lihat apabila anda kongsi pautan halaman. Susun atur Foto besar turut memaparkannya di belakang anda, begitu juga Kad perniagaan dan Recon dalam keadaan tertentu.",
+    "linkWith": "Gambar pautan anda dengan foto muka depan",
+    "linkWithout": "Gambar pautan anda tanpa foto muka depan",
+    "linkTip": "Tanpa foto muka depan, kereta yang latar belakangnya telah dibuang mengisi bahagian atas. Jika tiada, bahagian itu kosong. Paparan ini mengikut apa yang telah disimpan.",
+    "linkAlt": "Gambar yang dipaparkan apabila pautan halaman anda dikongsi",
+    "linkFailed": "Gambar pautan tidak dapat dimuatkan di sini.",
+    "lookSub": "Mengubah halaman anda, dipaparkan di bawah",
+    "addPhoto": "Tambah foto anda (pilihan)",
+    "ownTopProfile": "Gaya Profil mempunyai bahagian atas sendiri",
+    "ownTopRecon": "Recon meletakkan foto kereta anda di bahagian atas",
+    "ownTopTip": "Pilihan susun atur dan foto besar anda tidak memberi kesan di sini. Ia muncul semula apabila anda pilih Standard.",
+    "previewHead": "Halaman anda sekarang",
+    "previewTip": "Jika belum ada kereta disenaraikan, pratonton menunjukkan kereta contoh yang hanya anda nampak. Pembeli tidak akan melihatnya.",
+    "sampleCar": "Kereta contoh · hanya anda nampak",
+    "s5": {
+      "title": "Kereta diserahkan",
+      "sub": "Dipaparkan pada halaman anda sebagai Hari serahan",
+      "tip": "Tunjukkan kepada pembeli kereta yang telah anda serahkan. Muat naik hanya foto yang dipersetujui pembeli. Ia memaparkan kereta dan bulan sahaja, bukan nama atau nombor plat."
+    },
+    "saveList": "Simpan senarai",
+    "listSaved": "Disimpan. Halaman anda sudah memaparkannya.",
+    "howLooks": "Paparannya pada halaman anda",
+    "sample": "Contoh, hanya anda nampak",
+    "handoverOff": "Hari serahan dimatikan dalam Bahagian halaman.",
+    "s6": {
+      "title": "Bahagian halaman",
+      "sub": "Di bawah bahagian atas halaman anda"
+    },
+    "reconHidden": "Gaya Recon tidak memaparkan Pilih model, Penghantaran, Cara membeli atau Tempah lawatan, jadi ia disembunyikan di sini."
   }
 }

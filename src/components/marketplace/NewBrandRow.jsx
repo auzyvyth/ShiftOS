@@ -16,10 +16,8 @@ import { LOGOS } from '../../config/brandLogos';
 // models in place, each going to /new-cars/:brand/:model. Brands come from LIVE
 // model cards (liveNewCarBrands), so a brand with no advisor never shows, and the
 // whole row hides when there is none (a link must never lead to an empty page).
-export default function NewBrandRow() {
-  const { t } = useTranslation();
+export function useNewCarBrands() {
   const [brands, setBrands] = useState([]);
-  const [open, setOpen] = useState(null);
 
   useEffect(() => {
     let alive = true;
@@ -34,6 +32,12 @@ export default function NewBrandRow() {
       .catch(() => {});
     return () => { alive = false; };
   }, []);
+  return brands;
+}
+
+export default function NewBrandRow({ brands }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(null);
 
   if (!brands.length) return null;
   const state = readBuyerState(MY_STATES);

@@ -3,17 +3,23 @@
 // What it is: one card in Salesman Premium > Analytics > Listings, only for a seller whose
 // `zernio-seller` status says they may post (Seller Pro, or testing) and has an account connected.
 // Three network totals, then one row per post (top 5, the rest behind "show all").
+// Each total also lists what that network reports: comments, shares, saves, reach, link clicks
+// (_shared/postStats.js NET_METRICS). A post's own numbers open when its row is tapped.
 // Data: `zernio-seller` action `post_stats` (supabase/functions/zernio-seller/stats.ts), read when
-// the card opens and kept in memory for 10 minutes. The server picks the seller from the login.
+// the card opens and kept in memory for 10 minutes (hooks/usePostStats.js, shared with the listing
+// cards). The server picks the seller from the login.
 // A network signed in without statistics gets one "allow" button (connect {grant:true}).
 //
 // Look: premiumDark card; each network in its own colour on the BORDER and the bar (owner's
 // blue / red / black look). White on dark for TikTok's edge. No tint, no pill, no badge.
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { premiumDark as P, panelType as T } from '../../theme/tokens';
 import { callSeller, explainSeller } from '../autopost/sellerZernioApi';
 import InfoHint from '../ui/InfoHint';
+import { usePostStats, clearPostStats } from '../../hooks/usePostStats';
+import { EXTRA_METRICS } from '../../../supabase/functions/_shared/postStats.js';
 
 const NETS = [
   { key: 'facebook', label: 'Facebook', fill: 'var(--sp-accent,#3b82f6)', edge: 'var(--sp-accent,#3b82f6)' },
@@ -21,8 +27,6 @@ const NETS = [
   { key: 'tiktok', label: 'TikTok', fill: '#000000', edge: 'var(--sp-text,#f2f4f7)' },
 ];
 const TOP = 5;
-const KEEP_MS = 10 * 60 * 1000;
-let cache = null; // { userId, at, data }
 
 const num = (v) => (v === null || v === undefined ? '—' : Number(v).toLocaleString('en-US'));
 const EYEBROW = { fontSize: T.size.xs, fontWeight: T.weight.semibold, color: P.textMuted, textTransform: 'uppercase', letterSpacing: T.track.label };
@@ -32,30 +36,16 @@ const swatch = (n) => ({ width: 8, height: 8, borderRadius: 2, background: n.fil
 // `demo` = ready-made data: draws the card without reading anything (the /for-salesmen Apex sample).
 export default function PostStatsCard({ userId, cars = [], isMobile, style, demo }) {
   const { t, i18n } = useTranslation();
-  const kept = demo || (cache && cache.userId === userId && Date.now() - cache.at < KEEP_MS ? cache.data : null);
-  const [data, setData] = useState(kept); // null = loading
-  useEffect(() => { if (demo) setData(demo); }, [demo]); // the sample counts up
-  const [error, setError] = useState(false);
+  const { data, error } = usePostStats(userId, demo); // data null = loading
   const [all, setAll] = useState(false);
+  const [open, setOpen] = useState(''); // the post whose extra numbers are showing
   const [busy, setBusy] = useState('');
   const [note, setNote] = useState('');
-
-  useEffect(() => {
-    if (kept) return undefined;
-    let dead = false;
-    callSeller({ action: 'post_stats' }).then(({ data: d, err }) => {
-      if (dead) return;
-      if (err || !d?.ok) { setError(true); return; }
-      cache = { userId, at: Date.now(), data: d };
-      setData(d);
-    });
-    return () => { dead = true; };
-  }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const allow = async (platform) => {
     setBusy(platform); setNote('');
     const { data: d, err } = await callSeller({ action: 'connect', platform, grant: true, return_to: '/salesman-premium/socials' });
-    cache = null;
+    clearPostStats();
     if (err) { setBusy(''); setNote(explainSeller(t, err)); return; }
     if (d.auth_url) window.location.assign(d.auth_url); else setBusy('');
   };
@@ -65,6 +55,8 @@ export default function PostStatsCard({ userId, cars = [], isMobile, style, demo
   const shown = all ? posts : posts.slice(0, TOP);
   const most = posts.reduce((m, p) => Math.max(m, p.views || 0), 0) || 1;
   const used = NETS.filter((n) => data?.totals?.[n.key]);
+  const extras = (net) => EXTRA_METRICS.filter((m) => net && m in net).map((m) => [m, `${num(net[m])} ${t(`sellerSocial.stats.${m}`)}`]);
+  const more = (p) => Object.values(p.nets).some((net) => extras(net).length); // the sample has none
   const day = (iso) => (iso ? new Date(iso).toLocaleDateString(i18n.language?.startsWith('ms') ? 'ms-MY' : 'en-MY', { day: 'numeric', month: 'short' }) : '');
 
   return (
@@ -97,6 +89,9 @@ export default function PostStatsCard({ userId, cars = [], isMobile, style, demo
                 <p style={{ margin: '6px 0 0', fontSize: isMobile ? T.size.lg : T.size.stat, fontWeight: T.weight.bold, color: P.text, lineHeight: 1 }}>{num(data.totals[n.key].views)}</p>
                 <p style={{ margin: '3px 0 0', fontSize: T.size.xs, color: P.textMuted }}>{t('sellerSocial.stats.views')}</p>
                 <p style={{ margin: '8px 0 0', fontSize: T.size.sm, color: P.textSec }}>{num(data.totals[n.key].likes)} {t('sellerSocial.stats.likes')}</p>
+                {extras(data.totals[n.key]).map(([m, text]) => (
+                  <p key={m} style={{ margin: '2px 0 0', fontSize: T.size.sm, color: P.textSec }}>{text}</p>
+                ))}
               </div>
             ))}
           </div>
@@ -104,14 +99,16 @@ export default function PostStatsCard({ userId, cars = [], isMobile, style, demo
           <div style={{ marginTop: 6 }}>
             {shown.map((p, i) => (
               <div key={p.post_id} style={{ padding: '12px 0 2px', borderTop: i ? `1px solid ${P.line}` : 'none' }}>
-                <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
+                <button type="button" className="ps-row" disabled={!more(p)} aria-expanded={more(p) ? open === p.post_id : undefined} onClick={() => setOpen((v) => (v === p.post_id ? '' : p.post_id))}
+                  style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, width: '100%', padding: 0, border: 'none', background: 'transparent', textAlign: 'left', fontFamily: 'inherit', color: 'inherit', cursor: more(p) ? 'pointer' : 'default' }}>
                   <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: T.size.base, color: P.text }}>
                     {byId.get(p.slug) || p.title} <span style={{ color: P.textMuted, fontSize: T.size.sm }}>{day(p.when)}</span>
                   </span>
                   <span style={{ flexShrink: 0, fontSize: T.size.sm, color: P.textSec }}>
                     <b style={{ color: P.text, fontSize: T.size.base }}>{num(p.views)}</b> {t('sellerSocial.stats.views')}
                   </span>
-                </div>
+                  {more(p) && <ChevronDown size={14} aria-hidden style={{ flexShrink: 0, alignSelf: 'center', color: P.textMuted, transform: open === p.post_id ? 'rotate(180deg)' : 'none' }} />}
+                </button>
                 {/* Bar length = this post against the most viewed one; colours = where the views were. */}
                 <div className="ps-bar" style={{ display: 'flex', gap: 2, height: 7, margin: '7px 0 6px' }}>
                   {NETS.filter((n) => p.nets[n.key]?.views > 0).map((n) => (
@@ -125,6 +122,11 @@ export default function PostStatsCard({ userId, cars = [], isMobile, style, demo
                     </span>
                   ))}
                 </div>
+                {open === p.post_id && NETS.filter((n) => extras(p.nets[n.key]).length).map((n) => (
+                  <p key={n.key} style={{ margin: '6px 0 0', fontSize: T.size.sm, color: P.textSec, lineHeight: 1.5 }}>
+                    {n.label}: {extras(p.nets[n.key]).map(([, text]) => text).join(' · ')}
+                  </p>
+                ))}
               </div>
             ))}
           </div>

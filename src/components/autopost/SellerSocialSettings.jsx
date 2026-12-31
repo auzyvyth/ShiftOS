@@ -145,7 +145,7 @@ export default function SellerSocialSettings({ access, reload, userId }) {
       <AutoPostCard userId={userId} accounts={access?.accounts} />
 
       {/* A comment on a post gets the car link by DM (renders nothing until migration 20261230a). */}
-      <CommentDmCard userId={userId} accounts={access?.accounts} busy={busy} onGrant={(pf) => connect(pf, true)} />
+      <CommentDmCard userId={userId} accounts={access?.accounts} busy={busy} onGrant={(pf) => connect(pf, true)} canLog={!!access?.dm_log} />
 
       {/* Comments and DMs with a buying word land in Leads (renders nothing until migration 20261231a). */}
       <SocialInboxCard userId={userId} accounts={access?.accounts} busy={busy} onGrant={(pf) => connect(pf, true)} />

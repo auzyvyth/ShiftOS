@@ -106,7 +106,8 @@ export default function DashboardTab({
   // a customer with 27 cars saw a bare page). Show only the two traffic tiles and the per-car list;
   // pipeline / live-count tiles would just be zeros, so they stay hidden until a buyer arrives.
   const hasTraffic = (Number(numbers.views) || 0) > 0 || (Number(numbers.taps) || 0) > 0;
-  const showTrafficOnly = startingOut && (listingCount || 0) > 0 && statsReady && hasTraffic;
+  // A seller with no car can still be tapped on their page, so a tap alone also counts.
+  const showTrafficOnly = startingOut && ((listingCount || 0) > 0 || Number(numbers.taps) > 0) && statsReady && hasTraffic;
   const trafficTiles = showTrafficOnly && (
     <div className="ld-stats" style={{ order: 3, minWidth: 0 }}>
       {tile(t("salesmanLite.dash.views"), numbers.views, t("salesmanLite.dash.days30"), statsReady)}

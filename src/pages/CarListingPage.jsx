@@ -4,9 +4,8 @@ import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import { useTranslation } from 'react-i18next';
 import { valLabel } from '../utils/valLabel';
-import { X, RotateCcw, SlidersHorizontal, Flame, Car, Search, Sparkles, ArrowDownWideNarrow, LayoutGrid, GalleryVerticalEnd } from 'lucide-react';
+import { X, RotateCcw, SlidersHorizontal, Flame, Car, Search, Sparkles, ArrowDownWideNarrow, LayoutGrid, GalleryVerticalEnd, ChevronDown } from 'lucide-react';
 import { useCompare } from '../hooks/useCompare';
-import MarketplaceHeader from '../components/MarketplaceHeader';
 import MarketplaceFooter from '../components/MarketplaceFooter';
 import { useCTAContext } from '../hooks/useCTAContext';
 import { supabase, publicClient } from '../supabaseClient';
@@ -35,7 +34,13 @@ import StaleListingsNotice from '../components/StaleListingsNotice';
 import SearchAutocomplete from '../components/SearchAutocomplete';
 import PriceAlertButton from '../components/PriceAlertButton';
 import ShowroomCard, { ShowroomCardSkeleton } from '../components/ShowroomCard';
-import NewBrandRow from '../components/marketplace/NewBrandRow';
+import NewBrandRow, { useNewCarBrands } from '../components/marketplace/NewBrandRow';
+import BodyRail from '../components/listing/showroom/BodyRail';
+import { ShowroomLogo, ShowroomActions } from '../components/listing/showroom/ShowroomTop';
+import LanguageToggle from '../components/LanguageToggle';
+import FilterChips from '../components/listing/showroom/FilterChips';
+import SectionBoundary from '../components/SectionBoundary';
+import '../components/listing/showroom/showroom.css';
 import FiltersPanel, { filterTheme } from '../components/listing/FiltersPanel';
 import { useAutoLoadMore } from '../hooks/useAutoLoadMore';
 import { storefront as SF } from '../theme/tokens';
@@ -251,12 +256,17 @@ export default function CarListingPage() {
   useEffect(() => {
     const update = () => {
       setIsWide(window.innerWidth > 1024);
+      setIsPhone(window.innerWidth <= 767);
     };
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
   }, []);
 
-  // Desktop filter sidebar: its Search button must stay on screen (owner, 2026-12-02).
+  const [isPhone, setIsPhone] = useState(() => typeof window !== 'undefined' && window.innerWidth <= 767);
+  // The marketplace's big/grid switch is phone only, so a saved "big" never sticks on desktop.
+  const gridSize = isMarketplace && !isPhone ? 'grid' : cardSize;
+
+  // Desktop filter sidebar (dealer /cars): its Search button must stay on screen (owner, 2026-12-02).
   // The CSS max-height assumed the sidebar is already stuck, but at the top of the page it
   // starts ~220px lower, so Search sat below the fold until you scrolled. Size it to the
   // space it really has from where it starts now. Written to the element, no re-render.
@@ -358,6 +368,16 @@ export default function CarListingPage() {
   };
 
   const resetAll = () => { setSearchInput(''); setDraft({}); setSearchParams({}, { replace:true }); };
+
+  // The marketplace layout's chips and rail write several link values in one go.
+  const applyPatch = (patch) => {
+    const next = new URLSearchParams(searchParams);
+    Object.entries(patch).forEach(([k, v]) => { v ? next.set(k, v) : next.delete(k); });
+    next.delete('page');
+    setSearchParams(next, { replace:true });
+  };
+  const newBrands = useNewCarBrands();
+  const [newOpen, setNewOpen] = useState(false);
 
   /* ── Fetch ── */
   const reqSeq = useRef(0);
@@ -505,6 +525,104 @@ export default function CarListingPage() {
     return <StorefrontError failed={tenantError} />;
   }
 
+  const results = (
+    <>
+              {showingSaved && !error && <StaleListingsNotice onRetry={fetchCars} />}
+              {error && (
+                <div style={{ textAlign:'center', padding:'60px 20px' }}>
+                  <p style={{ color:'#dc2626', fontSize:'15px', marginBottom:'16px' }}>{t('lst.loadFailed')}</p>
+                  <button onClick={fetchCars} style={{ ...(accentFill || { background:'var(--xd-crimson)', boxShadow:'var(--xd-crimson-shadow)' }), color:'#fff', border:'none', padding:'12px 24px', borderRadius:'10px', fontSize:'14px', fontWeight:'700', cursor:'pointer', fontFamily:"'Outfit',sans-serif" }}>{t('lst.tryAgain')}</button>
+                </div>
+              )}
+              {!error && (
+                <div style={{ position:'relative' }}>
+                  {fetching && (
+                    <div style={{ position:'absolute', inset:0, zIndex:5, background:T.overlay, borderRadius:'12px', backdropFilter:'blur(2px)', display:'flex', alignItems:'flex-start', justifyContent:'flex-end', padding:'8px' }}>
+                      <span style={{ background:T.ink, color:T.inkText, fontSize:'11px', fontWeight:'700', padding:'4px 8px', borderRadius:'4px', fontFamily:"'Outfit',sans-serif" }}>{t('lst.updating')}</span>
+                    </div>
+                  )}
+                  <div className={`cl-grid sc-grid${gridSize === 'big' ? ' sc-grid-big' : ''}`} style={{ opacity:fetching?0.5:1, transition:'opacity 0.18s' }}>
+                    {loading
+                      ? Array.from({ length: PER_PAGE }).map((_,i) => <ShowroomCardSkeleton key={i} dark={dark} big={gridSize === 'big'}/>)
+                      : cars.length === 0
+                        ? (
+                          <div style={{ gridColumn:'1/-1', textAlign:'center', padding:'80px 20px' }}>
+                            <Car size={48} color="#d1d5db" style={{ display:'block', margin:'0 auto 16px' }}/>
+                            <p style={{ color:T.text, fontSize:'18px', fontWeight:'700', margin:'0 0 8px', fontFamily:"'Outfit',sans-serif" }}>{t('lst.noMatch')}</p>
+                            <p style={{ color:T.textMuted, fontSize:'14px', margin:'0 0 24px' }}>{t('lst.noMatchHint')}</p>
+                            <button onClick={resetAll} style={{ display:'inline-flex', alignItems:'center', gap:'6px', ...(accentFill || { background:'var(--xd-crimson)', boxShadow:'var(--xd-crimson-shadow)' }), border:'none', color:'#fff', fontSize:'13px', fontWeight:'700', padding:'11px 24px', borderRadius:'10px', cursor:'pointer', fontFamily:"'Outfit',sans-serif" }}>
+                              <RotateCcw size={13}/> {t('lst.clearAllFilters')}
+                            </button>
+                          </div>
+                        )
+                        : cars.map((car,i) => {
+                            const inCompare = isInCompare(car.id);
+                            const compareFull = compareIds.length >= 4 && !inCompare;
+                            return (
+                              <ShowroomCard
+                                key={car.id} car={car} ctaContext={ctaCtx} dark={dark} priceMode={priceMode} size={gridSize}
+                                inCompare={inCompare} compareFull={compareFull}
+                                onCompare={()=>{ inCompare ? removeFromCompare(car.id) : addToCompare(car.id); }}
+                                priority={i===0}
+                              />
+                            );
+                          })
+                    }
+                  </div>
+                </div>
+              )}
+              {/* Next 50 load by themselves; the line says so when it truly ends. */}
+              {!loading && !error && !showingSaved && cars.length > 0 && (
+                <div ref={moreRef} style={{ padding:'28px 0 12px', textAlign:'center', fontSize:'13px', fontWeight:600, color:T.textMuted }}>
+                  {moreError ? (
+                    <button type="button" onClick={() => { setMoreError(false); setPaging({ key: filterKey, page }); fetchCars(); }}
+                      style={{ background:'none', border:'none', color:T.text, font:'inherit', fontWeight:700, cursor:'pointer', minHeight:'40px' }}>
+                      {t('lst.moreFailed')}
+                    </button>
+                  ) : cars.length < totalCount ? (
+                    <span aria-live="polite">{loadingMore ? t('lst.loadingMore') : t('lst.shownOf', { n: cars.length, total: totalCount.toLocaleString() })}</span>
+                  ) : (
+                    <span>{t('lst.thatsAll', { count: totalCount, total: totalCount.toLocaleString(), suffix: hasFilters ? t('lst.forThisSearch') : '' })}</span>
+                  )}
+                </div>
+              )}
+    </>
+  );
+  const appliedChips = (
+    <>
+          {filterChips.length > 0 && (
+            <div style={{ display:'flex', flexWrap:'wrap', gap:'6px', alignItems:'center', marginBottom:'14px' }}>
+              {filterChips.map(chip=>(
+                <span key={chip.key} style={{ display:'inline-flex', alignItems:'center', gap:'2px', background:T.ctl, boxShadow:`0 0 0 1px ${T.ctlLine}`, color:T.text, fontSize:'12px', fontWeight:'600', padding:'0 4px 0 11px', height:'30px', borderRadius:'999px', maxWidth:'100%', minWidth:0 }}>
+                  <span style={{ minWidth:0, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{chip.label}</span>
+                  <button onClick={()=>removeChip(chip.key)} aria-label={t('lst.removeFilter', { label: chip.label })} style={{ background:'none', border:'none', cursor:'pointer', color:T.textMuted, padding:'8px 6px', display:'flex', alignItems:'center' }}><X size={12}/></button>
+                </span>
+              ))}
+              <button onClick={resetAll} style={{ background:'none', border:'none', cursor:'pointer', color:T.textMuted, fontSize:'12px', fontWeight:'700', minHeight:'30px', padding:'0 6px', fontFamily:'inherit' }}>
+                {t('lst.clearAll')}
+              </button>
+            </div>
+          )}
+    </>
+  );
+  const aiTeaser = (
+    <>
+          {q && (
+            <div style={{ display:'flex', alignItems:'center', gap:'8px', background:T.ctl, boxShadow:`0 0 0 1px ${T.ctlLine}`, borderRadius:'12px', padding:'10px 14px', marginBottom:'14px' }}>
+              <Sparkles size={14} style={{ color:T.textMuted, flexShrink:0 }} />
+              <span style={{ fontSize:'12.5px', fontWeight:'600', color:T.text }}>
+                {t('lst.aiSoon', { q })}
+              </span>
+            </div>
+          )}
+    </>
+  );
+  const heading = (
+    <h1 style={{ position:'absolute', width:1, height:1, margin:-1, padding:0, overflow:'hidden', clip:'rect(0 0 0 0)', whiteSpace:'nowrap', border:0 }}>
+            {hotDeals ? t('lst.h1.hot') : t('lst.h1.base', { brand: brand ? ' - ' + brand : '', model: model ? ' ' + model : '', loc: state ? t('lst.title.inState', { state }).replace(', Malaysia', '') : t('lst.title.inMy') })}
+          </h1>
+  );
+
   return (
     <>
       <Helmet>
@@ -565,7 +683,7 @@ export default function CarListingPage() {
       `}</style>
 
       {themeStyle && <style>{themeStyle}</style>}
-      {isMarketplace ? <MarketplaceHeader /> : <Suspense fallback={null}><Header /></Suspense>}
+      {!isMarketplace && <Suspense fallback={null}><Header /></Suspense>}
 
       {/* Drawer backdrop — above header (z-100) */}
       {drawerOpen && (
@@ -584,7 +702,13 @@ export default function CarListingPage() {
           </button>
         </div>
         <div className="cl-sidebar-scroll" style={{ flex:1, overflowY:'auto', overscrollBehavior:'contain', padding:'0 16px 8px' }}>
-          <FiltersPanel key={drawerSeq} {...filtersProps}/>
+          {isMarketplace && (
+            <button type="button" aria-pressed={!!draft.hot_deals} onClick={() => setDraftParam('hot_deals', draft.hot_deals ? '' : 'true')}
+              style={{ ...chip(!!draft.hot_deals), marginBottom:'12px' }}>
+              <Flame size={13} color={draft.hot_deals ? 'currentColor' : '#ea580c'}/> {t('lst.hotDeals')}
+            </button>
+          )}
+          <FiltersPanel key={drawerSeq} {...filtersProps} wide={!isPhone}/>
         </div>
         <div style={{ display:'flex', alignItems:'center', gap:'10px', padding:'12px 16px calc(14px + env(safe-area-inset-bottom))', borderTop:'1px solid var(--fp-line)', background:'var(--fp-pg)' }}>
           <button type="button" onClick={resetAll} style={{ background:'none', border:'none', color:'var(--fp-text)', fontSize:'15px', fontWeight:'700', padding:'12px 10px', cursor:'pointer', textDecoration:'underline', textUnderlineOffset:'3px', fontFamily:"'Outfit',sans-serif" }}>
@@ -596,6 +720,85 @@ export default function CarListingPage() {
         </div>
       </div>
 
+      {isMarketplace ? (
+        <main id="main-content" tabIndex={-1} style={{ background:T.pageBg, minHeight:'100vh', overflowX:'clip' }}>
+          <a href="#main-content" className="shr-skip">{t('shell.skip')}</a>
+          {heading}
+          <div className="shr">
+            {isPhone && (
+              <div className="shr-top">
+                <ShowroomLogo />
+                <div style={{ display:'flex', alignItems:'center', gap:8 }}>
+                  <LanguageToggle />
+                  <SectionBoundary silent><ShowroomActions /></SectionBoundary>
+                </div>
+              </div>
+            )}
+            <BodyRail
+              isPhone={isPhone}
+              picked={bodyType}
+              onPick={(v) => applyPatch({ body_type: v })}
+              showNew={newBrands.length > 0}
+              newOpen={newOpen}
+              onNew={() => setNewOpen((v) => !v)}
+            />
+            <div className="shr-panel">
+              <div className="shr-search">
+                <SearchAutocomplete
+                  value={searchInput}
+                  onChange={setSearchInput}
+                  placeholder={t('shr.searchPh')}
+                  inputStyle={{ fontSize: isPhone ? '16px' : '18px' }}
+                  navigateTo={basePath}
+                  onSubmit={commitSearch}
+                />
+                <button type="button" className="shr-go" onClick={() => commitSearch(searchInput)} aria-label={t('lst.search')}>
+                  <Search size={22} aria-hidden="true" /> {t('lst.search')}
+                </button>
+                {!isPhone && <SectionBoundary silent><ShowroomActions /></SectionBoundary>}
+              </div>
+              <SectionBoundary>
+                <FilterChips filters={filters} onApply={applyPatch} onMore={() => setDrawerOpen(true)}
+                  moreCount={[mileageMax, state, area, fuelType, colour, sellerType, financing, drive, hotDeals, variant].filter(Boolean).length} />
+              </SectionBoundary>
+              {newOpen && <SectionBoundary silent><NewBrandRow brands={newBrands} /></SectionBoundary>}
+              <div className="shr-bar">
+                <p className="shr-count">
+                  {loading ? '…' : totalCount.toLocaleString()} <span>{t('lst.carsForSale', { count: totalCount })}</span>
+                </p>
+                <div className="shr-tools">
+                  {hasFilters && (
+                    <PriceAlertButton
+                      hasFilters={!(bodyType?.length > 1)}
+                      filters={{ keyword:q||null, brand:brand||null, model:model||null, variant:variant||null, bodyType:bodyType?.[0]||null, state:state||null, condition:condition||null, maxPrice:maxPrice||null, minYear:yearFrom||null, maxYear:yearTo||null }}
+                    />
+                  )}
+                  <div className="shr-sort">
+                    <span>{t('shr.sortPrefix', { by: t(isPhone ? `lst.sortShort.${sort}` : `lst.sortBy.${sort}`) })}</span>
+                    <ChevronDown size={16} aria-hidden="true" />
+                    <Select value={sort} onChange={e=>setParam('sort',e.target.value)} aria-label={t('lst.sort')}
+                      style={{ position:'absolute', inset:0, width:'100%', height:'100%', opacity:0, cursor:'pointer', border:'none', appearance:'none' }}>
+                      {SORT_OPTIONS.map(o=><option key={o.value} value={o.value}>{t(`lst.sortBy.${o.value}`)}</option>)}
+                    </Select>
+                  </div>
+                  <div role="group" aria-label={t('lst.showBy')} className="shr-seg">
+                    {[['monthly',t('lst.monthly')],['price',t('lst.price')]].map(([v,label])=>(
+                      <button key={v} type="button" aria-pressed={priceMode===v} onClick={()=>setPriceMode(v)}>{label}</button>
+                    ))}
+                  </div>
+                  <button type="button" className="shr-phone shr-sort" aria-label={t(cardSize==='big' ? 'lst.grid' : 'lst.bigCards')}
+                    onClick={()=>setCardSize(cardSize==='big' ? 'grid' : 'big')} style={{ background:'#fff', cursor:'pointer' }}>
+                    {cardSize==='big' ? <LayoutGrid size={17}/> : <GalleryVerticalEnd size={17}/>}
+                  </button>
+                </div>
+              </div>
+              {appliedChips}
+              {aiTeaser}
+              {results}
+            </div>
+          </div>
+        </main>
+      ) : (
       <main id="main-content" tabIndex={-1} style={{ background:T.pageBg, minHeight:'100vh', overflowX:'clip', fontFamily:"'Outfit',sans-serif", paddingTop: dark ? '64px' : 0 }}>
 
         {/* ── Top block (owner, 2026-11-21: "blocky and messy") ── ONE glossy surface: search,
@@ -680,12 +883,6 @@ export default function CarListingPage() {
                   </button>
                 ))}
               </div>
-              {isMarketplace && (
-                <PriceAlertButton
-                  hasFilters={!!hasFilters && !(bodyType?.length > 1)}
-                  filters={{ keyword:q||null, brand:brand||null, model:model||null, variant:variant||null, bodyType:bodyType?.[0]||null, state:state||null, condition:condition||null, maxPrice:maxPrice||null, minYear:yearFrom||null, maxYear:yearTo||null }}
-                />
-              )}
             </div>
           </div>
         </div>
@@ -716,7 +913,6 @@ export default function CarListingPage() {
             </button>
             </>}
           </div>
-          {isMarketplace && <NewBrandRow />}
         </div>
 
         {/* ── Main content ── */}
@@ -724,19 +920,10 @@ export default function CarListingPage() {
 
           {/* AI summary teaser — shows whenever a text search is active. Not built yet; this
               just sets the expectation instead of staying silent. Grey, no tint. */}
-          {q && (
-            <div style={{ display:'flex', alignItems:'center', gap:'8px', background:T.ctl, boxShadow:`0 0 0 1px ${T.ctlLine}`, borderRadius:'12px', padding:'10px 14px', marginBottom:'14px' }}>
-              <Sparkles size={14} style={{ color:T.textMuted, flexShrink:0 }} />
-              <span style={{ fontSize:'12.5px', fontWeight:'600', color:T.text }}>
-                {t('lst.aiSoon', { q })}
-              </span>
-            </div>
-          )}
+          {aiTeaser}
 
           {/* The page's one heading, for screen readers + search engines (visually hidden: the results row is the visible title). */}
-          <h1 style={{ position:'absolute', width:1, height:1, margin:-1, padding:0, overflow:'hidden', clip:'rect(0 0 0 0)', whiteSpace:'nowrap', border:0 }}>
-            {hotDeals ? t('lst.h1.hot') : t('lst.h1.base', { brand: brand ? ' - ' + brand : '', model: model ? ' ' + model : '', loc: state ? t('lst.title.inState', { state }).replace(', Malaysia', '') : t('lst.title.inMy') })}
-          </h1>
+          {heading}
 
           {/* Results: the count, then the filters in force (each with an x) */}
           <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:'10px', margin:'0 0 10px' }}>
@@ -753,84 +940,14 @@ export default function CarListingPage() {
               ))}
             </div>
           </div>
-          {filterChips.length > 0 && (
-            <div style={{ display:'flex', flexWrap:'wrap', gap:'6px', alignItems:'center', marginBottom:'14px' }}>
-              {filterChips.map(chip=>(
-                <span key={chip.key} style={{ display:'inline-flex', alignItems:'center', gap:'2px', background:T.ctl, boxShadow:`0 0 0 1px ${T.ctlLine}`, color:T.text, fontSize:'12px', fontWeight:'600', padding:'0 4px 0 11px', height:'30px', borderRadius:'999px', maxWidth:'100%', minWidth:0 }}>
-                  <span style={{ minWidth:0, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{chip.label}</span>
-                  <button onClick={()=>removeChip(chip.key)} aria-label={t('lst.removeFilter', { label: chip.label })} style={{ background:'none', border:'none', cursor:'pointer', color:T.textMuted, padding:'8px 6px', display:'flex', alignItems:'center' }}><X size={12}/></button>
-                </span>
-              ))}
-              <button onClick={resetAll} style={{ background:'none', border:'none', cursor:'pointer', color:T.textMuted, fontSize:'12px', fontWeight:'700', minHeight:'30px', padding:'0 6px', fontFamily:'inherit' }}>
-                {t('lst.clearAll')}
-              </button>
-            </div>
-          )}
+          {appliedChips}
 
           {/* ── Layout: grid LEFT + sidebar RIGHT ── */}
           <div className="cl-layout" style={{ display:'flex', gap:'24px', alignItems: isWide ? 'flex-start' : 'stretch', flexDirection: isWide ? 'row' : 'column' }}>
 
             {/* Car grid */}
             <div style={{ flex:1, minWidth:0 }}>
-              {showingSaved && !error && <StaleListingsNotice onRetry={fetchCars} />}
-              {error && (
-                <div style={{ textAlign:'center', padding:'60px 20px' }}>
-                  <p style={{ color:'#dc2626', fontSize:'15px', marginBottom:'16px' }}>{t('lst.loadFailed')}</p>
-                  <button onClick={fetchCars} style={{ ...(accentFill || { background:'var(--xd-crimson)', boxShadow:'var(--xd-crimson-shadow)' }), color:'#fff', border:'none', padding:'12px 24px', borderRadius:'10px', fontSize:'14px', fontWeight:'700', cursor:'pointer', fontFamily:"'Outfit',sans-serif" }}>{t('lst.tryAgain')}</button>
-                </div>
-              )}
-              {!error && (
-                <div style={{ position:'relative' }}>
-                  {fetching && (
-                    <div style={{ position:'absolute', inset:0, zIndex:5, background:T.overlay, borderRadius:'12px', backdropFilter:'blur(2px)', display:'flex', alignItems:'flex-start', justifyContent:'flex-end', padding:'8px' }}>
-                      <span style={{ background:T.ink, color:T.inkText, fontSize:'11px', fontWeight:'700', padding:'4px 8px', borderRadius:'4px', fontFamily:"'Outfit',sans-serif" }}>{t('lst.updating')}</span>
-                    </div>
-                  )}
-                  <div className={`cl-grid sc-grid${cardSize === 'big' ? ' sc-grid-big' : ''}`} style={{ opacity:fetching?0.5:1, transition:'opacity 0.18s' }}>
-                    {loading
-                      ? Array.from({ length: PER_PAGE }).map((_,i) => <ShowroomCardSkeleton key={i} dark={dark} big={cardSize === 'big'}/>)
-                      : cars.length === 0
-                        ? (
-                          <div style={{ gridColumn:'1/-1', textAlign:'center', padding:'80px 20px' }}>
-                            <Car size={48} color="#d1d5db" style={{ display:'block', margin:'0 auto 16px' }}/>
-                            <p style={{ color:T.text, fontSize:'18px', fontWeight:'700', margin:'0 0 8px', fontFamily:"'Outfit',sans-serif" }}>{t('lst.noMatch')}</p>
-                            <p style={{ color:T.textMuted, fontSize:'14px', margin:'0 0 24px' }}>{t('lst.noMatchHint')}</p>
-                            <button onClick={resetAll} style={{ display:'inline-flex', alignItems:'center', gap:'6px', ...(accentFill || { background:'var(--xd-crimson)', boxShadow:'var(--xd-crimson-shadow)' }), border:'none', color:'#fff', fontSize:'13px', fontWeight:'700', padding:'11px 24px', borderRadius:'10px', cursor:'pointer', fontFamily:"'Outfit',sans-serif" }}>
-                              <RotateCcw size={13}/> {t('lst.clearAllFilters')}
-                            </button>
-                          </div>
-                        )
-                        : cars.map((car,i) => {
-                            const inCompare = isInCompare(car.id);
-                            const compareFull = compareIds.length >= 4 && !inCompare;
-                            return (
-                              <ShowroomCard
-                                key={car.id} car={car} ctaContext={ctaCtx} dark={dark} priceMode={priceMode} size={cardSize}
-                                inCompare={inCompare} compareFull={compareFull}
-                                onCompare={()=>{ inCompare ? removeFromCompare(car.id) : addToCompare(car.id); }}
-                                priority={i===0}
-                              />
-                            );
-                          })
-                    }
-                  </div>
-                </div>
-              )}
-              {/* Next 50 load by themselves; the line says so when it truly ends. */}
-              {!loading && !error && !showingSaved && cars.length > 0 && (
-                <div ref={moreRef} style={{ padding:'28px 0 12px', textAlign:'center', fontSize:'13px', fontWeight:600, color:T.textMuted }}>
-                  {moreError ? (
-                    <button type="button" onClick={() => { setMoreError(false); setPaging({ key: filterKey, page }); fetchCars(); }}
-                      style={{ background:'none', border:'none', color:T.text, font:'inherit', fontWeight:700, cursor:'pointer', minHeight:'40px' }}>
-                      {t('lst.moreFailed')}
-                    </button>
-                  ) : cars.length < totalCount ? (
-                    <span aria-live="polite">{loadingMore ? t('lst.loadingMore') : t('lst.shownOf', { n: cars.length, total: totalCount.toLocaleString() })}</span>
-                  ) : (
-                    <span>{t('lst.thatsAll', { count: totalCount, total: totalCount.toLocaleString(), suffix: hasFilters ? t('lst.forThisSearch') : '' })}</span>
-                  )}
-                </div>
-              )}
+              {results}
             </div>
 
             {/* ── Filter sidebar — LEFT side (desktop only) ── */}
@@ -860,6 +977,7 @@ export default function CarListingPage() {
           </div>
         </div>
       </main>
+      )}
 
       <MarketplaceFooter />
       {!isMarketplace && <Suspense fallback={null}><StickyWhatsAppButton /></Suspense>}

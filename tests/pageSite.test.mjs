@@ -16,6 +16,8 @@ const T = '2026-11-25';
   is('advisor start: hero kept', a.heroStart, 'showroom');
   is('advisor order has every section', [...ADVISOR_ORDER].sort(), [...SITE_SECTIONS].sort());
   is('heroStart junk dropped', 'heroStart' in cleanSite({ heroStart: 'neon' }), false);
+  is('showroom brand kept for any brand (PROFILE-STEPS)', cleanSite({ ringBrand: 'Mazda' }).ringBrand, 'Mazda');
+  is('showroom brand with a number run dropped', 'ringBrand' in cleanSite({ ringBrand: '0123456789' }), false);
   is('heroStart absent by default', 'heroStart' in cleanSite(null), false);
   // START-LOOK (2026-12-22): every new Premium page starts on the Showroom; advisors also get their section order.
   const { startSiteFor } = await import('../src/utils/pageSite.js');

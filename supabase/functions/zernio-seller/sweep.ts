@@ -11,8 +11,12 @@
 //                           are options; a seller can pick one or both per network).
 //                           TikTok is never automatic: the seller gets a "ready for TikTok" alert
 //                           and posts it by hand (TikTok needs approval on every post).
-//   sold                 -> takes the car's Facebook posts down (Zernio cannot remove Instagram or
-//                           TikTok posts; their link lands on the car page, which says Sold).
+//   sold                 -> takes the car's Facebook posts down, however old (Zernio cannot remove
+//                           Instagram or TikTok posts; their link lands on the car page, which says
+//                           Sold). A post that will not come down is tried 3 times, then the seller
+//                           is told to delete it by hand.
+// A row ends 'sent' only when every network took the post. Anything else ends 'failed' with one
+// alert (_shared/postFailures.js).
 // After a feed post is sent, comments.ts adds the comment-to-DM automation; every run also pauses,
 // resumes or deletes automations whose car or switch changed (COMMENT-DM).
 // A dropped login skips the row and sends ONE "Sambung semula" alert a day (salesman_notifications,
@@ -22,6 +26,7 @@ import { SITE_URL, zernio } from "../_shared/zernio.ts";
 import { sendCarPost, type Item, type Format } from "./publish.ts";
 import { sellerContext, sellerAccess } from "./context.ts";
 import { addCommentDm, syncCommentDms } from "./comments.ts";
+import { alertPostFailed, postOutcome, outcomeError, deadNetworks } from "../_shared/postFailures.js";
 
 const BATCH = 25;
 const MAX_ATTEMPTS = 3;
@@ -68,7 +73,11 @@ export async function runSweep(admin: any) {
     console.error("sweep row failed", r.id, msg);
     const attempts = (r.attempts || 0) + 1;
     try {
-      if (Date.now() - new Date(r.created_at).getTime() >= GIVE_UP_MS) { await done(r.id, "failed", { attempts, error: "failed" }); out.failed++; return; }
+      if (Date.now() - new Date(r.created_at).getTime() >= GIVE_UP_MS) {
+        await done(r.id, "failed", { attempts, error: "failed" }); out.failed++;
+        await alertPostFailed(admin, { sellerId: r.seller_id, car: { id: r.listing_id }, outcome: null, what: r.kind === "sold" ? "takedown" : "post" });
+        return;
+      }
       await admin.from("seller_social_queue").update({ attempts, error: "failed" }).eq("id", r.id);
     } catch (e2) {
       console.error("sweep could not record a failure", r.id, e2 instanceof Error ? e2.message : String(e2));
@@ -111,18 +120,25 @@ export async function runSweep(admin: any) {
       if (!car || car.dealer_id !== sellerId) { await done(r.id, "skipped", { error: "car_not_found" }); out.skipped++; continue; }
 
       if (r.kind === "sold") {
-        // Take every live Facebook post of this car down.
+        // Take every live Facebook post of this car down, older than 30 days included.
+        const live = (await ctx.postsOfCar(car.slug)).filter((p: any) =>
+          p.platforms.some((x: any) => x.platform === "facebook" && String(x.status).toLowerCase() === "published"));
+        if (!live.length) { await done(r.id, "skipped", { error: "nothing_to_take_down" }); out.skipped++; continue; }
         let taken = 0;
         if (acc.facebook) {
-          for (const p of await ctx.allMine()) { // every post of the last 30 days, not only the newest few
-            if (p.slug !== car.slug) continue;
-            if (!p.platforms.some((x: any) => x.platform === "facebook" && String(x.status).toLowerCase() === "published")) continue;
+          for (const p of live) {
             const u = await zernio("POST", `/posts/${p.post_id}/unpublish`, { platform: "facebook", accountId: acc.facebook.accountId });
             if (u.ok) taken++;
           }
         }
-        await done(r.id, taken ? "sent" : "skipped", taken ? {} : { error: "nothing_to_take_down" });
-        if (taken) out.sent++; else out.skipped++;
+        if (taken === live.length) { await done(r.id, "sent"); out.sent++; continue; }
+        const attempts = (r.attempts || 0) + 1;
+        if (acc.facebook && attempts < MAX_ATTEMPTS) {
+          await admin.from("seller_social_queue").update({ attempts, error: "takedown_failed" }).eq("id", r.id); out.waiting++;
+        } else {
+          await done(r.id, "failed", { attempts, error: "takedown_failed" }); out.failed++;
+          await alertPostFailed(admin, { sellerId, car, outcome: null, what: "takedown" });
+        }
         continue;
       }
 
@@ -146,9 +162,18 @@ export async function runSweep(admin: any) {
         { feed: s.feed_design, story: s.story_design }); // POST-DESIGN: the seller's saved design (asal if unset)
       const err = String(res.body?.error || "");
       if (res.status === 200) {
-        await done(r.id, "sent", { zernio_post_id: String(res.body.post_id || "") || null }); out.sent++;
+        // Zernio says how each network went: a partly failed post is not 'sent'.
+        const outcome = postOutcome(res.body.platforms as any[]);
+        const postId = String(res.body.post_id || "");
+        if (outcome.failed.length) {
+          await done(r.id, "failed", { error: outcomeError(outcome), zernio_post_id: postId || null }); out.failed++;
+          await alertPostFailed(admin, { sellerId, car, outcome });
+        } else {
+          await done(r.id, "sent", { zernio_post_id: postId || null }); out.sent++;
+        }
+        const dead = deadNetworks(res.body.platforms as any[]);
         // Malay, the same as the automatic captions above.
-        await addCommentDm(admin, { sellerId, sellerSlug: me?.slug || null, profileId: ctx.profileId, accounts: acc, car, items, postId: String(res.body.post_id || ""), lang: "ms" });
+        await addCommentDm(admin, { sellerId, sellerSlug: me?.slug || null, profileId: ctx.profileId, accounts: acc, car, items: items.filter((it) => !dead.includes(it.platform)), postId, lang: "ms" });
         continue;
       }
       // Today's 10 are used, or the car went to that network in the last 24h: wait, try again later
@@ -157,10 +182,7 @@ export async function runSweep(admin: any) {
       const attempts = (r.attempts || 0) + 1;
       if (attempts >= MAX_ATTEMPTS || res.status < 500) {
         await done(r.id, "failed", { attempts, error: err || "failed" }); out.failed++;
-        if (err === "zernio_failed" || err === "photo_failed") {
-          await notifyOnce(admin, sellerId, "social_post_failed", "Siaran automatik gagal",
-            "Satu kereta tidak dapat disiarkan ke media sosial. Buka Tetapan > Media sosial untuk menyemak sambungan.", car.id);
-        }
+        await alertPostFailed(admin, { sellerId, car, outcome: null });
       } else {
         await admin.from("seller_social_queue").update({ attempts, error: err }).eq("id", r.id); out.waiting++;
       }

@@ -61,6 +61,17 @@ test('a failed or removed network is not listed', () => {
   assert.deepEqual(Object.keys(r.posts[0].nets), ['instagram']);
 });
 
+test('each network keeps only the numbers it really reports', () => {
+  const all = { views: 9, likes: 1, comments: 2, shares: 3, saves: 0, reach: 40, clicks: 0 };
+  const r = buildPostStats([post('a', [['facebook'], ['instagram'], ['tiktok']])], [{ latePostId: 'a',
+    platforms: ['facebook', 'instagram', 'tiktok'].map((platform) => ({ platform, syncStatus: 'synced', analytics: all })) }]);
+  const extra = (n) => Object.keys(n).filter((k) => !['views', 'likes', 'url'].includes(k)).sort();
+  assert.deepEqual(extra(r.posts[0].nets.facebook), ['clicks', 'comments', 'reach', 'shares']);
+  assert.deepEqual(extra(r.posts[0].nets.instagram), ['comments', 'reach', 'saves', 'shares']);
+  assert.deepEqual(extra(r.posts[0].nets.tiktok), ['comments', 'shares']);
+  assert.equal(r.totals.facebook.reach, 40);
+});
+
 test('analyticsReady reads what Zernio says, and says nothing when it says nothing', () => {
   assert.equal(analyticsReady({ permissions: ['pages_manage_posts', 'read_insights'] }), true);
   assert.equal(analyticsReady({ permissions: ['instagram_business_manage_insights'] }), true);

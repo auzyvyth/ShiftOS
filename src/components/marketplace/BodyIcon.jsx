@@ -23,17 +23,20 @@ const SHAPES = {
     'M54 22V15Q54 14 56 14H64V22ZM68 14H72Q74 14 76 16L82 22H68Z'],
 };
 
+// Windows and hubs: white, unless the surface says otherwise (the showroom's red rail).
+const CUT = { fill: 'var(--bi-cut, #fff)' };
+
 export default function BodyIcon({ type }) {
   const [body, glass, rails] = SHAPES[type] || SHAPES.Sedan;
   return (
     <svg viewBox="0 0 120 50" fill="currentColor" aria-hidden="true">
       <path d={body} />
-      <path d={glass} fill="#fff" />
+      <path d={glass} style={CUT} />
       {rails && <path d={rails} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />}
       {[28, 92].map((cx) => (
         <g key={cx}>
           <circle cx={cx} cy="40" r="9" />
-          <circle cx={cx} cy="40" r="3.6" fill="#fff" />
+          <circle cx={cx} cy="40" r="3.6" style={CUT} />
         </g>
       ))}
     </svg>

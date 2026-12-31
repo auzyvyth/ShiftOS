@@ -247,7 +247,7 @@ export function cleanSite(raw) {
   return {
     v: SITE_VERSION, ...(r.mode === 'dark' ? { mode: 'dark' } : {}), ...(r.style === 'recon' || r.style === 'profile' ? { style: r.style } : {}),
     ...(HERO_STARTS.includes(r.heroStart) ? { heroStart: r.heroStart } : {}),
-    ...(isAdvisorBrand(clean(r.ringBrand, BRAND_MAX)) ? { ringBrand: clean(r.ringBrand, BRAND_MAX) } : {}),
+    ...(clean(r.ringBrand, BRAND_MAX) && !hasNumberRun(r.ringBrand) ? { ringBrand: clean(r.ringBrand, BRAND_MAX) } : {}),
     ...(heroHide.length ? { heroHide } : {}), ...(r.heroCover === true ? { heroCover: true } : {}), order, off, promos, notes, delivery: { base: clean(d.base, TOWN_MAX), items },
     handover: lines(r.handover, LIST_MAX), steps: lines(r.steps, LIST_MAX), faq, ranks,
     rankTitle: hasNumberRun(rankTitle) ? '' : rankTitle, best: hasNumberRun(best) ? '' : best,

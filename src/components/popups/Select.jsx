@@ -1,5 +1,8 @@
 // Drevo's own dropdown, a drop-in for <select>: same props, same <option>/<optgroup> children, and
 // onChange still receives e.target.value. Used everywhere instead of the phone's native list.
+// `thenOpen` (ref of another Select) is for Min/Max pairs: after a real value is picked here (not
+// the empty "Min"/"Any" row), that list opens by itself. Used by FiltersPanel (year), the
+// advanced search (price, year) and Find me (year).
 import { Children, forwardRef, isValidElement, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -25,7 +28,7 @@ function readOptions(children, group = null, out = []) {
 
 const Select = forwardRef(function Select({
   children, value, defaultValue, onChange, onClick, onKeyDown, name, id, style, className, disabled, required,
-  title, 'aria-label': ariaLabel, ...rest
+  title, 'aria-label': ariaLabel, thenOpen, ...rest
 }, ref) {
   const { t } = useTranslation();
   const button = useRef(null);
@@ -45,9 +48,12 @@ const Select = forwardRef(function Select({
   }, [className]);
 
   const deliver = (next) => {
-    if (next === selected?.value) return;
-    setOwn(next);
-    onChange?.(fieldEvent(next, { name, id, type: 'select-one' }));
+    if (next !== selected?.value) {
+      setOwn(next);
+      onChange?.(fieldEvent(next, { name, id, type: 'select-one' }));
+    }
+    // Runs once this popup and its history entry are gone, so the next one can open safely.
+    if (next) thenOpen?.current?.click();
   };
   const later = useDeferredPick(open, deliver);
   const pick = (o) => {

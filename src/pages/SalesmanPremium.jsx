@@ -3,7 +3,8 @@
  * linked to a dealer. Tabs live partly here and partly in src/pages/salesmanPremium/ (Listings, Quote,
  * Analytics, Sold customers) and src/components/premium/, src/components/salesman/.
  * Reads/writes: leads, lead_activities, appointments, car_listings, salesman_listings, loan_checks,
- *   loan_applications, customers, deal_products, dealer_products, salesman_notifications, profiles.
+ *   loan_applications, customers, deal_products, dealer_products, salesman_notifications, profiles;
+ *   analytics_events (utils/pageVisits.js, utils/pageTaps.js).
  * DB functions: update_listing_status, close_deal_at_price, set_my_pinned_listings, redeem_invite /
  *   use_dealer_invite, get_salesman_analytics and other get_salesman_* stats, AI quota.
  * Server: /api/booking; edge functions ai-proxy, send-telegram, delete-account.
@@ -24,6 +25,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useLeadParam } from "../hooks/useLeadParam";
 import { usePosterParam } from "../hooks/usePosterParam";
 import { useDealerStockCars } from "../hooks/useDealerStockCars";
+import { useSlugCarStats } from "../hooks/useSlugCarStats";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import ReferralCard from "../components/referral/ReferralCard";
@@ -63,6 +65,8 @@ import NicknameField from "../components/profile/NicknameField";
 import { readHandoffTokens, clearHandoffTokens } from "../lib/authHandoff";
 import { compressImageFile } from "../utils/compressImage";
 import CoverAdjuster from "../components/premium/CoverAdjuster";
+import { StepHead, StepNav, NextButton, TipRow, stepId, STEP_ANCHOR } from "../components/premium/ProfileSteps"; // PROFILE-STEPS
+import LinkPicturePreview from "../components/premium/LinkPicturePreview";
 import AvatarCropper from "../components/premium/AvatarCropper";
 import { chosenPageColor, pagePalette, cleanHex, PAGE_COLOR_DEFAULT } from "../utils/pageAccent";
 import PremiumLookNews from "../components/news/PremiumLookNews";
@@ -87,6 +91,7 @@ import "../theme/proSkin.css";
 import "../theme/drawerAnim.css";
 import ProSidebar from "../components/pro/ProSidebar";
 import { pageVisits30 } from "../utils/pageVisits";
+import { pageTaps30 } from "../utils/pageTaps";
 import SectionBoundary, { Deferred } from "../components/SectionBoundary";
 import { buildListingFacts } from "../utils/listingCopy";
 import { copyListingCaption } from "../utils/copyListingCaption";
@@ -1005,6 +1010,7 @@ export default function SalesmanPremium() {
  // profile load would fail it for every Premium seller. aboutReady: null = still
  // loading, false = not there yet (fields shown disabled), true = editable.
  const [aboutFields, setAboutFields] = useState(() => toAboutForm(null));
+ const [deliveredDone, setDeliveredDone] = useState(false); // PROFILE-STEPS: step 5 has a list or a photo (from PageSiteCard)
  const [aboutReady, setAboutReady] = useState(null);
  const coverInputRef = useRef(null);
  const [editingReminder, setEditingReminder] = useState(null);
@@ -1958,7 +1964,11 @@ export default function SalesmanPremium() {
  const mpVisitsReq = pageVisits30(supabase, profileData.slug).then((n) => {
  if (n !== null) setMinipageStats((prev) => ({ ...prev, visits30: n }));
  });
- Promise.allSettled([mpStatsReq, mpDailyReq, mpVisitsReq]).then(trafficDone);
+ // Taps with no car (the seller page's own buttons): the per-car rows miss them.
+ const pageTapsReq = pageTaps30(supabase, profileData.slug).then((p) => {
+ if (p) setMinipageStats((prev) => ({ ...prev, pageTaps: p }));
+ });
+ Promise.allSettled([mpStatsReq, mpDailyReq, mpVisitsReq, pageTapsReq]).then(trafficDone);
  } else {
  trafficDone();
  }
@@ -3244,6 +3254,18 @@ export default function SalesmanPremium() {
  1500,
  );
  };
+
+ // Listing cards and the car pop-up: the seller's own cars use carStatsMap. Dealer stock, and every
+ // car of a salesman under a dealer, show only what came through this seller's link (30 days,
+ // utils/carTraffic.js). `ready` keeps a card blank until that read answers.
+ const linkStats = useSlugCarStats(profile?.slug, isLinked || dealerStockCars.length > 0);
+ const linkIds = isLinked ? myListings.map((c) => c.id) : dealerStockCars.map((c) => c.id);
+ const cardStats = { ...carStatsMap };
+ for (const id of linkIds) {
+ cardStats[id] = linkStats
+ ? { ...carStatsMap[id], views: 0, enquiries: 0, ...linkStats[id], ready: true }
+ : { ...carStatsMap[id], ready: false };
+ }
 
  // COACH-1: each car's ONE next step + the dashboard's silent car. Rules live in
  // src/utils/carCoach.js (shared with Lite); the inputs are already loaded:
@@ -6320,8 +6342,22 @@ export default function SalesmanPremium() {
  <>
  {/* One identity card (owner, 2026-12-10): who you are, in the order a buyer reads it. Names, then job
      title, bio, specialisations and About me, all with ONE Save (they were a second card far below the
-     page design cards). After it: ID check, then photos, then how the page looks and its sections. */}
- <div style={{ ...card, display: "flex", flexDirection: "column", gap: 16 }}>
+     page design cards). After it: ID check, then photos, then how the page looks and its sections.
+     PROFILE-STEPS (owner, 2026-12-31): the whole section reads as six numbered steps (ProfileSteps.jsx). */}
+ {profile?.slug && (
+ <button type="button" onClick={openMyMinipage}
+ style={{ ...softBtn, justifyContent: "center", minHeight: 44, borderRadius: 10, background: "transparent", border: `1px solid ${PD.accent}` }}>
+ <ExternalLink size={14} /> {t("profileSteps.openPage")}
+ </button>
+ )}
+ <StepNav top={headerVisible ? (isMobile ? 60 : 64) : 0} done={{
+ you: !!(profile?.full_name && String(profile?.bio || "").trim()),
+ id: !!(profile?.is_verified || profile?.kyc_submitted_at),
+ link: !!profile?.cover_url,
+ delivered: deliveredDone,
+ }} />
+ <div id={stepId("you")} style={{ ...card, ...STEP_ANCHOR, display: "flex", flexDirection: "column", gap: 16 }}>
+ <StepHead step="you" title={t("profileSteps.s1.title")} sub={t("profileSteps.s1.sub")} tip={t("profileSteps.s1.tip")} />
  <div id="sp-name-field">
  <label style={lbl}>{t("salesmanPremium.settings.fullName")}</label>
  <input value={settingsForm.full_name} onChange={(e) => setSettingsForm((p) => ({ ...p, full_name: e.target.value }))} placeholder={t("salesmanPremium.settings.fullNamePh")} maxLength={60} style={inputStyle} />
@@ -6424,9 +6460,14 @@ export default function SalesmanPremium() {
  </div>
  </div>
  {saveBtn}
+ <NextButton to="id" label={t("profileSteps.next", { name: t("profileSteps.s2.title") })} />
  </div>
  {/* The ONE place a seller is asked for ID (owner, 2026-10-12), step by
      step: Get verified -> IC number -> MyKad photos. Same component as Lite. */}
+ <div id={stepId("id")} style={{ ...STEP_ANCHOR, display: "flex", flexDirection: "column", gap: 12 }}>
+ <div style={card}>
+ <StepHead step="id" title={t("profileSteps.s2.title")} sub={t("profileSteps.s2.sub")} />
+ </div>
  <VerifyIdentity
  theme="premium"
  profile={profile}
@@ -6434,11 +6475,18 @@ export default function SalesmanPremium() {
  onIcSaved={() => setProfile((p) => ({ ...p, ic_hash: "set", ic_verified_at: new Date().toISOString() }))}
  onSubmitted={() => setProfile((p) => ({ ...p, kyc_submitted_at: new Date().toISOString() }))}
  />
+ <NextButton to="link" label={t("profileSteps.next", { name: t("profileSteps.s3.title") })} />
+ </div>
  {/* Photo + cover as ONE card, laid out the way the public page shows them
      (banner, photo over its corner). They were two cards, and the photo card
      repeated the name typed in the field below and had two buttons for the
      same upload. */}
- <div id="sp-photo-field" style={{ ...card, padding: 0, overflow: "hidden", position: "relative" }}>
+ <div id={stepId("link")} style={{ ...card, ...STEP_ANCHOR, display: "flex", flexDirection: "column", gap: 14 }}>
+ <StepHead step="link" title={t("profileSteps.s3.title")} sub={t("profileSteps.s3.sub")} />
+ <TipRow tip={t("profileSteps.coverTip")}>
+ <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: PD.text }}>{t("profileSteps.coverHead")}</p>
+ </TipRow>
+ <div id="sp-photo-field" style={{ borderRadius: 14, background: PD.raised, overflow: "hidden", position: "relative" }}>
  <button
  type="button"
  onClick={() => !coverUploading && coverInputRef.current?.click()}
@@ -6484,30 +6532,9 @@ export default function SalesmanPremium() {
  </div>
  </div>
  </div>
- {/* LOOK-1 (owner, 2026-12-19: "merge everything, keep it in one place"): light/dark, the page colour, the page
-     style and the top of the page (Big photo / Business card / Showroom) are ONE card, the first thing PageSiteCard
-     draws. They were four cards spread up and down this tab. The colour and the top block save as they did
-     (brand_color on tap; hero_url on "Save changes"); PageSiteCard keeps light/dark and style (page_site). */}
- {(() => {
- const pal = pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT);
- return (
- <PageSiteCard userId={userId} slug={profile?.slug} accent={pal.accent} onAccent={pal.on}
- colorSlot={(
- <>
- <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: PD.text }}>{t("salesmanPremium.settings.pageColor.title", { defaultValue: "Page colour" })}</p>
- <p style={{ ...hint, margin: "4px 0 8px" }}>{t("salesmanPremium.settings.pageColor.hint", { defaultValue: "Pick any colour. Your buttons, picked options and calculator follow it; lighter and darker shades and the text colour are worked out for you." })}</p>
- <PageColorPicker value={chosenPageColor(profile)} saving={pageColorSaving} onSave={savePageColor} />
- </>
- )}
- heroSlot={(reloadKey) => (
- <HeroPhotoCard bare reloadKey={`${reloadKey}|${chosenPageColor(profile) || ""}`} userId={userId} accent={pal.accent} onAccent={pal.on} />
- )}
- >
- {/* PHOTO-MARK 2: the seller's logo top left on each car's first photo (car page + shares). Own query and save. */}
- <PhotoLogoCard userId={userId} samplePhoto={(myListings || []).find((l) => l?.images?.[0] && !l.is_model_card)?.images?.[0]} />
- </PageSiteCard>
- );
- })()}
+ <LinkPicturePreview profile={profile} cars={myListings} />
+ <NextButton to="look" label={t("profileSteps.next", { name: t("profileSteps.path.look") })} />
+ </div>
  {/* Live Google result preview — reads the unsaved form, so the effect of
  a name or bio edit shows before saving. Same code as api/og.js. It also
  shows the page link (… › s › slug), which is why the read-only "Username"
@@ -6518,8 +6545,31 @@ export default function SalesmanPremium() {
  carCount={myListings.filter((l) => l.status === "available" || l.status === "reserved").length}
  cars={myListings.filter((l) => l.status === "available" || l.status === "reserved")}
  />
+ {/* LOOK-1 (owner, 2026-12-19: "merge everything, keep it in one place"): light/dark, the page colour, the page
+     style and the top of the page (Big photo / Business card / Showroom) are ONE card, the first thing PageSiteCard
+     draws. They were four cards spread up and down this tab. The colour and the top block save as they did
+     (brand_color on tap; hero_url on "Save changes"); PageSiteCard keeps light/dark and style (page_site). */}
+ {(() => {
+ const pal = pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT);
+ return (
+ <PageSiteCard userId={userId} slug={profile?.slug} accent={pal.accent} onAccent={pal.on} onDelivered={setDeliveredDone}
+ colorSlot={(
+ <>
+ <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: PD.text }}>{t("salesmanPremium.settings.pageColor.title", { defaultValue: "Page colour" })}</p>
+ <p style={{ ...hint, margin: "4px 0 8px" }}>{t("salesmanPremium.settings.pageColor.hint", { defaultValue: "Pick any colour. Your buttons, picked options and calculator follow it; lighter and darker shades and the text colour are worked out for you." })}</p>
+ <PageColorPicker value={chosenPageColor(profile)} saving={pageColorSaving} onSave={savePageColor} />
+ </>
+ )}
+ heroSlot={(reloadKey, look) => (
+ <HeroPhotoCard bare {...look} reloadKey={`${reloadKey}|${chosenPageColor(profile) || ""}`} userId={userId} accent={pal.accent} onAccent={pal.on} />
+ )}
+ >
+ {/* PHOTO-MARK 2: the seller's logo top left on each car's first photo (car page + shares). Own query and save. */}
+ <PhotoLogoCard userId={userId} samplePhoto={(myListings || []).find((l) => l?.images?.[0] && !l.is_model_card)?.images?.[0]} />
+ </PageSiteCard>
+ );
+ })()}
  <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
- {saveBtn}
  </>
  )}
  {nav === "contact" && (
@@ -8442,13 +8492,15 @@ export default function SalesmanPremium() {
       />
      )}
      <ListingsTab
-      myListings={myListings} carStatsMap={carStatsMap} filterStatus={filterStatus} sortBy={sortBy}
+      myListings={myListings} carStatsMap={cardStats} filterStatus={filterStatus} sortBy={sortBy}
+      carLikes={feedback.likes} isLinked={isLinked}
       listingCopied={listingCopied} showAddForm={showAddForm}
       statusMenuCarId={statusMenuCarId} actionMenuCarId={actionMenuCarId} confirmDeleteId={confirmDeleteId}
       profile={profile} isMobile={isMobile}
       socialAccess={isLinked ? null : socialAccess}
       pinnedIds={pinnedIds} onTogglePin={togglePin}
       dealerCars={dealerStockCars} onRemoveDealerCar={removeDealerCar}
+      canFilterDealer={isBroker && isPremium} shareTourCar={shareTourCar}
       setMyListings={setMyListings} setFilterStatus={setFilterStatus} setSortBy={setSortBy}
       setShowAddForm={setShowAddForm}
       setStatusMenuCarId={setStatusMenuCarId} setActionMenuCarId={setActionMenuCarId}
@@ -8581,7 +8633,7 @@ export default function SalesmanPremium() {
  {selectedCar && (
  <Suspense fallback={null}>
  <CarDetailPopup
- selectedCar={selectedCar} carStatsMap={carStatsMap}
+ selectedCar={selectedCar} carStatsMap={cardStats}
  carDetailImgIdx={carDetailImgIdx} carDetailTab={carDetailTab} carDetailLbOpen={carDetailLbOpen}
  isMobile={isMobile}
  setCarDetailImgIdx={setCarDetailImgIdx} setCarDetailTab={setCarDetailTab}

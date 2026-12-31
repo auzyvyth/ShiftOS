@@ -121,7 +121,9 @@ export default function SalesmanLiteLanding() {
   // Threads is not on this list: sign-up works there (utils/inAppBrowser.js).
   const [inApp] = useState(isGoogleBlockedBrowser);
   const waHref = `https://wa.me/${OPS_WHATSAPP}?text=${encodeURIComponent(t.inApp.waText)}`;
-  const onWa = (where) => () => trackEvent(supabase, "landing_whatsapp_click", { metadata: { source: "for_salesmen", where } });
+  // A tap on Drevo's own WhatsApp, so no seller is credited even when the visit came with a ?ref=.
+  // The type has to be in lib/analyticsEvent.js AND the table's CHECK (migration 20270119a).
+  const onWa = (where) => () => trackEvent(supabase, "landing_whatsapp_click", { salesman_slug: null, dealer_id: null, metadata: { source: "for_salesmen", where } });
   // Called as a function, not rendered as <Cta/>: a component declared in here
   // would be a new type every render.
   const cta = (to, className, label, where, iconSize = 18) => (inApp

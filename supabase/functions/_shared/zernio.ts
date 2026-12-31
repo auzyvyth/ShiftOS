@@ -131,6 +131,8 @@ export function platformsOf(post: any) {
     status: p.status,
     url: p.platformPostUrl || p.postUrl || p.url || null,
     error: p.errorMessage || p.error || null,
+    // A Story is a second entry on the same network (publish.ts).
+    ...(p.platformSpecificData?.contentType === "story" ? { story: true } : {}),
   }));
 }
 
