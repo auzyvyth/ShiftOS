@@ -6403,6 +6403,8 @@
     "bookingCheckFailed": "Tempahan tidak dihantar kerana semakan keselamatan gagal. Muat semula halaman dan cuba lagi, atau hubungi penjual melalui WhatsApp."
   },
   "shell": {
+    "newOffers": "Tawaran kereta baharu",
+    "newOffersDesc": "Rebat dan hadiah daripada penasihat",
     "skip": "Langkau ke kandungan utama",
     "hotDeals": "Tawaran Hebat",
     "compare": "Banding",
@@ -6734,6 +6736,7 @@
     }
   },
   "mkt": {
+    "newOffers": "Tawaran baharu",
     "slide": {
       "yearEnd": "Tawaran hujung tahun",
       "offer": "Tawaran terhad",

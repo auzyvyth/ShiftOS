@@ -6400,6 +6400,8 @@
     "bookingCheckFailed": "Your booking wasn't sent: we couldn't check that you're a person. Refresh the page and try again, or contact the seller on WhatsApp."
   },
   "shell": {
+    "newOffers": "New car offers",
+    "newOffersDesc": "Rebates and gifts from sales advisors",
     "skip": "Skip to main content",
     "hotDeals": "Hot Deals",
     "compare": "Compare",
@@ -6733,6 +6735,7 @@
     }
   },
   "mkt": {
+    "newOffers": "New car offers",
     "slide": {
       "yearEnd": "Year-end offer",
       "offer": "Limited offer",

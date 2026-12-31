@@ -1,0 +1,150 @@
+/* FESTIVE: the CNY and Hari Raya looks (owner-approved mockup, 2026-12-31). Everything is scoped under
+   .fs (home hero and /deals) or .fs-deals (brand and model banners), so nothing else changes.
+   Colours per season and for the night version are the variables below. Dates: config/seasons.js. */
+.fs--cny, .fs-deals.fs--cny { --fs-page: #8d0017; --fs-silk1: #e0122f; --fs-silk2: #ab001f; --fs-silk3: #6a0011; --fs-gate: #c80a27; --fs-stage: #5c000f; --fs-ink: #2a0409; --fs-mut: #7a3a41; --fs-reb: #b4001f; --fs-goldink: #4a0008; --fs-card: #fff; }
+.fs--raya, .fs-deals.fs--raya { --fs-page: #04402f; --fs-silk1: #12a070; --fs-silk2: #07684a; --fs-silk3: #02382a; --fs-gate: #0a7a57; --fs-stage: #022c20; --fs-ink: #06281e; --fs-mut: #3d6356; --fs-reb: #047a52; --fs-goldink: #033124; --fs-card: #fff; }
+.fs--cny.fs--dark { --fs-page: #12020a; --fs-card: #27060f; --fs-ink: #fff; --fs-mut: #e7c98d; --fs-reb: #f7cd63; }
+.fs--raya.fs--dark { --fs-page: #02130f; --fs-card: #07261e; --fs-ink: #fff; --fs-mut: #e7c98d; --fs-reb: #f7cd63; }
+
+.fs { --fs-gold: linear-gradient(135deg, #fff3c4 0%, #f4c85a 38%, #c8902a 68%, #ffe293 100%); --sp-accent: #f4c85a; background: var(--fs-page); color: var(--fs-ink); font-family: 'Outfit', system-ui, sans-serif; overflow-x: clip; }
+.fs-h { font-family: 'Bebas Neue', sans-serif; font-weight: 400; letter-spacing: .02em; line-height: .95; margin: 0; }
+.fs-gt { background: var(--fs-gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fs-greet { font-family: 'Ma Shan Zheng', 'Noto Serif SC', serif; font-size: 40px; line-height: 1.1; }
+.fs--raya .fs-greet { font-family: 'Great Vibes', cursive; }
+.fs-silk { background: radial-gradient(circle at 50% 58%, var(--fs-silk1) 0%, var(--fs-silk2) 48%, var(--fs-silk3) 100%); }
+
+.fs-wave { position: absolute; left: 0; width: 100%; pointer-events: none; }
+.fs-wave--top { top: -1px; height: 30px; color: #fff; }
+.fs-wave--bottom { bottom: -1px; height: 34px; color: var(--fs-page); }
+.fs-sway { transform-origin: 50% 0; animation: fsSway 3.4s ease-in-out infinite alternate; }
+.fs-twinkle, .fs-twinkle path.fs-twinkle { animation: fsTwinkle 2.6s ease-in-out infinite alternate; }
+.fs-twinkle { transform-origin: center; }
+@keyframes fsSway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes fsTwinkle { from { opacity: .25; transform: scale(.7); } to { opacity: 1; transform: scale(1.05); } }
+
+.fs-hero { position: relative; overflow: hidden; text-align: center; color: #fff; }
+.fs-hero-in { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; padding: 38px 16px 44px; }
+.fs-hero-words { display: flex; flex-direction: column; align-items: center; }
+.fs-title { font-size: clamp(56px, 20vw, 78px); }
+.fs-sub { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .14em; color: #fff; }
+.fs-car { position: relative; width: min(340px, 100%); height: 182px; display: flex; align-items: flex-end; justify-content: center; margin-top: 8px; }
+.fs-gate { position: absolute; left: 50%; bottom: -44px; width: 318px; height: 318px; transform: translateX(-50%); pointer-events: none; z-index: -1; }
+.fs-stage { position: absolute; bottom: -10px; left: 2%; width: 96%; height: auto; }
+.fs-car > img { position: relative; max-width: 90%; max-height: 100%; filter: drop-shadow(0 12px 9px rgba(20,0,4,.6)); }
+.fs-gold-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 28px; border: 0; border-radius: 16px; background: var(--fs-gold); color: var(--fs-goldink) !important; font-size: 16px; font-weight: 800; text-decoration: none; box-shadow: 0 12px 24px -10px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.6); }
+.fs-hero .fs-gold-btn { margin-top: 24px; min-width: 260px; }
+.fs-tool { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 1.5px solid #d9a441; border-radius: 12px; background: var(--fs-silk3); color: #ffe293 !important; }
+.fs-hero .fs-theme { position: absolute; z-index: 3; right: 12px; bottom: 40px; }
+
+.fs-head { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px 12px 6px; }
+.fs-head h2 { font-size: 30px; text-align: center; }
+.fs-card { background: var(--fs-card); color: var(--fs-ink); border: 1.5px solid #d9a441; border-radius: 24px; box-shadow: 0 14px 28px -14px rgba(20,0,4,.55); text-decoration: none; }
+.fs-rail { display: flex; gap: 14px; overflow-x: auto; padding: 10px 18px 22px; scrollbar-width: none; }
+.fs-rail::-webkit-scrollbar, .fs-chips::-webkit-scrollbar { display: none; }
+.fs-arch { flex: none; display: flex; flex-direction: column; align-items: center; text-align: center; width: 184px; padding: 6px 6px 16px; border-radius: 92px 92px 24px 24px; }
+.fs-arch-pic { position: relative; width: 100%; height: 160px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14px; box-sizing: border-box; border-radius: 86px 86px 20px 20px; }
+.fs-ring { position: absolute; left: 50%; top: 22px; width: 112px; height: 112px; transform: translateX(-50%); border: 1.5px solid #f4c85a; border-radius: 50%; }
+.fs-arch-pic img { position: relative; max-width: 92%; max-height: 104px; filter: drop-shadow(0 10px 8px rgba(30,0,4,.5)); }
+.fs-logo { position: relative; display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border: 2px solid #f4c85a; border-radius: 50%; background: #fff; }
+.fs-logo img { max-width: 44px; max-height: 32px; filter: none; }
+.fs-name { display: block; margin-top: 10px; font-size: 14px; font-weight: 700; line-height: 1.2; }
+.fs-lead { display: block; font-size: 11px; color: var(--fs-mut); }
+.fs-amount { font-size: 36px; color: var(--fs-reb); }
+.fs-amount--gift { font-size: 28px; }
+.fs-note { max-width: 620px; margin: 0 auto; padding: 0 18px 14px; color: #fff; }
+.fs-note .offer-note { justify-content: center; text-align: center !important; }
+.fs-pop { max-width: 620px; margin: 8px auto 0; padding: 14px 16px; font-size: 13px; line-height: 1.45; text-align: center; }
+
+/* Home: the festive block, then the search card, then a wave into the white page. */
+.fs-home { padding-bottom: 46px; position: relative; }
+.fs-home .hh-search { margin-top: 0; }
+.fs-home .fs-wave--bottom.fs-wave--page { color: #fff; }
+
+/* /deals in season */
+.fs-list-wrap { position: relative; max-width: 1360px; margin: 0 auto; padding: 4px 18px 34px; box-sizing: border-box; }
+.fs-chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0; scrollbar-width: none; }
+.fs-chip { font-family: inherit; cursor: pointer; flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; border: 1.5px solid #d9a441; border-radius: 14px; background: var(--fs-card); color: var(--fs-ink) !important; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.fs-chip[aria-pressed="true"] { background: var(--fs-gold); color: var(--fs-goldink) !important; font-weight: 800; }
+.fs-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 4px 0 8px; font-size: 13px; color: #f7d477; }
+.fs-sort { font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; border: 0; background: none; padding: 0; color: #f7d477 !important; font-size: 13px; font-weight: 700; }
+.fs-list { display: flex; flex-direction: column; gap: 14px; }
+.fs-row { display: flex; overflow: hidden; min-height: 124px; }
+.fs-row-pic { position: relative; width: 142px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 0 62px 62px 0; box-shadow: 2px 0 0 #f4c85a; }
+.fs-row-pic .fs-ring { width: 96px; height: 96px; top: 50%; transform: translate(-50%, -50%); }
+.fs-row-pic img { position: relative; max-width: 132px; max-height: 90px; filter: drop-shadow(0 10px 8px rgba(30,0,4,.5)); }
+.fs-row-pic .fs-logo img { max-width: 44px; max-height: 32px; }
+.fs-row-t { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 10px 12px 10px 14px; }
+.fs-row-t .fs-name { margin: 0; font-size: 15px; }
+.fs-row-t .fs-lead { margin-top: 4px; font-weight: 600; }
+.fs-small { font-size: 12px; color: var(--fs-mut); }
+.fs-ask { margin-top: 6px; font-size: 14px; font-weight: 700; color: var(--fs-reb); }
+.fs-empty { max-width: 340px; margin: 14px auto 18px; padding: 34px 18px 18px; border-radius: 150px 150px 24px 24px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.fs-empty .fs-h { font-size: 30px; }
+.fs-empty .fs-mark { font-family: 'Ma Shan Zheng', serif; font-size: 54px; color: var(--fs-reb); line-height: 1.1; }
+
+@media (min-width: 900px) {
+  .fs-wave--top { height: 46px; }
+  .fs-wave--bottom { height: 70px; }
+  .fs-hero-in { flex-direction: row; justify-content: space-between; gap: 24px; max-width: 1360px; min-height: 500px; margin: 0 auto; padding: 40px 48px 70px; box-sizing: border-box; }
+  .fs-hero-words { flex: 1; min-width: 0; }
+  .fs-greet { font-size: 68px; }
+  .fs-title { font-size: clamp(84px, 9.4vw, 132px); }
+  .fs-sub { font-size: 18px; letter-spacing: .18em; }
+  .fs-car { width: 48%; max-width: 580px; height: 340px; margin: 0; }
+  .fs-gate { width: 470px; height: 470px; bottom: -60px; }
+  .fs-car > img { max-width: 94%; }
+  .fs-hero .fs-theme { right: 24px; bottom: 76px; }
+  .fs-head h2 { font-size: 52px; }
+  .fs-rail { justify-content: safe center; max-width: 1360px; margin: 0 auto; padding: 14px 48px 26px; }
+  .fs-arch { width: 250px; border-radius: 140px 140px 24px 24px; }
+  .fs-arch-pic { height: 200px; border-radius: 134px 134px 20px 20px; }
+  .fs-arch-pic img { max-height: 130px; }
+  .fs-ring { width: 150px; height: 150px; top: 26px; }
+  .fs-list-wrap { padding: 16px 48px 56px; }
+  .fs-filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; }
+  .fs-chips { flex-wrap: wrap; justify-content: center; }
+  .fs-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+  .fs-row { flex-direction: column; align-items: center; text-align: center; padding: 6px 6px 16px; border-radius: 140px 140px 24px 24px; }
+  .fs-row-pic { width: 100%; height: 190px; border-radius: 134px 134px 20px 20px; box-shadow: none; align-items: flex-end; padding-bottom: 18px; box-sizing: border-box; }
+  .fs-row-pic .fs-ring { width: 140px; height: 140px; }
+  .fs-row-pic img { max-width: 92%; max-height: 124px; }
+  .fs-row-t { flex: none; align-items: center; padding: 8px 10px 0; }
+  .fs-row { transition: transform .2s ease; }
+}
+@media (hover: hover) and (pointer: fine) { a.fs-row:hover, a.fs-arch:hover { transform: translateY(-4px); } }
+
+/* Brand and model pages in season: the banner takes the season's silk; the offers below keep their design. */
+.fs-deals .dl-ban { color: #fff; background: radial-gradient(circle at 60% 58%, var(--fs-silk1) 0%, var(--fs-silk2) 48%, var(--fs-silk3) 100%); }
+.fs-deals .dl-ban::after { content: none; }
+.fs-deals .dl-ban-sub { color: #fff; }
+.fs-deals .dl-ban-kick { color: #ffe293; }
+.fs-deals .dl-ban-h { background: linear-gradient(135deg, #fff3c4 0%, #f4c85a 38%, #c8902a 68%, #ffe293 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fs-deals .dl-ban-mark.bf2-word { padding: 6px 10px; border-radius: 10px; background: #fff; height: 32px; box-sizing: border-box; }
+.fs-deals .dl-back { color: #0f1115; }
+.fs-deals .dl-cover { border-top: 3px solid #d9a441; }
+.fs-deals .dl-o { border: 1.5px solid #d9a441; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-sway, .fs-twinkle, .fs-twinkle path.fs-twinkle { animation: none; }
+  .fs-row, .fs-arch { transition: none; }
+}
+
+/* Framed cut-outs: show the car without the empty band above it. */
+img.fs-cut { aspect-ratio: 1080 / 612; object-fit: cover; object-position: 50% 56.25%; height: auto; }
+.fs-car > img.fs-cut { width: 90%; max-height: none; }
+.fs-arch-pic img.fs-cut { width: 100%; max-width: 160px; max-height: none; }
+.fs-row-pic img.fs-cut { width: 132px; max-height: none; }
+@media (min-width: 900px) {
+  .fs-arch-pic img.fs-cut, .fs-row-pic img.fs-cut { width: 92%; max-width: 220px; }
+  .fs-car > img.fs-cut { width: 94%; }
+  .fs-arch { width: 236px; }
+}
+
+/* The /deals hero is shorter on a phone: no car there, the list comes first. */
+.fs-car--wide { display: none; }
+@media (min-width: 900px) {
+  .fs-car--wide { display: flex; }
+}
+.fs-hero .fs-sub .fs-tool { margin-left: -2px; width: 36px; height: 36px; }
+.fs .fs-note { padding-bottom: 22px; }
+@media (min-width: 900px) { .fs-home { padding-bottom: 82px; } }

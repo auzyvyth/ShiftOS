@@ -10,6 +10,11 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- New-car offers easier to find, with Chinese New Year and Hari Raya looks (owner; mockup approved). "New car offers"
+  is now in the top bar (it replaces the used-car "Hot Deals" link there; that list stays in the phone menu), the
+  phone menu and the footer; the hero's "New" and "Deals" tabs are one. `/deals` filters its model list by brand and
+  price and, with no offers, lists models to ask an advisor about. The festive home hero and `/deals` switch on by
+  date (`src/config/seasons.js`), preview with `?season=cny|raya` on staging. No database change. Staging only.
 - Live, end-of-Live screen colours (owner, from a laptop photo). On the dark stage the heading could not be read and the
   cards were white; the screen now uses the Classic stage colours in dark and light, for both looks. Also the close
   button on the Lite quote hint and the two error lines on dark pop-ups. Colours only, no database change. Staging only. PR #848.

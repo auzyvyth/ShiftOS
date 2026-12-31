@@ -74,6 +74,15 @@ invent a new one.
   do not copy the car scenes elsewhere: a third loop is decoration. A failed
   lookup is `load` ("try again"), never `gone`/`404`.
 
+- **Festive looks — the THIRD exception (owner's approved mockup, 2026-12-31,
+  FESTIVE).** Chinese New Year (red and gold) and Hari Raya (emerald and gold)
+  on the home hero and `/deals`, only between the dates in
+  `src/config/seasons.js`: swaying lanterns or ketupat, twinkling bursts,
+  curved edges and arched cards, gold gradient buttons, plus one decorative
+  script font per season (Chinese greeting / "Selamat Hari Raya").
+  `prefers-reduced-motion` stops the motion. All of it lives in
+  `src/components/season/`; do not borrow it for everyday screens.
+
 ## Type
 - **Display / headlines:** `'Bebas Neue', sans-serif` — uppercase, tight
   line-height (0.92–1.0), letter-spacing ~0.02em. Hero h1 `clamp(38px,10vw,96px)`.
