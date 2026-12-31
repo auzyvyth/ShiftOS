@@ -161,7 +161,7 @@ function HomeView({ s, brands }) {
               {ends && <div><dt>Offers {ended(ends) ? "ended" : "end"}</dt><dd>{shortDate(ends)}</dd></div>}
             </dl>
           </div>
-          <OfferNote until={latestUntil(offers)} many style={{ margin: "0 0 14px" }} />
+          <OfferNote until={latestUntil(offers)} many style={{ margin: "10px 0 16px" }} />
           <div className="dl-brands">
             {cards.map((c) => <DealBrandCard key={c.brand} c={c} />)}
           </div>
