@@ -10,6 +10,11 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- Tap counting fixes (PR #824) merged into staging, with a second fix (owner: "Do both"): the Apex visits chart and
+  "by platform" missed visits to the seller's own cars when the link carried no page name (marketplace, Google,
+  plain links). `get_seller_pro_traffic()` now counts them too, past ones included. Both database changes are in
+  one file, `20270119a_tap_and_visit_counts.sql` (renamed from the 30 Dec file), NOT applied yet: after midnight.
+  Checked with a read-only query and the unit tests; the screens were not looked at.
 - Range pickers move from the low end to the high end by themselves (owner). The `/showroom` Year and Price chips
   open on From / Min; a pick switches to To / Max in the same popup, and closing it there keeps the minimum. In the
   two-field versions (advanced search price and year, listing filters year, Find me custom years) a pick in the
