@@ -974,11 +974,10 @@ const CSS = `.ls { position: absolute; inset: 0; background: #05070c; color: #ff
 .ls-ov .row span:first-child { color: #aab0be; flex: none; }
 .ls-ov .row span:last-child { text-align: right; font-weight: 800; }
 /* Variant comparison: the screen brings its own colours (LiveCompare), the box only scrolls. */
-.ls-ov.ls-ov-cmp { display: flex; flex-direction: column; background: #0b0e16; } .ls-light .ls-ov.ls-ov-cmp { background: #fff; }
+.ls-ov.ls-ov-cmp { display: flex; flex-direction: column; padding: 14px 10px; background: #22252d; } .ls-light .ls-ov.ls-ov-cmp { background: #fff; }
 .ls-ov-cmp .lvc { min-height: 0; overflow-y: auto; }
 .ls-ov-cmp .lvc > * { flex-shrink: 0; }
-.ls-ov-cmp .lvc-head { padding-right: 34px; }
-.ls-ov-cmp .lvc-head small { font-size: 11px; }
+.ls-ov-cmp .lvc-head { padding: 0 48px 0 0; }
 .ls-ov table { border-collapse: collapse; width: 100%; margin-top: 12px; font-size: 17px; }
 .ls-ov td, .ls-ov th { padding: 12px 6px; text-align: center; border-bottom: 1px solid rgba(255,255,255,.08); font-weight: 700; font-variant-numeric: tabular-nums; }
 .ls-ov th { color: #aab0be; font-size: 12px; letter-spacing: .08em; }

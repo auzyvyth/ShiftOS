@@ -41,6 +41,7 @@ import { SITE_URL } from '../../config/site';
 import { runInviteShare } from '../referral/InviteStrip';
 import LiveStudio from './LiveStudio';
 import LiveCompare from './LiveCompare';
+import { buildSheet } from '../../utils/variantCompare';
 import LiveLookIntro from './LiveLookIntro';
 // LIVE-QR (owner 2026-12-22): a QR to the seller's own page, on when a Live starts.
 import LiveQr from './LiveQr';
@@ -1185,14 +1186,16 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     : tenures.includes(DEFAULT_TENURE) ? DEFAULT_TENURE : tenures[tenures.length - 1];
   const canLoan = financeable && !noLoan && tenures.length > 0;
   const answer = canLoan ? monthlyFor(picked.down, pickYears) : 0;
-  // Variant comparison (LiveCompare): any variant of the model on screen, priced exactly as this
-  // screen prices the picked one (its rebate, colour extra, insurance, the same deposit and years).
-  const canCompare = !basic && !!car?.is_model_card && variants.length > 1;
+  // Variant comparison (LiveCompare): every variant of the model on screen side by side, each priced
+  // exactly as this screen prices the picked one (rebate, colour extra, insurance, deposit, years).
+  // Only models with a brochure equipment list have one (utils/variantCompare.js).
+  const sheet = !basic && car?.is_model_card ? buildSheet(car, variants) : null;
+  const canCompare = !!sheet;
   const quoteVariant = (v) => {
     const col = pickedColour ? withPhotoOnly(coloursFor(colourRows, v.variant)).find((r) => r.colour === pickedColour.colour) : null;
     const asked = (Number(v.price) || 0) + (col ? colourExtra(col, colourExtras) : 0);
-    const one = netPrice({ ...car, _variantId: v.model_id, selling_price: asked }, rebates);
-    const prem = insFor(car, one.price, v.specs?.engine_cc ?? car?.engine_cc, v.model_id, v.specs?.insurance_est) || 0;
+    const one = netPrice({ ...car, _variantId: v.id, selling_price: asked }, rebates);
+    const prem = insFor(car, one.price, v.specs?.engine_cc ?? car?.engine_cc, v.id, v.specs?.insurance_est) || 0;
     const down = picked.custom ? picked.down : one.net * picked.key / 100;
     const loan = one.net + prem - down;
     const monthly = one.net > 0 && loan > 0 && tenures.length ? monthlyPayment(loan, rateFor(pickYears), pickYears * 12) : null;
@@ -1200,7 +1203,8 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   };
   const cmpText = COMPARE_COPY[lang] || COMPARE_COPY.en;
   const compareProps = canCompare ? {
-    lang, light: classicTheme === 'light', title: [car.brand, car.model].filter(Boolean).join(' '), variants, quoteFor: quoteVariant,
+    lang, light: classicTheme === 'light', title: [car.brand, car.model].filter(Boolean).join(' '), sheet, quoteFor: quoteVariant,
+    onTheme: () => changeClassicTheme(classicTheme === 'light' ? 'dark' : 'light'),
     years: pickYears, depositText: picked.down > 0 ? cmpText.deposit(picked.custom ? `RM ${fmt(picked.down)}` : `${picked.key}%`) : cmpText.noDeposit,
   } : null;
   const salary = salaryGuide(answer);
