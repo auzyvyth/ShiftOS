@@ -10,6 +10,11 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- Search and filters on the seller Listings tab (Spark, Drive, Apex): one search field (brand, model, year, plate,
+  colour) and a Filters panel (brand, year from, price range, transmission). Drive and Apex sellers who work a
+  dealer's stock also get "Dealer cars only". The status tabs count what matched. Filtered on the device, no
+  database change. Branch `feat/listings-search-filters`, #829 into staging, not merged when written. Build and
+  `npm test` passed (the spreadsheet library was stubbed, its download host is blocked); screenshots on sample data.
 - Drevo Live on phones: insurance, deposit and rebate are three boxes at the foot of the viewer screen; tap one,
   type, done, without opening the controller. The car, monthly, years and the line under them moved up to make room,
   the price line no longer repeats the deposit, and the rebate sticker sits beside a short variant name. The contact
