@@ -9346,5 +9346,64 @@
     "infoSaves": "Saves are all time.",
     "infoPosts": "Post numbers: your Facebook, Instagram and TikTok posts from the last 30 days. They can be a few hours behind.",
     "infoGrant": "One account has not allowed statistics yet: allow it in Analytics."
+  },
+  "profileSteps": {
+    "info": "More about this",
+    "done": "Done",
+    "stepsLabel": "Steps on this screen",
+    "openPage": "Open my page",
+    "path": {
+      "you": "About you",
+      "id": "ID",
+      "link": "Link",
+      "look": "Look",
+      "delivered": "Delivered",
+      "sections": "Sections"
+    },
+    "next": "Next: {{name}}",
+    "checkPage": "Check your page",
+    "s1": {
+      "title": "About you",
+      "sub": "Shows on your page and link",
+      "tip": "Your name and job title show on your page and on the link picture. Your bio is the text under the link picture."
+    },
+    "s2": {
+      "title": "ID check",
+      "sub": "Adds the verified tick to your page and link"
+    },
+    "s3": {
+      "title": "Photos and link picture",
+      "sub": "What people see when you share your link"
+    },
+    "coverHead": "Cover photo, for your link picture",
+    "coverTip": "This is the top of the picture people see when you share your page link. The Big photo layout also shows it behind you, and so can Business card and Recon.",
+    "linkWith": "Your link picture with a cover",
+    "linkWithout": "Your link picture without a cover",
+    "linkTip": "With no cover, a car with its background removed fills the top. With no such car, it is a plain band. This shows what is saved.",
+    "linkAlt": "The picture shown when your page link is shared",
+    "linkFailed": "The link picture could not load here.",
+    "lookSub": "Changes your page, shown below",
+    "addPhoto": "Add your photo (optional)",
+    "ownTopProfile": "Profile style has its own top",
+    "ownTopRecon": "Recon puts your car photos on top",
+    "ownTopTip": "The layout choice and your big photo would do nothing here. They come back when you pick Standard.",
+    "previewHead": "Your page now",
+    "previewTip": "With no car listed, the preview shows a sample car that only you can see. Buyers never see it.",
+    "sampleCar": "Sample car · only you see this",
+    "s5": {
+      "title": "Delivered cars",
+      "sub": "Shows on your page as Handover day",
+      "tip": "Show buyers the cars you have handed over. Only upload a photo the buyer agreed to. It shows the car and month, never their name or plate."
+    },
+    "saveList": "Save list",
+    "listSaved": "Saved. Your page shows this now.",
+    "howLooks": "How it looks on your page",
+    "sample": "Sample, only you see this",
+    "handoverOff": "Handover day is switched off in Page sections.",
+    "s6": {
+      "title": "Page sections",
+      "sub": "Under the top of your page"
+    },
+    "reconHidden": "Recon style never shows Pick a model, Delivery, How buying works or Book a visit, so they are hidden here."
   }
 }
