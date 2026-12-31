@@ -88,6 +88,9 @@
   .fs-home .fs-hero-words { display: contents; }
   .fs-home .fs-hero-in > .fs-car { order: 2; }
   .fs-home .fs-hero .fs-gold-btn { order: 3; }
+  /* The gate stays below the headline. */
+  .fs-home .fs-hero-in > .fs-car { margin-top: 46px; }
+  .fs-home .fs-gate { width: 270px; height: 270px; bottom: -40px; }
 }
 .fs-home .fs-rail { align-items: flex-start; }
 
