@@ -104,6 +104,17 @@ function deskTitle(name) {
   }
   return { lines: two, size: twoSize, w: twoLen * em * twoSize };
 }
+// Phone model name with the contact card beside it (owner, 2026-12-31: "right beside the model name"): the name
+// gets only the room left of the card, and a long one breaks onto two lines when that keeps it bigger.
+// room = that width in stage units. Same 0.62em x 1.3 stretch estimate as titleSize.
+function sideTitle(name, room) {
+  const em = 0.62 * 1.3;
+  const one = Math.min(56, room / (Math.max(3, name.length) * em));
+  const two = /\s/.test(name.trim()) ? twoLines(name) : null;
+  const twoSize = two ? Math.min(36, room / (Math.max(3, two[0].length, two[1].length) * em)) : 0;
+  if (one >= 34 || twoSize <= one) return { lines: [name], size: Math.max(20, one) };
+  return { lines: two, size: twoSize };
+}
 const CAR_AREA = { desk: { x: 236, y: 30, w: 500, base: 451, h: 292 }, phone: { x: 15, y: 245, w: 370, h: 222 } };
 
 // A cut-out's file has uneven empty margins, so drawn whole the car sat left of centre (owner,
@@ -161,6 +172,8 @@ export default function LiveStudio(p) {
   const [bw, setBw] = useState(1080); // desktop board width in board pixels
   const [optH, setOptH] = useState(0); // phone: height of the variants + colours block under the car
   const optRef = useRef(null);
+  const [contW, setContW] = useState(0); // phone: width of the contact card beside the model name
+  const contRef = useRef(null);
   const [pw, setPw] = useState(390); // phone stage width in stage units: wider than 390 when the screen is
   const desk = p.desk;
   const isB = p.mode === 'budget';
@@ -203,6 +216,16 @@ export default function LiveStudio(p) {
     return () => ro?.disconnect();
   });
 
+  useLayoutEffect(() => {
+    const el = contRef.current;
+    if (!el) return undefined;
+    const m = () => setContW(el.offsetWidth);
+    m();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(m) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  });
+
   const setScreen = (m) => { setScene(null); p.setMode(m); };
   // A scene is shown over the car; on a phone the panel closes so the stage is full size.
   const toggleScene = (k) => {
@@ -236,21 +259,22 @@ export default function LiveStudio(p) {
   const depLabel = p.picked.down > 0 ? `${pct(p.picked.down, p.net)}%` : s.none;
 
   // The rebate is THE sale (owner, 2026-11-29): a bright sticker under the model name.
-  const dTitle = desk ? deskTitle(model) : null;
-  const tSize = desk ? dTitle.size : titleSize(model, 56, 330);
-  // Two lines push the variant line, its red underline and the rebate sticker down by the extra height.
-  const tDrop = dTitle && dTitle.lines.length > 1 ? Math.max(0, Math.round(100 + 2 * tSize + 12 - 175)) : 0;
-  const showReb = p.rebate > 0 && !p.ansMsg;
   const hasContact = !!(p.showContact && p.contact);
+  // Phone, Car screen: the contact card sits at the top right, beside the model name, so the car keeps its height.
+  const sideContact = !desk && !isB && hasContact;
+  const dTitle = desk ? deskTitle(model) : sideContact ? sideTitle(model, pw - 46 - (contW || 180)) : null;
+  const tSize = dTitle ? dTitle.size : titleSize(model, 56, 330);
+  // Two lines push the variant line, its red underline and the rebate sticker down by the extra height.
+  const tDrop = dTitle && dTitle.lines.length > 1 ? Math.max(0, Math.round(desk ? 100 + 2 * tSize + 12 - 175 : 50 + 2 * tSize + 10 - 122)) : 0;
+  const showReb = p.rebate > 0 && !p.ansMsg;
   const cw = cardWidth(bw);
-  // The contact card sits under the variant's red line (owner, 2026-12-31: it covered the brand). On a
-  // computer the rebate moves below it; a phone has room for the two side by side.
-  // On a phone with the typed boxes below (Car screen, priced car), the sticker goes beside a short variant
-  // line instead, so the car keeps its size.
+  // On a computer the contact card sits under the variant's red line (owner, 2026-12-31: it covered the brand)
+  // and the rebate moves below it. On a phone the rebate sticker goes beside a short variant line, under the
+  // card when that shows, so the car keeps its size; a long variant line puts it on its own row.
   const showQuick = !desk && !isB && p.price > 0;
-  const badgeBeside = showQuick && !hasContact && variantLine.length * 12.5 < pw - 210;
+  const badgeBeside = !desk && variantLine.length * 12.5 < pw - 230;
   const badgeStyle = desk ? { left: 37, top: (hasContact ? 264 : 198) + tDrop }
-    : hasContact ? { right: 18, top: 166 } : badgeBeside ? { right: 18, top: 114 } : { left: 20, top: 170 };
+    : badgeBeside ? { right: 18, top: (sideContact ? 126 : 114) + tDrop } : { left: 20, top: 170 + tDrop };
   const rebBadge = showReb && (
     <div key={p.rebate} className="ls-rbadge" style={badgeStyle}>
       <small>{s.rebateWord}</small><b><s>RM</s>{fmt(p.rebate)}</b>
@@ -258,7 +282,7 @@ export default function LiveStudio(p) {
   );
   const title = (
     <div className="ls-hrv" style={{ fontSize: tSize }}><span className={dTitle && dTitle.lines.length > 1 ? 'ls-hrv2' : undefined}>
-      {dTitle && dTitle.lines.length > 1 ? dTitle.lines.map((l) => <span key={l}>{l}</span>) : model}
+      {dTitle && dTitle.lines.length > 1 ? dTitle.lines.map((l, i) => <span key={i}>{l}</span>) : model}
     </span></div>
   );
 
@@ -299,7 +323,7 @@ export default function LiveStudio(p) {
   const tagW = variantLine ? String(variantLine).length * 14 * (0.62 + 0.42) : 0;
   const hasGifts = !!p.gifts?.length;
   const carArea = desk ? deskCarArea(optH, Math.max(dTitle?.w || 0, tagW), hasGifts, cw, hasContact ? 262 : 236)
-    : phoneCarArea(pw, optH, hasGifts, showReb ? (badgeBeside ? 184 : showQuick && hasContact ? 232 : 248) : hasContact ? 232 : 168, showQuick ? QUICK_LIFT : 0);
+    : phoneCarArea(pw, optH, hasGifts, tDrop + (showReb ? (badgeBeside ? (sideContact ? 194 : 184) : 248) : 168), showQuick ? QUICK_LIFT : 0);
   const giftRow = hasGifts && (
     <GiftRow look="studio" keys={p.gifts} lang={p.lang} t={p.t}
       style={desk ? { top: deskGiftTop(), left: 262, right: 23 } : { bottom: phoneGiftBottom(optH) + (showQuick ? QUICK_LIFT : 0), left: 6, width: pw - 12 }} />
@@ -315,8 +339,9 @@ export default function LiveStudio(p) {
   const spotStyle = desk ? { left: carArea.x + carArea.w / 2 - 320 } : undefined;
   // No box behind it: photo (squircle), name and number straight on the stage (owner, 2026-12-31).
   const contactCard = hasContact ? (
-    <div className={`ls-contact${isB ? ' bud' : ''}`} style={isB ? (desk ? { left: 30, top: 7 } : { right: 14, top: 7 })
-      : desk ? { left: 37, top: 188 + tDrop, maxWidth: carArea.x - 45 } : { left: 20, top: 160, maxWidth: showReb ? pw - 182 : pw - 40 }}>
+    <div ref={sideContact ? contRef : undefined} className={`ls-contact${isB ? ' bud' : ''}${sideContact ? ' side' : ''}`}
+      style={isB ? (desk ? { left: 30, top: 7 } : { right: 14, top: 7 })
+        : desk ? { left: 37, top: 188 + tDrop, maxWidth: carArea.x - 45 } : { right: 14, top: 50 }}>
       <span className="ph">{p.contact.photo ? <img src={cdnImg(p.contact.photo, 160, 80)} alt="" /> : <i>{(p.contact.name || 'D').charAt(0).toUpperCase()}</i>}</span>
       <span className="tx"><small>{p.t.contactMe}</small>{p.contact.name && <b>{p.contact.name}</b>}{p.contact.phone && <span>{p.contact.phone}</span>}</span>
     </div>
@@ -669,8 +694,8 @@ export default function LiveStudio(p) {
     <div className="ls-sub ls-brand"><span className="ls-n">#{p.n}</span>{brandLine}</div>
     {title}
     {rebBadge}
-    {variantLine && <div className="ls-sub ls-tagl" style={tDrop ? { top: 141 + tDrop } : undefined}>{variantLine}</div>}
-    <div className="ls-uline" style={tDrop ? { top: 172 + tDrop } : undefined} />
+    {variantLine && <div className="ls-sub ls-tagl" style={tDrop ? { top: (desk ? 141 : 122) + tDrop } : undefined}>{variantLine}</div>}
+    <div className="ls-uline" style={tDrop ? { top: (desk ? 172 : 146) + tDrop } : undefined} />
     {contactCard}
     <div className="ls-lbl">{p.ansMsg ? '' : s.commitment(p.pickYears)}</div>
     <div className="ls-big">{big2}</div>
@@ -925,6 +950,14 @@ const CSS = `.ls { position: absolute; inset: 0; background: #05070c; color: #ff
 .ls-contact b { font-size: 14px; font-weight: 700; }
 .ls-contact .tx > span { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .ls-light .ls-contact small { color: #4b5160; }
+/* Phone, beside the model name: smaller, and a long seller name takes a second line. The number is never cut. */
+.ls-contact.side { gap: 8px; }
+.ls-contact.side .ph { width: 44px; height: 44px; }
+.ls-contact.side .ph i { font-size: 19px; }
+.ls-contact.side .tx { max-width: 134px; }
+.ls-contact.side small { font-size: 9px; letter-spacing: .12em; }
+.ls-contact.side b { font-size: 12.5px; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.ls-contact.side .tx > span { font-size: 16px; text-overflow: clip; overflow: visible; }
 /* on the Budget screen it sits small in the strip above the list */
 .ls-contact.bud .ph { width: 40px; height: 40px; }
 .ls-contact.bud small { display: none; }
