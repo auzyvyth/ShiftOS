@@ -7150,7 +7150,51 @@
     "sold": "Sold",
     "newModel": "New model",
     "copied": "Copied!",
-    "share": "Share"
+    "share": "Share",
+    "nc": {
+      "variant": "Pick a variant",
+      "listPrice": "Official price",
+      "rebate": "Advisor rebate",
+      "noRebate": "No offer yet",
+      "range": "{{min}} to {{max}}",
+      "seeAdvisors": "See {{n}} advisors ›",
+      "has": "Yes",
+      "safety": "Safety",
+      "comfort": "Comfort",
+      "airbags": "Airbags",
+      "aeb": "Autonomous emergency braking",
+      "boot": "Boot space",
+      "power": "Power",
+      "kml": "Fuel economy",
+      "torque": "Torque",
+      "length": "Length",
+      "width": "Width",
+      "height": "Height",
+      "wheelbase": "Wheelbase",
+      "tank": "Fuel tank",
+      "blind": "Blind spot monitor",
+      "lane": "Lane keeping or warning",
+      "camera": "Reverse camera",
+      "sensors": "Parking sensors",
+      "screen": "Centre screen",
+      "keyless": "Keyless start",
+      "inch": "{{n}} inch",
+      "stars": "stars",
+      "warrantyKm": "{{y}} years, {{km}} km",
+      "warrantyFree": "{{y}} years, unlimited km",
+      "warrantyYears": "{{y}} years",
+      "sensor": {
+        "rear": "Rear",
+        "both": "Front and rear"
+      },
+      "fact": {
+        "cheapest": "{{car}} is the cheapest.",
+        "airbags": "{{car}} has the most airbags.",
+        "boot": "{{car}} has the biggest boot.",
+        "power": "{{car}} has the most power.",
+        "none": "These cars are close on the main points."
+      }
+    }
   },
   "fm": {
     "anyCar": "Any car",
@@ -8112,7 +8156,10 @@
     "seePrices": "See prices",
     "browseUsed": "Browse used cars",
     "stickyOffers": "Compare {{n}} offers · {{advisors}} advisors",
-    "stickyAsk": "Ask an advisor · {{n}} sell it"
+    "stickyAsk": "Ask an advisor · {{n}} sell it",
+    "askPrice": "Ask for price",
+    "addCompare": "Compare",
+    "inCompare": "In compare"
   },
   "bh": {
     "crumbNew": "New {{brand}}",
@@ -9400,5 +9447,19 @@
       "sub": "Under the top of your page"
     },
     "reconHidden": "Recon style never shows Pick a model, Delivery, How buying works or Book a visit, so they are hidden here."
+  },
+  "advs": {
+    "title": "Ask for price: {{car}}",
+    "close": "Close",
+    "yourState": "Your state",
+    "anyState": "Any state",
+    "loading": "Loading advisors...",
+    "none": "No sales advisor lists this model yet.",
+    "fail": "The advisor list did not load. Please try again.",
+    "verified": "Verified",
+    "gifts": "Gifts: {{list}}",
+    "rebateUpTo": "rebate, up to",
+    "giftsOnly": "Gifts only",
+    "noOffer": "No offer yet"
   }
 }

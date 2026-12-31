@@ -19,6 +19,12 @@ import { comparePool, getVerdict, strengthKeys, verdictReasons, askOf, kmOf, gra
 import { isCatalogueCard } from '../utils/stock';
 import { storefront as SF } from '../theme/tokens';
 import { hiddenPriceShort } from '../utils/hiddenPrice';
+import useNewCarCompare from '../hooks/useNewCarCompare';
+import { useLiveOffers } from '../hooks/useLiveOffers';
+import AdvisorSheet from '../components/offers/AdvisorSheet';
+import { specFacts, rebateRange, newCarFacts, warrantyMonths } from '../utils/newCarCompare';
+import { zoneForState, readBuyerState, newModelPath, modelDisplayName } from '../utils/newCars';
+import { MY_STATES } from '../utils/locations';
 
 const SELECT_COLS = [
   'id','slug','year','brand','model','variant',
@@ -150,12 +156,40 @@ export default function ComparePage() {
     navigate(carsHref);
   };
   const { setCompare, removeFromCompare } = useCompare();
-  const [cars, setCars] = useState([]);
+  const [listed, setCars] = useState([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [diffOnly, setDiffOnly] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  // NEWCAR-CMP (owner 2026-12-31): a model card in the tray is compared as the MODEL: the buyer picks the
+  // variant here, and price, specs and warranty come from new_car_models, not from the card's listing row.
+  const [variantPick, setVariantPick] = useState({});
+  const [varOpen, setVarOpen] = useState(null);
+  const [sheet, setSheet] = useState(null); // the car whose advisor list is open
+  const [buyerState] = useState(() => readBuyerState(MY_STATES));
+  const modelOf = useNewCarCompare(listed, zoneForState(buyerState));
+  const offers = useLiveOffers(listed.some(isCatalogueCard));
+  const offerOf = a => (a.card_id ? offers.get(String(a.card_id)) || null : null);
+  const cars = listed.map(car => {
+    const m = modelOf(car);
+    if (!m) return car;
+    const picked = m.variants.find(v => v.id === variantPick[car.id]) || m.variants[0];
+    const facts = specFacts(picked.specs);
+    return {
+      ...car,
+      variant: picked.name,
+      selling_price: picked.price,
+      original_price: null,
+      engine_cc: facts.cc || car.engine_cc,
+      body_type: picked.bodyType || car.body_type,
+      fuel_consumption: facts.kml,
+      warranty_months: warrantyMonths(picked.specs.warranty) || car.warranty_months,
+      state: buyerState || car.state,
+      images: m.photos.length ? m.photos : car.images,
+      nc: { picked, facts, variants: m.variants, advisors: m.advisors },
+    };
+  });
 
   // Hysteresis: collapse the strip only once scrolled well past where it sticks
   // (~82px), and re-expand only near the top. A single threshold at the sticky
@@ -210,7 +244,7 @@ export default function ComparePage() {
 
   const removeCar = id => {
     removeFromCompare(id);
-    const rem = cars.filter(c => c.id !== id);
+    const rem = listed.filter(c => c.id !== id); // the rows as fetched, not the variant view
     const p = new URLSearchParams();
     rem.forEach((c, i) => p.set(PARAM_KEYS[i], c.id));
     setSearchParams(p);
@@ -225,7 +259,13 @@ export default function ComparePage() {
 
   const n = cars.length;
   const hasRecon = cars.some(c => c.is_recon);
-  const verdict = getVerdict(cars);
+  // All columns are new models: no score and no "Nilai Terbaik" (it would rest on price alone), just the facts.
+  const allNew = n > 0 && cars.every(c => c.nc);
+  const verdict = allNew ? null : getVerdict(cars);
+  const facts = allNew ? newCarFacts(cars.map(c => ({ price: c.selling_price, facts: c.nc.facts }))) : [];
+  const newName = c => modelDisplayName(c.brand, c.model);
+  const openHref = c => (c.nc && !sub ? newModelPath(c.brand, c.model) : c.slug ? `${detailBase}${c.slug}` : null);
+  const browseHref = allNew && !sub ? '/deals' : carsHref;
   const pool = comparePool(cars);
   const reasons = verdict ? verdictReasons(verdict, t) : '';
   const carName = c => [c.year, c.brand, c.model].filter(Boolean).join(' ');
@@ -328,6 +368,14 @@ export default function ComparePage() {
         .cp-card .cp-name { font-family: 'Bebas Neue', sans-serif; font-size: ${n > 2 ? 24 : 32}px; font-weight: 400; letter-spacing: 1px; line-height: 1.05; margin: 4px 0 8px; }
         .cp-card .cp-price { font-size: ${n > 3 ? 18 : n > 2 ? 22 : 26}px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
         .cp-card .cp-small { font-size: 12px; color: var(--cp-muted); line-height: 1.4; margin-top: 4px; }
+        .cp-var { align-self: stretch; margin-bottom: 8px; display: flex; flex-direction: column; align-items: center; }
+        .cp-var > button { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-height: 36px; padding: 2px 10px; border-radius: 8px; border: 1px solid var(--cp-border); background: transparent; color: var(--cp-text); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .cp-var > div { align-self: stretch; margin-top: 4px; border: 1px solid var(--cp-border); border-radius: 8px; overflow: hidden; }
+        .cp-var > div button { display: block; width: 100%; min-height: 36px; padding: 4px; border: 0; border-bottom: 1px solid var(--cp-line); background: var(--cp-surface); color: var(--cp-text); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .cp-var > div button[aria-pressed="true"] { background: var(--cp-text); color: var(--cp-surface); }
+        .cp-adv { flex: 1; min-width: 0; min-height: 44px; padding: 8px 4px; border-radius: 10px; border: 1px solid var(--cp-border); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+        .cp-adv span, .cp-adv small { display: block; }
+        .cp-adv small { margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--cp-muted); }
         .cp-foot { margin-top: auto; padding-top: 14px; align-self: stretch; display: flex; justify-content: center; }
         .cp-foot .cp-view { width: 100%; max-width: 220px; }
         .cp-add { width: 40px; height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--cp-border); color: var(--cp-text); }
@@ -364,9 +412,9 @@ export default function ComparePage() {
         <div className="cp-wrap" style={{ paddingTop: 20, paddingBottom: 6, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
           <h1 style={{ ...heading, fontSize: 'clamp(30px,6vw,44px)', color: 'var(--cp-text)', margin: 0 }}>{t('cmp.h1')}</h1>
           <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-            <Link className="cp-all" to={carsHref} onClick={carryToTray} style={{ fontSize: 13, color: 'var(--cp-muted)', textDecoration: 'underline', textUnderlineOffset: 3 }}>{t('cmp.allCars')}</Link>
+            <Link className="cp-all" to={browseHref} onClick={carryToTray} style={{ fontSize: 13, color: 'var(--cp-muted)', textDecoration: 'underline', textUnderlineOffset: 3 }}>{t('cmp.allCars')}</Link>
             {n < MAX && (
-              <Link to={carsHref} onClick={carryToTray} className="cp-add" aria-label={t('cmp.addCar')} title={t('cmp.addCar')}>
+              <Link to={browseHref} onClick={carryToTray} className="cp-add" aria-label={t('cmp.addCar')} title={t('cmp.addCar')}>
                 <Plus size={18} />
               </Link>
             )}
@@ -415,12 +463,12 @@ export default function ComparePage() {
                 const sold = isSold(car);
                 const monthly = sold ? null : calcMonthly(car.selling_price, car);
                 const isVerdict = verdict?.car.id === car.id;
-                const chips = strengthKeys(car, cars).map(k => t(`cmp.str.${k}`));
+                const chips = strengthKeys(car, cars).filter(k => !allNew || k === 'cheapest' || k === 'lowestTax').map(k => t(`cmp.str.${k}`));
                 return (
                   <div key={car.id} className="cp-card">
                     <div className="cp-photo">
                       {img
-                        ? <img src={img} alt={car.model} style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
+                        ? <img src={img} alt={car.model} style={{ width: '100%', height: '100%', objectFit: car.nc ? 'contain' : 'cover', padding: car.nc ? '10px 4px' : 0 }} loading="lazy" />
                         : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>🚗</div>
                       }
                       {pct && (
@@ -449,13 +497,27 @@ export default function ComparePage() {
                     </div>
                     <p className="cp-brand">{car.brand}</p>
                     <p className="cp-name">{shortName(car)}</p>
+                    {car.nc && (
+                      <div className="cp-var">
+                        <button type="button" aria-expanded={varOpen === car.id} aria-label={t('cmp.nc.variant')} onClick={() => setVarOpen(varOpen === car.id ? null : car.id)}>
+                          <span>{car.variant}</span><ChevronDown size={14} />
+                        </button>
+                        {varOpen === car.id && (
+                          <div>
+                            {car.nc.variants.map(v => (
+                              <button key={v.id} type="button" aria-pressed={v.id === car.nc.picked.id} onClick={() => { setVariantPick(p => ({ ...p, [car.id]: v.id })); setVarOpen(null); }}>{v.name}</button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
                     {pct && <p className="cp-small" style={{ textDecoration: 'line-through' }}>{fmtRM(car.original_price)}</p>}
                     <p className={`cp-price${sub ? '' : ' xd-crimson-text'}`}>{fmtAsk(car.selling_price)}</p>
                     {monthly && <p className="cp-small">{t('cmp.perMonthApprox', { n: monthly.toLocaleString() })}</p>}
                     {chips.length > 0 && <p className="cp-small cp-chips">{chips.join(' · ')}</p>}
-                    {car.slug && (
+                    {openHref(car) && (
                       <div className="cp-foot">
-                        <Link to={`${detailBase}${car.slug}`} aria-label={`${t('cmp.view')} ${carName(car)}`} className={`cp-view${isVerdict ? ' xd-crimson-fill' : ''}`}>
+                        <Link to={openHref(car)} aria-label={`${t('cmp.view')} ${carName(car)}`} className={`cp-view${isVerdict ? ' xd-crimson-fill' : ''}`}>
                           {t('cmp.view')}
                         </Link>
                       </div>
@@ -482,7 +544,7 @@ export default function ComparePage() {
                   <div key={car.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, minWidth: 0 }}>
                     <div className="cp-thumb" style={{ width: 48, height: 36, borderRadius: 6, overflow: 'hidden', flexShrink: 0, background: 'var(--cp-imgbg)' }}>
                       {img
-                        ? <img src={img} alt={car.model} style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
+                        ? <img src={img} alt={car.model} style={{ width: '100%', height: '100%', objectFit: car.nc ? 'contain' : 'cover', padding: car.nc ? '10px 4px' : 0 }} loading="lazy" />
                         : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>🚗</div>
                       }
                     </div>
@@ -523,7 +585,17 @@ export default function ComparePage() {
               )}
             </div>
           )}
-          {!verdict && n >= 2 && (
+          {allNew && n >= 2 && (
+            <div style={{ padding: '30px 0 26px', borderBottom: '1px solid var(--cp-line)', textAlign: 'center' }}>
+              <p style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 11, color: 'var(--cp-muted)', textTransform: 'uppercase', letterSpacing: '0.14em', fontWeight: 700, margin: '0 0 8px' }}>
+                <Trophy size={13} color="#dc2626" />{t('cmp.verdict')}
+              </p>
+              <p style={{ fontSize: 'clamp(16px,2.4vw,22px)', lineHeight: 1.5, margin: '0 auto', maxWidth: 720, overflowWrap: 'anywhere', textWrap: 'balance' }}>
+                {facts.length ? facts.map(f => t(`cmp.nc.fact.${f.key}`, { car: newName(cars[f.index]) })).join(' ') : t('cmp.nc.fact.none')}
+              </p>
+            </div>
+          )}
+          {!verdict && !allNew && n >= 2 && (
             <p style={{ fontSize: 13, color: 'var(--cp-muted)', margin: '14px 0 0' }}>{t('cmp.noVerdict')}</p>
           )}
           <div className="cp-rows">
@@ -629,12 +701,70 @@ export default function ComparePage() {
                 },
               ];
 
+              // NEWCAR-CMP: all columns are new models -> rows a new-car buyer weighs. No mileage, owners or
+              // listing score, and a feature the spec list does not name reads "—", never "no".
+              const has = v => (v ? t('cmp.nc.has') : '—');
+              const mm = v => (v ? `${Number(v).toLocaleString('en-MY')} mm` : '—');
+              const fact = k => c => c.nc.facts[k];
+              const cost = t('cmp.sec.cost'), specs = t('cmp.sec.specs'), safety = t('cmp.nc.safety'), comfort = t('cmp.nc.comfort');
+              const NEW_ROWS = [
+                { sec: t('cmp.sec.pricing'), label: t('cmp.nc.listPrice'), key: 1, get: c => c.selling_price, fmt: v => fmtAsk(v), dir: 'low', hlGet: askOf },
+                { sec: t('cmp.sec.pricing'), label: t('cmp.row.monthly'), key: 2, get: c => calcMonthly(c.selling_price, c), fmt: m => m ? `RM ${m.toLocaleString()}` : '—' },
+                {
+                  sec: t('cmp.sec.pricing'), label: t('cmp.nc.rebate'), key: 3, dir: 'high',
+                  get: c => rebateRange(c.nc.advisors, offerOf, c.nc.picked.id),
+                  hlGet: c => rebateRange(c.nc.advisors, offerOf, c.nc.picked.id)?.max,
+                  fmt: r => !r ? t('cmp.nc.noRebate') : r.min === r.max ? fmtRM(r.max) : t('cmp.nc.range', { min: fmtRM(r.min), max: fmtRM(r.max) }),
+                  cell: (r, i) => {
+                    const car = cars[i];
+                    const words = !r ? t('cmp.nc.noRebate') : r.min === r.max ? fmtRM(r.max) : t('cmp.nc.range', { min: fmtRM(r.min), max: fmtRM(r.max) });
+                    if (!car.nc.advisors.length) return <span>{words}</span>;
+                    return (
+                      <button type="button" className="cp-adv" onClick={() => setSheet(car)}>
+                        <span>{words}</span>
+                        <small>{t('cmp.nc.seeAdvisors', { n: car.nc.advisors.length })}</small>
+                      </button>
+                    );
+                  },
+                },
+                { sec: t('cmp.sec.trust'), label: t('cmp.row.warranty'), key: 4, get: fact('warranty'), fmt: w => !w ? '—' : w.km === 'unlimited' ? t('cmp.nc.warrantyFree', { y: w.years }) : w.km ? t('cmp.nc.warrantyKm', { y: w.years, km: w.km }) : t('cmp.nc.warrantyYears', { y: w.years }) },
+                { sec: safety, label: t('cmp.nc.airbags'), key: 5, get: fact('airbags'), fmt: v => v || '—', dir: 'high' },
+                { sec: safety, label: t('cmp.nc.aeb'), key: 6, get: fact('aeb'), fmt: has },
+                { sec: specs, label: t('cmp.nc.boot'), key: 7, get: fact('boot'), fmt: v => v ? `${v} L` : '—', dir: 'high' },
+                { sec: specs, label: t('cmp.nc.power'), key: 8, get: fact('ps'), fmt: v => v ? `${v} PS` : '—', dir: 'high' },
+                { sec: specs, label: t('cmp.nc.kml'), key: 9, get: fact('kml'), fmt: v => v ? `${v} km/L` : '—', dir: 'high' },
+
+                { sec: cost, secNote: t('cmp.sec.costNote'), label: t('cmp.row.roadTax'), get: c => calcRoadTaxEst(c.engine_cc, c.body_type), fmt: v => v ? fmtRM(v) : '—', dir: 'low' },
+                { sec: cost, label: t('cmp.row.insurance'), get: c => calcInsuranceAnnual(c.selling_price, c.engine_cc, c.state), fmt: v => v ? `~${fmtRM(v)}` : '—', dir: 'low' },
+                // Only from a published km/L: a guess from engine size would set one car's guess against another's figure.
+                { sec: cost, label: t('cmp.row.fuelYr'), get: c => c.nc.facts.kml ? estAnnualFuel(c)?.rm ?? null : null, fmt: v => v ? `~${fmtRM(v)}` : '—', dir: 'low' },
+
+                { sec: specs, label: t('cmp.row.cc'), get: fact('cc'), fmt: v => v ? `${Number(v).toLocaleString()} cc` : '—' },
+                { sec: specs, label: t('cmp.nc.torque'), get: fact('nm'), fmt: v => v ? `${v} Nm` : '—', dir: 'high' },
+                { sec: specs, label: t('cmp.row.body'), get: c => c.body_type, fmt: v => v ? valLabel('body', v) : '—' },
+                { sec: specs, label: t('cmp.nc.length'), get: fact('length'), fmt: mm },
+                { sec: specs, label: t('cmp.nc.width'), get: fact('width'), fmt: mm },
+                { sec: specs, label: t('cmp.nc.height'), get: fact('height'), fmt: mm },
+                { sec: specs, label: t('cmp.nc.wheelbase'), get: fact('wheelbase'), fmt: mm },
+                { sec: specs, label: t('cmp.nc.tank'), get: fact('tank'), fmt: v => v ? `${v} L` : '—' },
+
+                { sec: safety, label: t('cmp.nc.blind'), get: fact('blind'), fmt: has },
+                { sec: safety, label: t('cmp.nc.lane'), get: fact('lane'), fmt: has },
+                { sec: safety, label: t('cmp.nc.camera'), get: fact('camera'), fmt: v => v === '360' ? '360°' : has(v) },
+                { sec: safety, label: t('cmp.nc.sensors'), get: fact('sensors'), fmt: v => v ? t(`cmp.nc.sensor.${v}`) : '—' },
+                { sec: safety, label: 'ASEAN NCAP', get: fact('ncap'), fmt: v => v ? String(v).replace(/^ASEAN NCAP /i, '').replace(/stars?/i, t('cmp.nc.stars')) : '—' },
+
+                { sec: comfort, label: t('cmp.nc.screen'), get: fact('screen'), fmt: v => !v ? '—' : [v.inch ? t('cmp.nc.inch', { n: v.inch }) : t('cmp.nc.has'), v.carplay ? 'CarPlay' : ''].filter(Boolean).join(', ') },
+                { sec: comfort, label: t('cmp.nc.keyless'), get: fact('keyless'), fmt: has },
+              ];
+
               const dispOf = (d, c) => d.fmt ? d.fmt(d.get(c), c) : (d.get(c) == null ? '—' : String(d.get(c)));
               const top = [];
               const more = [];
               let moreCount = 0;
               let lastSec = null;
-              for (const d of ROWS) {
+              const rows = allNew ? NEW_ROWS : ROWS;
+              for (const d of rows) {
                 if (d.show && !d.show()) continue;
                 const disp = cars.map(c => dispOf(d, c));
                 // Diff-only: drop rows where every car shows the same display value
@@ -686,10 +816,10 @@ export default function ComparePage() {
 
           {/* ── Open each car, one button under its own column ── */}
             <div className="cp-grid" style={{ marginTop: 20 }}>
-              {cars.map(car => car.slug ? (
+              {cars.map(car => openHref(car) ? (
                 <Link
                   key={car.id}
-                  to={`${detailBase}${car.slug}`}
+                  to={openHref(car)}
                   aria-label={`${t('cmp.view')} ${carName(car)}`}
                   className={`cp-view${car.id === verdict?.car.id ? ' xd-crimson-fill' : ''}`}
                 >
@@ -700,6 +830,11 @@ export default function ComparePage() {
 
         </div>
       </div>
+
+      {sheet && sheet.nc && (
+        <AdvisorSheet brand={sheet.brand} model={sheet.model} variant={sheet.nc.picked.name} variantId={sheet.nc.picked.id}
+          price={sheet.selling_price} source="compare" onClose={() => setSheet(null)} />
+      )}
 
       {!sub && <MarketplaceFooter />}
     </>
