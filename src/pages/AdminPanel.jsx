@@ -10,6 +10,7 @@ import ProfileLoadError from "../components/ProfileLoadError";
 import ColorField from '../components/popups/ColorField';
 import Select from '../components/popups/Select';
 import { askConfirm } from '../components/popups/dialog';
+import { keepOnScreen } from '../utils/keepOnScreen';
 
 const ACC = "#dc2626";
 
@@ -383,7 +384,7 @@ export default function AdminPanel() {
               {notifOpen && (
                 <>
                   <div onClick={() => setNotifOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 40 }} />
-                  <div style={{ position: "absolute", top: "110%", right: 0, zIndex: 50, width: 300, maxHeight: 380, overflowY: "auto", background: "#111827", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12, boxShadow: "0 8px 32px rgba(0,0,0,0.6)", fontFamily: "system-ui,sans-serif" }}>
+                  <div ref={keepOnScreen} style={{ position: "absolute", top: "110%", right: 0, zIndex: 50, width: 300, maxWidth: "calc(100vw - 16px)", maxHeight: 380, overflowY: "auto", background: "#111827", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12, boxShadow: "0 8px 32px rgba(0,0,0,0.6)", fontFamily: "system-ui,sans-serif" }}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 16px", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
                       <span style={{ fontSize: 13, fontWeight: 600, color: "#f3f4f6" }}>Notifications</span>
                       {notifications.some(n => !n.is_read) && (

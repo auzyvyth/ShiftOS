@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../supabaseClient';
 import { markBuyerIntent } from '../lib/buyerAuth';
+import { keepOnScreen } from '../utils/keepOnScreen';
 
 /**
  * "Save this search" button for ShowroomPage.
@@ -193,7 +194,7 @@ export default function PriceAlertButton({ filters, hasFilters }) {
 
       {/* Alerts dropdown */}
       {alertsOpen && (
-        <div style={{
+        <div ref={keepOnScreen} style={{
           position: 'absolute', top: 'calc(100% + 6px)', right: 0,
           width: 'min(300px, calc(100vw - 24px))', background: '#ffffff', border: '1px solid rgba(0,0,0,0.1)',
           borderRadius: '14px', boxShadow: '0 16px 48px rgba(0,0,0,0.12)',

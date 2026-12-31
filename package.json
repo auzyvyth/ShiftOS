@@ -13,6 +13,7 @@
     "start-server": "node server/index.js",
     "test:variantcompare": "node tests/variantCompare.test.mjs",
     "test:listingsearch": "node tests/listingSearch.test.mjs",
+    "test:keeponscreen": "node tests/keepOnScreen.test.mjs",
     "test:rangepick": "node tests/rangePick.test.mjs",
     "test:accountinitial": "node tests/accountInitial.test.mjs",
     "test:buyerpack": "node tests/buyerPack.test.mjs",

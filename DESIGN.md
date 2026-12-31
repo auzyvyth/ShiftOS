@@ -203,6 +203,9 @@ Section vertical rhythm ~72px desktop / ~48px mobile.
 480 / 520 (card compact) / 600 / 640 / 720 (header mobile) / 768 / 900 (hero
 two-col) / 1024 (filter sidebar). Touch targets ≥ 40px. Verify at 375px.
 
+A drop-down or tip pinned to one side of its button takes `ref={keepOnScreen}` (`src/utils/keepOnScreen.js`), or it
+runs off a narrow phone. `components/popups/PopupPanel` already stays on screen by itself.
+
 ## Nav state
 Active nav underline (`#dc2626`) shows ONLY on the exact route — e.g. Showroom
 is active on `/showroom`, not on `/marketplace`. Don't broaden the active match.

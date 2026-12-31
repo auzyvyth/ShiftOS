@@ -10,6 +10,10 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- Pop-ups running off a phone screen: the saved-search list on the showroom opened past the left edge. New shared
+  nudge `src/utils/keepOnScreen.js` (`npm run test:keeponscreen`), also put on the other menus pinned to one side:
+  dashboard and panel bells, the dashboard status and assign menus, the "i" tip, the Studio's duplicate/lock/delete
+  bar. The auction-grade tip on the older car card was cut off by the card and now shows. Staging only.
 - Evening release live: everything on staging up to the sweep below (#841: showroom, listings search, public profile
   steps, variant comparison, Apex fixes). Lint, tests and build passed; nobody was live. `zernio-seller` redeployed
   from the released commit. The offer precaution line (#842, #843) reached staging after the release cut: NOT live.
