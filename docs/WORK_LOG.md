@@ -10,6 +10,10 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- Pop-ups running off a phone screen: the saved-search list on the showroom opened past the left edge. New shared
+  nudge `src/utils/keepOnScreen.js` (`npm run test:keeponscreen`), also put on the other menus pinned to one side:
+  dashboard and panel bells, the dashboard status and assign menus, the "i" tip, the Studio's duplicate/lock/delete
+  bar. The auction-grade tip on the older car card was cut off by the card and now shows. Staging only.
 - Offer precaution line (owner: keep the year-end offers and tell visitors to confirm with the seller). Every place a
   seller's rebate or gifts show to a visitor now carries a line: deals pages and their crawler copy, the home hero
   slide, car page, model page, seller page. Offers ending 31 Dec stay listed through 7 Jan 2027 with the dated wording;

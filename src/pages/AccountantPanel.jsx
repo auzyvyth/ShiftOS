@@ -17,6 +17,7 @@ import { malaysiaDate, monthDateRange } from "../utils/myDay";
 import { AI_FEATURES_ENABLED } from "../utils/aiFeatureFlag";
 import DateField from '../components/popups/DateField';
 import Select from '../components/popups/Select';
+import { keepOnScreen } from '../utils/keepOnScreen';
 
 const ACCENT = "#22c55e";
 
@@ -1488,12 +1489,14 @@ export default function AccountantPanel() {
                   style={{ position: "fixed", inset: 0, zIndex: 40 }}
                 />
                 <div
+                  ref={keepOnScreen}
                   style={{
                     position: "absolute",
                     bottom: "110%",
                     left: 0,
                     zIndex: 50,
                     width: 290,
+                    maxWidth: "calc(100vw - 16px)",
                     maxHeight: 340,
                     overflowY: "auto",
                     background: "#111827",
