@@ -10,6 +10,13 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- Listings cards show what Drevo counted (owner: the counts were half done): views, WhatsApp taps (was labelled
+  "enquiries") and saves over 30 days; dealer stock cards now show the visits that came through the seller's own
+  link; sellers who post through Drevo also see their posts' views, likes and comments per car. The "No views in
+  over 7 days" line now says "No new views". Migration `20270120a` (a car tapped but never opened lost its taps)
+  is written, not applied. No server function change. PR into staging, not merged when written. Build, lint and
+  `npm test` pass (the spreadsheet library was stubbed, its download host is blocked); card text checked by
+  rendering with sample data; no screenshots.
 - Home page crash alert ("toggleAttribute is not a function"): traced to an automated headless browser that lacks
   that standard function, not to a visitor on a normal browser and not to the day's releases (the line shipped with
   #818). The header now sets and removes the attribute instead. No database change. Branch

@@ -11,6 +11,7 @@ import { premiumDark as P } from "../../theme/tokens";
 import "./keys.css";
 import { ROOT_DOMAIN } from "../../config/site";
 import CarNextStep from "../../components/coach/CarNextStep";
+import CarTraffic from "../../components/listing/CarTraffic";
 import { PRIVATE_CAR_LIMIT, privateCount } from "../../utils/privateCars";
 import ListingSearch, { useListingSearch } from "../../components/listing/ListingSearch";
 import { filterListings, isFiltering } from "../../utils/listingSearch";
@@ -38,7 +39,7 @@ export default function ListingsTab({
   confirmDeleteId, setConfirmDeleteId, deletingId,
   onOpenDetail, onEdit, updateListingStatus, coachFor, onCoach,
   listingCopied, handleListingCopy, onBrief, onPoster, onPremium, lockedCap,
-  downloadListingImages, handleDeleteListing, shareTourCar = null,
+  downloadListingImages, handleDeleteListing, shareTourCar = null, carLikes = [],
 }) {
   const { t, i18n } = useTranslation();
 
@@ -47,20 +48,16 @@ export default function ListingsTab({
   const search = useListingSearch(showAddForm || shareTourCar);
   const matched = filterListings(myListings, search.filters);
   const filtering = isFiltering(search.filters);
-  const enriched = matched.map((car) => {
-    const st = carStatsMap[car.id] ?? {};
-    return { car, views: st.views || 0, enqs: st.enquiries || 0 };
-  });
-  const filtered = enriched.filter((e) => (isLockedCar(e.car) ? "available" : normStatus(e.car.status)) === filterStatus);
+  const filtered = matched.filter((c) => (isLockedCar(c) ? "available" : normStatus(c.status)) === filterStatus);
   const sorted = [...filtered].sort((a, b) => {
-    if (sortBy === "price_desc") return (b.car.selling_price || 0) - (a.car.selling_price || 0);
-    if (sortBy === "price_asc") return (a.car.selling_price || 0) - (b.car.selling_price || 0);
-    if (sortBy === "oldest") return new Date(a.car.created_at) - new Date(b.car.created_at);
-    return new Date(b.car.created_at) - new Date(a.car.created_at);
+    if (sortBy === "price_desc") return (b.selling_price || 0) - (a.selling_price || 0);
+    if (sortBy === "price_asc") return (a.selling_price || 0) - (b.selling_price || 0);
+    if (sortBy === "oldest") return new Date(a.created_at) - new Date(b.created_at);
+    return new Date(b.created_at) - new Date(a.created_at);
   });
   // Only cards whose title collides with a sibling get colour / plate under it.
   const nameCounts = {};
-  sorted.forEach(({ car }) => {
+  sorted.forEach((car) => {
     const n = [car.year, car.brand, car.model, car.variant].filter(Boolean).join(" ");
     nameCounts[n] = (nameCounts[n] || 0) + 1;
   });
@@ -181,7 +178,7 @@ export default function ListingsTab({
       ) : (
         <div onClick={() => { setStatusMenuCarId(null); setActionMenuCarId(null); }}
           style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(auto-fill,minmax(270px,1fr))", gap: 14 }}>
-          {sorted.map(({ car, views, enqs }) => {
+          {sorted.map((car) => {
             const isSold = car.status === "sold";
             const isReserved = car.status === "reserved";
             const isPending = car.status === "pending_approval";
@@ -313,9 +310,11 @@ export default function ListingsTab({
 
                   {/* Traffic as facts, then the ONE next step (COACH-1). */}
                   {!isSold && !isRejected && !isPending && !isLocked && (
-                    <p style={{ margin: "0 0 10px", fontSize: 12.5, color: P.textSec, fontVariantNumeric: "tabular-nums" }}>
-                      <strong style={{ color: P.text, fontWeight: 600 }}>{views}</strong> {t("salesmanLite.lt.views")} · <strong style={{ color: P.text, fontWeight: 600 }}>{enqs}</strong> {t("salesmanLite.lt.enquiries")}
-                    </p>
+                    <CarTraffic
+                      stats={carStatsMap[car.id]}
+                      saves={Number(carLikes.find((l) => l.listing_id === car.id)?.likes) || 0}
+                      colors={{ text: P.text, sub: P.textSec, muted: P.textMuted }}
+                    />
                   )}
                   {!isLocked && (
                     <CarNextStep
