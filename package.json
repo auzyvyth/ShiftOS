@@ -11,6 +11,7 @@
     "lint": "eslint . --quiet",
     "lint:warn": "eslint .",
     "start-server": "node server/index.js",
+    "test:listingsearch": "node tests/listingSearch.test.mjs",
     "test:accountinitial": "node tests/accountInitial.test.mjs",
     "test:buyerpack": "node tests/buyerPack.test.mjs",
     "test:comparerank": "node tests/compareRank.test.mjs",

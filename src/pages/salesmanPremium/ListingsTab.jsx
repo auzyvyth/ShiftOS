@@ -8,6 +8,8 @@ import {
 } from "lucide-react";
 // Both forms load when they open, not with the Listings tab.
 import { PRIVATE_CAR_LIMIT, privateCount } from "../../utils/privateCars";
+import ListingSearch, { useListingSearch } from "../../components/listing/ListingSearch";
+import { filterListings, isFiltering } from "../../utils/listingSearch";
 import { listingCapState } from "../../utils/listingCap";
 import ListingCapNote, { capFullButton } from "../../components/listing/ListingCapNote";
 const CarForm = React.lazy(() => import("../../components/CarForm"));
@@ -105,7 +107,7 @@ export default function ListingsTab({
  setSelectedCar, setCarDetailImgIdx, setCarDetailTab,
  coachFor, onCoach, updateListingStatus, handleDeleteListing, deletingId, handleListingCopy, handleListingShare, openBroadcast,
  generateAiCaptions, onVerifyId, openStudio, openLoanPoster, openMotionPoster,
- socialAccess = null,
+ socialAccess = null, canFilterDealer = false, shareTourCar = null,
 }) {
  const { t, i18n } = useTranslation();
  const dateLocale = i18n.language?.startsWith("ms") ? "ms-MY" : "en-MY";
@@ -118,7 +120,17 @@ export default function ListingsTab({
  const statusLabel = (st) => t(`salesmanPremium.lst.status.${st}`, { defaultValue: st });
  // Dealer cars on a broker's page sit in the same list, tagged (hooks/useDealerStockCars.js).
  const allCars = dealerCars.length ? [...myListings, ...dealerCars] : myListings;
- const enriched = allCars.map((car) => {
+ // Search + filters narrow the list first, so the status tabs count what matched.
+ const search = useListingSearch(showAddForm || shareTourCar);
+ const matched = filterListings(allCars, search.filters);
+ const myMatched = matched.filter((c) => !c.isDealerStock);
+ const filtering = isFiltering(search.filters);
+ // Dealer cars are always "available", so ticking the box goes to that tab.
+ const onDealerOnly = (on) => {
+ search.setFilters({ ...search.filters, dealerOnly: on });
+ if (on) setFilterStatus("available");
+ };
+ const enriched = matched.map((car) => {
  const stats = carStatsMap[car.id] ?? {};
  const views = stats.views || 0;
  const enqs = stats.enquiries || 0;
@@ -153,13 +165,13 @@ export default function ListingsTab({
  // Pending + Not approved only get a tab while they hold a car (or are the
  // one picked): most sellers never have either, and five tabs read as work.
  const STATUS_TABS = [
- { key: "pending_approval", label: t("salesmanPremium.lst.tabPending"), count: myListings.filter((c) => c.status === "pending_approval").length, optional: true },
- { key: "rejected", label: statusLabel("rejected"), count: myListings.filter((c) => c.status === "rejected").length, optional: true },
- { key: "available", label: statusLabel("available"), count: allCars.filter((c) => (c.status || "available") === "available").length },
- { key: "reserved", label: statusLabel("reserved"), count: myListings.filter((c) => c.status === "reserved").length },
- { key: "sold", label: statusLabel("sold"), count: myListings.filter((c) => c.status === "sold").length },
- { key: "private", label: statusLabel("private"), count: privateCount(myListings), optional: true },
- ].filter((s) => !s.optional || s.count > 0 || s.key === filterStatus);
+ { key: "pending_approval", label: t("salesmanPremium.lst.tabPending"), count: myMatched.filter((c) => c.status === "pending_approval").length, held: myListings.some((c) => c.status === "pending_approval"), optional: true },
+ { key: "rejected", label: statusLabel("rejected"), count: myMatched.filter((c) => c.status === "rejected").length, held: myListings.some((c) => c.status === "rejected"), optional: true },
+ { key: "available", label: statusLabel("available"), count: matched.filter((c) => (c.status || "available") === "available").length },
+ { key: "reserved", label: statusLabel("reserved"), count: myMatched.filter((c) => c.status === "reserved").length },
+ { key: "sold", label: statusLabel("sold"), count: myMatched.filter((c) => c.status === "sold").length },
+ { key: "private", label: statusLabel("private"), count: privateCount(myMatched), held: privateCount(myListings) > 0, optional: true },
+ ].filter((s) => !s.optional || s.held || s.key === filterStatus);
 
  const pill = (active) => ({
  display: "inline-flex", alignItems: "center", gap: 6, height: 34, padding: "0 14px",
@@ -233,6 +245,13 @@ export default function ListingsTab({
  </React.Suspense>
  </ListingFormModal>
 
+ {allCars.length > 0 && (
+ <ListingSearch
+ cars={allCars} filters={search.filters} onChange={search.setFilters} onClear={search.clear}
+ showDealerOnly={canFilterDealer} onDealerOnly={onDealerOnly}
+ />
+ )}
+
  {/* BROKER-2: the dealer cars this broker has put on their page, FIRST (owner, 2026-11-15: they showed on
      the mini page and nowhere in Listings). Read-only: the dealer owns the car, so no edit or status here.
      Share carries the broker's ?ref=, Pin keeps it first on the mini page, Remove takes it off the page. */}
@@ -270,7 +289,12 @@ export default function ListingsTab({
  </div>
  ) : sorted.length === 0 ? (
  <div style={{ textAlign: "center", padding: "36px 16px", background: P.card, borderRadius: P.radius.card, color: P.textSec, fontSize: 13 }}>
- {t("salesmanPremium.lst.noneInStatus", { status: statusLabel(filterStatus).toLowerCase() })}
+ {filtering ? (
+ <>
+ {t("listingSearch.noMatch", { status: statusLabel(filterStatus).toLowerCase() })}
+ <button type="button" onClick={search.clear} style={{ display: "block", margin: "10px auto 0", height: 36, padding: "0 16px", borderRadius: P.radius.row, border: `1px solid ${P.line}`, background: "none", color: P.text, fontFamily: "inherit", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>{t("listingSearch.clearAll")}</button>
+ </>
+ ) : t("salesmanPremium.lst.noneInStatus", { status: statusLabel(filterStatus).toLowerCase() })}
  </div>
  ) : (
  <div

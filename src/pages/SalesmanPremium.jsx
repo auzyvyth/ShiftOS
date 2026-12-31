@@ -8449,6 +8449,7 @@ export default function SalesmanPremium() {
       socialAccess={isLinked ? null : socialAccess}
       pinnedIds={pinnedIds} onTogglePin={togglePin}
       dealerCars={dealerStockCars} onRemoveDealerCar={removeDealerCar}
+      canFilterDealer={isBroker && isPremium} shareTourCar={shareTourCar}
       setMyListings={setMyListings} setFilterStatus={setFilterStatus} setSortBy={setSortBy}
       setShowAddForm={setShowAddForm}
       setStatusMenuCarId={setStatusMenuCarId} setActionMenuCarId={setActionMenuCarId}

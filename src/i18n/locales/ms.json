@@ -9294,5 +9294,19 @@
     "show_other": "Lihat {{count}} kereta",
     "showAll": "Lihat kereta",
     "from": "Dari"
+  },
+  "listingSearch": {
+    "placeholder": "Cari jenama, model, tahun atau plat",
+    "filters": "Tapis",
+    "clear": "Kosongkan carian",
+    "clearAll": "Kosongkan tapisan",
+    "dealerOnly": "Kereta dealer sahaja",
+    "brand": "Jenama",
+    "yearFrom": "Tahun dari",
+    "priceMin": "Harga minimum",
+    "priceMax": "Harga maksimum",
+    "transmission": "Transmisi",
+    "all": "Semua",
+    "noMatch": "Tiada kereta yang sepadan dalam senarai {{status}}."
   }
 }

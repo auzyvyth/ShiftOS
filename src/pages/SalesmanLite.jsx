@@ -3462,6 +3462,7 @@ export default function SalesmanLite() {
         myListings={myListings}
         carStatsMap={carStatsMap}
         isLockedCar={isLockedCar}
+        shareTourCar={shareTourCar}
         filterStatus={filterStatus}
         setFilterStatus={setFilterStatus}
         sortBy={sortBy}

@@ -9316,5 +9316,19 @@
     "show_other": "See {{count}} cars",
     "showAll": "See cars",
     "from": "From"
+  },
+  "listingSearch": {
+    "placeholder": "Search brand, model, year or plate",
+    "filters": "Filters",
+    "clear": "Clear search",
+    "clearAll": "Clear filters",
+    "dealerOnly": "Dealer cars only",
+    "brand": "Brand",
+    "yearFrom": "Year from",
+    "priceMin": "Min price",
+    "priceMax": "Max price",
+    "transmission": "Transmission",
+    "all": "All",
+    "noMatch": "No {{status}} cars match."
   }
 }

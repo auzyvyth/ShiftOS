@@ -12,6 +12,8 @@ import "./keys.css";
 import { ROOT_DOMAIN } from "../../config/site";
 import CarNextStep from "../../components/coach/CarNextStep";
 import { PRIVATE_CAR_LIMIT, privateCount } from "../../utils/privateCars";
+import ListingSearch, { useListingSearch } from "../../components/listing/ListingSearch";
+import { filterListings, isFiltering } from "../../utils/listingSearch";
 
 // Listings tab (Salesman Lite). Redesigned 2026-11-01 in `premiumDark`, the
 // same look as Premium's Listings (src/pages/salesmanPremium/ListingsTab.jsx):
@@ -36,12 +38,16 @@ export default function ListingsTab({
   confirmDeleteId, setConfirmDeleteId, deletingId,
   onOpenDetail, onEdit, updateListingStatus, coachFor, onCoach,
   listingCopied, handleListingCopy, onBrief, onPoster, onPremium, lockedCap,
-  downloadListingImages, handleDeleteListing,
+  downloadListingImages, handleDeleteListing, shareTourCar = null,
 }) {
   const { t, i18n } = useTranslation();
 
   const normStatus = (s) => (!s || s === "active" ? "available" : s);
-  const enriched = myListings.map((car) => {
+  // Search + filters narrow the list first, so the status tabs count what matched.
+  const search = useListingSearch(showAddForm || shareTourCar);
+  const matched = filterListings(myListings, search.filters);
+  const filtering = isFiltering(search.filters);
+  const enriched = matched.map((car) => {
     const st = carStatsMap[car.id] ?? {};
     return { car, views: st.views || 0, enqs: st.enquiries || 0 };
   });
@@ -63,14 +69,14 @@ export default function ListingsTab({
     : st === "pending_approval" ? t("salesmanLite.listings.status.pendingApproval")
     : t(`salesmanLite.listings.status.${st}`, { defaultValue: st }));
   const STATUS_TABS = [
-    { key: "pending_approval", label: t("salesmanLite.listings.status.pending"), count: myListings.filter((c) => c.status === "pending_approval").length },
-    { key: "rejected", label: t("salesmanLite.listings.status.rejected"), count: myListings.filter((c) => c.status === "rejected").length },
-    { key: "available", label: t("salesmanLite.listings.status.available"), count: myListings.filter((c) => (c.status || "available") === "available" || isLockedCar(c)).length },
-    { key: "reserved", label: t("salesmanLite.listings.status.reserved"), count: myListings.filter((c) => c.status === "reserved").length },
-    { key: "sold", label: t("salesmanLite.listings.status.sold"), count: myListings.filter((c) => c.status === "sold").length },
+    { key: "pending_approval", label: t("salesmanLite.listings.status.pending"), count: matched.filter((c) => c.status === "pending_approval").length },
+    { key: "rejected", label: t("salesmanLite.listings.status.rejected"), count: matched.filter((c) => c.status === "rejected").length },
+    { key: "available", label: t("salesmanLite.listings.status.available"), count: matched.filter((c) => (c.status || "available") === "available" || isLockedCar(c)).length },
+    { key: "reserved", label: t("salesmanLite.listings.status.reserved"), count: matched.filter((c) => c.status === "reserved").length },
+    { key: "sold", label: t("salesmanLite.listings.status.sold"), count: matched.filter((c) => c.status === "sold").length },
     // Private only gets a tab while it holds a car (or is the one picked).
     ...(privateCount(myListings) > 0 || filterStatus === "private"
-      ? [{ key: "private", label: t("privateCars.tab"), count: privateCount(myListings) }] : []),
+      ? [{ key: "private", label: t("privateCars.tab"), count: privateCount(matched) }] : []),
   ];
 
   // ── Shared styles ─────────────────────────────────────────────────────────
@@ -126,6 +132,10 @@ export default function ListingsTab({
       {addForm}
 
       {myListings.length > 0 && !showAddForm && (
+        <ListingSearch cars={myListings} filters={search.filters} onChange={search.setFilters} onClear={search.clear} />
+      )}
+
+      {myListings.length > 0 && !showAddForm && (
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
           <div style={{ display: "flex", gap: 6, overflowX: "auto", scrollbarWidth: "none", WebkitOverflowScrolling: "touch", minWidth: 0, maxWidth: "100%" }}>
             {STATUS_TABS.map(({ key, label, count }) => {
@@ -161,7 +171,12 @@ export default function ListingsTab({
         </div>
       ) : sorted.length === 0 ? (
         <div style={{ textAlign: "center", padding: "36px 16px", background: P.card, borderRadius: P.radius.card, color: P.textSec, fontSize: 13 }}>
-          {t("salesmanLite.lt.noneInFilter", { status: STATUS_TABS.find((x) => x.key === filterStatus)?.label || filterStatus })}
+          {filtering ? (
+            <>
+              {t("listingSearch.noMatch", { status: String(statusLabel(filterStatus)).toLowerCase() })}
+              <button type="button" onClick={search.clear} style={{ display: "block", margin: "10px auto 0", height: 36, padding: "0 16px", borderRadius: P.radius.row, border: `1px solid ${P.line}`, background: "none", color: P.text, fontFamily: "inherit", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>{t("listingSearch.clearAll")}</button>
+            </>
+          ) : t("salesmanLite.lt.noneInFilter", { status: STATUS_TABS.find((x) => x.key === filterStatus)?.label || filterStatus })}
         </div>
       ) : (
         <div onClick={() => { setStatusMenuCarId(null); setActionMenuCarId(null); }}
