@@ -158,7 +158,9 @@ const COMPARE_PATHS = ["/", "/cars", "/showroom", "/compare"];
 
 function CompareBarGate() {
   const { pathname } = useLocation();
+  // NEWCAR-CMP: the new-car brand, model and deals pages add models to the same tray.
   const show = COMPARE_PATHS.includes(pathname) ||
+    /^\/(en\/)?(new-cars|deals)(\/|$)/.test(pathname) ||
     pathname.startsWith("/cars/") ||
     pathname.startsWith("/showroom/");
   return show ? <Suspense fallback={null}><CompareBar /></Suspense> : null;

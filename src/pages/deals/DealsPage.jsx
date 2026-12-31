@@ -29,6 +29,9 @@ import OfferNote from "../../components/offers/OfferNote";
 import { hasEnded } from "../../utils/offerNote";
 import { useDeals, dealBrands, dealModels, dealBrandCards, dealHomeModels, dealTopModels, rebateVersion } from "./useDeals";
 import Select from '../../components/popups/Select';
+import ContactGate from '../../components/ContactGate';
+import CompareToggle from '../../components/CompareToggle';
+import useModelCards from '../../hooks/useModelCards';
 
 // /deals, /deals/:brand, /deals/:brand/:model -- OFFERS-1 (IDEA-64, owner 2026-12-13), laid out
 // 1:1 on the owner's three reference screens with three changes he agreed: our wordmark (the
@@ -274,6 +277,7 @@ const MODEL_SORTS = [
 function BrandView({ s, brand, models }) {
   const [sort, setSort] = useState("offers");
   const [state, setState] = useState(() => readBuyerState(MY_STATES));
+  const cards = useModelCards(brand); // NEWCAR-CMP: the compare button on each model
   const deals = (s.deals || []).filter((d) => d.brand === brand);
   const topRebate = deals.reduce((n, d) => Math.max(n, Number(d.rebate) || 0), 0);
   const hero = models.slice().sort((a, b) => b.count - a.count)[0];
@@ -317,7 +321,8 @@ function BrandView({ s, brand, models }) {
         </div>
         <div className="dl-grid">
           {list.map((m, i) => (
-            <Link key={m.model} to={dealsPath(brand, m.model)} className={`dl-mc${i === 0 && sort === "offers" ? " on" : ""}`}>
+            <div key={m.model} className="dl-mc-wrap">
+            <Link to={dealsPath(brand, m.model)} className={`dl-mc${i === 0 && sort === "offers" ? " on" : ""}`}>
               <span className="dl-mc-badge">{m.count} offer{m.count === 1 ? "" : "s"}</span>
               <span className="dl-mc-img">{m.photo && <img className={isFramed(m.photo) ? "dl-cut" : undefined} src={cdnImg(m.photo, 480, 75)} alt="" loading="lazy" />}</span>
               <b>{modelDisplayName(brand, m.model).replace(`${brand} `, "")}</b>
@@ -327,6 +332,8 @@ function BrandView({ s, brand, models }) {
                 <i><ChevronRight size={18} /></i>
               </span>
             </Link>
+            <CompareToggle ids={cards?.get(m.model)} name={modelDisplayName(brand, m.model)} />
+            </div>
           ))}
           <div className={`dl-ask${list.length % 4 === 0 ? " row" : ""}`} style={{ "--ask2": 2 - (list.length % 2), "--ask3": 3 - (list.length % 3), "--ask4": 4 - (list.length % 4) }}>
             <Tag size={34} strokeWidth={1.4} />
@@ -702,14 +709,20 @@ function CompareWa({ d, brand, model, solid }) {
   return <a className={`dl-wa dl-cmp-wa${solid ? " solid" : ""}`} href={wa} target="_blank" rel="noopener noreferrer" onClick={() => trackOffer("wa", d, brand, model)}><WaGlyph /> <span>{first1}</span></a>;
 }
 
-function OfferDetails({ d, brand, model, onClose }) {
+// NEWCAR-CMP (owner 2026-12-31): also the pop-up on the model page and /compare (components/offers/AdvisorSheet).
+// WhatsApp goes through ContactGate (name, then the lead on the advisor's card) when the offer has a card.
+export function OfferDetails({ d, brand, model, pick, onClose }) {
+  const [gate, setGate] = useState(false);
   useModalHistory(true, onClose);
-  useEffect(() => { document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = ""; }; }, []);
+  // Put back what was there: the advisor list under this pop-up keeps the page still too.
+  useEffect(() => { const before = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = before; }; }, []);
   const { reply, rebate, first1, wa, where } = useOfferFacts(d, brand, model);
   const gifts = d.gifts || [];
   const left = leftLabel(d.until);
   const units = urgencyWords(d, malaysiaDate(), "en")?.label || ""; // OFFER-UNITS / OFFER-TAGS
-  return createPortal(
+  return (
+    <>
+    {createPortal(
     <div className="dl-sheet-bg dl-det-bg" onClick={onClose} role="presentation">
       <div className="dl-sheet dl-det" role="dialog" aria-modal="true" aria-label={`Offer from ${d.full_name}`} onClick={(e) => e.stopPropagation()}>
         <span className="dl-grab" aria-hidden="true" />
@@ -733,16 +746,23 @@ function OfferDetails({ d, brand, model, onClose }) {
         <div className="dl-det-row"><span>Offer {ended(d.until) ? "ended" : "ends"}</span><b>{fmtDate(d.until)}{left ? ` · ${left}` : ""}</b></div>
         <OfferNote until={d.until} style={{ margin: "0 0 8px" }} />
         <p className="dl-det-n">Offers are written by the advisor, not by Drevo. Confirm the offer in writing before you pay anything.</p>
-        {wa && (
+        {wa && (d.card_id ? (
+          <button type="button" className="dl-wa solid dl-wa-btn" onClick={() => { trackOffer("wa", d, brand, model); setGate(true); }}>
+            <WaGlyph /> <span>WhatsApp {first1}</span> <ArrowRight size={16} />
+          </button>
+        ) : (
           <a className="dl-wa solid" href={wa} target="_blank" rel="noopener noreferrer" onClick={() => trackOffer("wa", d, brand, model)}>
             <WaGlyph /> <span>WhatsApp {first1}</span> <ArrowRight size={16} />
           </a>
-        )}
+        ))}
         <Link to={d.card_slug ? `/showroom/${d.card_slug}` : `/s/${d.slug}`} className="dl-det-link" onClick={onClose}>View the car</Link>
       </div>
       <style>{CSS}</style>
     </div>,
     document.body,
+    )}
+    <ContactGate open={gate} onClose={() => setGate(false)} waUrl={wa} carId={d.card_id || null} carName={`${brand} ${model}`} pick={pick} />
+    </>
   );
 }
 
@@ -1037,6 +1057,9 @@ const CSS = `
   .dl-sortsel [data-select] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
   .dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--dl-gap); }
   .dl-mc { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 18px; overflow: hidden; background: linear-gradient(180deg, #eef1f6, #fff 55%); box-shadow: 0 14px 32px rgba(15,23,42,.07), inset 0 0 0 1px rgba(15,23,42,.06); padding: 0 0 12px; text-decoration: none; color: inherit; }
+  .dl-mc-wrap { position: relative; display: flex; min-width: 0; }
+  .dl-mc-wrap > .dl-mc { flex: 1; }
+  .dl-wa-btn { border: 0; width: 100%; font-family: inherit; cursor: pointer; }
   .dl-mc.on { box-shadow: 0 0 0 2px #e5232f; background: linear-gradient(180deg, #fff, #fff4f5 80%); }
   .dl-mc-badge { position: absolute; top: 12px; left: 12px; z-index: 2; height: 26px; padding: 0 9px; border-radius: 999px; background: rgba(255,255,255,.92); box-shadow: 0 1px 4px rgba(15,23,42,.08); font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; }
   .dl-mc.on .dl-mc-badge { background: #e5232f; color: #fff; }

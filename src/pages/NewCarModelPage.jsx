@@ -7,6 +7,9 @@ import { supabase, publicClient } from "../supabaseClient";
 import MarketplaceHeader from "../components/MarketplaceHeader";
 import MarketplaceFooter from "../components/MarketplaceFooter";
 import ContactGate from "../components/ContactGate";
+import AdvisorSheet from "../components/offers/AdvisorSheet";
+import CompareToggle from "../components/CompareToggle";
+import useModelCards from "../hooks/useModelCards";
 import NotFoundPage from "./NotFoundPage";
 import { isSubdomain } from "../hooks/useTenant";
 import { sellerWaUrl } from "../utils/sellerWhatsApp";
@@ -87,6 +90,7 @@ export default function NewCarModelPage() {
   const [pickedId, setPickedId] = useState(null);
   const [colour, setColour] = useState(null);
   const [gate, setGate] = useState(null); // the advisor whose WhatsApp was tapped
+  const [askOpen, setAskOpen] = useState(false); // NEWCAR-CMP: "Tanya harga" -> every advisor with their rebate
   // The buyer's state ORDERS the advisors and picks the starting zone; it never hides anyone.
   const [params, setParams] = useSearchParams();
   const buyerState = sanitizeState(params.get("state") || "") || readBuyerState(MY_STATES);
@@ -115,6 +119,7 @@ export default function NewCarModelPage() {
   }, [brand, mSlug]);
 
   const model = rows?.[0]?.model || null;
+  const modelCards = useModelCards(brand); // NEWCAR-CMP: the compare button
   const sourceModels = seo ? dbModels(seo) : [model];
 
   useEffect(() => {
@@ -339,6 +344,11 @@ export default function NewCarModelPage() {
                       <small>{t("nc.offerOthers")}</small>
                     </div>
                   )}
+                  {sorted.length > 0 && (
+                    <button type="button" className="ncm-ask-price xd-crimson-fill" onClick={() => setAskOpen(true)}>{t("nc.askPrice")}</button>
+                  )}
+                  <CompareToggle ids={modelCards?.get(picked?.dbModel || model)} name={modelDisplayName(brand, model)}
+                    className="ncm-cmp" label={{ on: t("nc.inCompare"), off: t("nc.addCompare") }} />
                   <div className="ncm-zone">
                     {t("nc.pricesFor")}{" "}
                     <label className="ncm-zone-pick">
@@ -531,6 +541,10 @@ export default function NewCarModelPage() {
         )}
       </main>
       <MarketplaceFooter />
+      {askOpen && (
+        <AdvisorSheet brand={brand} model={picked?.dbModel || model} variant={picked?.variant} variantId={picked?.model_id}
+          price={price} colour={paint} source="new_model_page" onClose={() => setAskOpen(false)} />
+      )}
       <ContactGate
         open={!!gate}
         onClose={() => setGate(null)}

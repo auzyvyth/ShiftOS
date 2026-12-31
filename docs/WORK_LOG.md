@@ -10,6 +10,11 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- New-car compare and the advisor pop-up (owner; mockup seen first). Brand pages, the deals brand view and the model
+  page can add a model to the compare tray; `/compare` shows new models as models (variant picker, official price,
+  warranty, safety and size rows from `new_car_models`; no score or "best value"). Model page and compare open a list
+  of advisors with each one's own rebate, then the same offer pop-up as Deals; its WhatsApp button now asks name and
+  phone first. Also fixes new cars showing "no warranty" on compare. No migration. Not viewed on a screen. Staging only.
 - Showroom has one alert bell (owner). The second bell and its saved-search drop-down are removed; saved searches are
   listed on the buyer account page. The first bell still saves a search and removes it. Staging only.
 - Pop-ups running off a phone screen: the saved-search list on the showroom opened past the left edge. New shared
