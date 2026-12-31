@@ -367,7 +367,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
             document.removeEventListener('keydown', onKey);
         };
     }, [adjustOpen]);
-    const [showContact, setShowContact] = useState(false); // off every time: see header
+    const [showContact, setShowContact] = useState(!!new URLSearchParams(location.search).get('seller')); // off every time: see header
     // The Live QR (LIVE-QR): on when a Live starts (LIVE_QR_DEFAULT_ON in liveQr.js), the top-bar button hides it.
     // Not on the embedded demo: its page is not a real seller's.
     const [showQr, setShowQr] = useState(LIVE_QR_DEFAULT_ON);
@@ -423,7 +423,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
             setRate(a.group, { basis: 'flat' });
     };
     // FLAT-ONCE: told once per device that interest is flat now; the rate typed here goes to every model.
-    const [flatNotice, setFlatNotice] = useState(() => !embedded && flatNoticeDue());
+    const [flatNotice, setFlatNotice] = useState(false);
     const [flatDraft, setFlatDraft] = useState(() => (rates.std.basis === 'flat' ? rates.std.eir : ''));
     const closeFlatNotice = (apply) => {
         if (apply) {
