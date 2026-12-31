@@ -53,6 +53,8 @@ export function unitsLeft(offer) {
 // { label, ending } words for one offer, or null when there is nothing to say. `today` is the Malaysian date (YYYY-MM-DD).
 export function urgencyWords(offer, today, lang = 'en') {
   if (!offer || !isDate(today)) return null;
+  // OFFER-NOTE: an ended offer still on show carries no units, label or countdown.
+  if (isDate(offer.until) && offer.until < today) return null;
   const ms = isMs(lang);
   const n = unitsLeft(offer);
   // The units count belongs to "Stok terhad"; a count with no label is read as that label.
@@ -85,6 +87,7 @@ export const urgencyLine = (w) => (w ? [w.label, w.ending].filter(Boolean).join(
 //     ending: 'Tamat dalam 4 hari', daysLeft: 4 | null }
 export function urgencyParts(offer, today, lang = 'en') {
   if (!offer || !isDate(today)) return null;
+  if (isDate(offer.until) && offer.until < today) return null;
   const ms = isMs(lang);
   const n = unitsLeft(offer);
   const tag = TAG_KEYS.includes(offer.tag) ? offer.tag : (n ? 'limited' : '');

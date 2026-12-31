@@ -27,6 +27,7 @@ import { useLiveOffers } from "../hooks/useLiveOffers";
 import { offerPrice, offerWords, rebateFor } from "../utils/offerPrice";
 import { urgencyWords, urgencyLine } from "../utils/offerUrgency";
 import OfferUrgency from "../components/offers/OfferUrgency";
+import OfferNote from "../components/offers/OfferNote";
 import { malaysiaDate } from "../utils/myDay";
 import { calcRoadTaxEst, calcInsuranceAnnual, estAnnualFuel } from "../utils/ownership";
 import {
@@ -438,6 +439,7 @@ export default function NewCarModelPage() {
                                     {w?.net && <span className="ncm-off-n">{w.net}</span>}
                                     {top && picked?.variant && <span className="ncm-off-n">{t("nc.otherVariants", { variant: picked.variant })}</span>}
                                     <small>{(w || top) && extra ? `${extra} · ` : ""}{t("nc.until")} {fmtDate(off.until, lang)}</small>
+                                    <OfferNote until={off.until} lang={lang} />
                                   </span>
                                 </div>
                               );

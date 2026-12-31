@@ -7,6 +7,7 @@ import { colourDot } from "../../utils/modelColours";
 import { offerPrice, offerWords } from "../../utils/offerPrice";
 import { urgencyWords, urgencyLine } from "../../utils/offerUrgency";
 import OfferUrgency from "../offers/OfferUrgency";
+import OfferNote from '../offers/OfferNote';
 import { malaysiaDate } from "../../utils/myDay";
 import { useTranslation } from 'react-i18next';
 
@@ -253,6 +254,7 @@ export function OfferPriceLine({ offer, variantId, price, th, align = "left" }) 
         </p>
       )}
       {words && <p style={{ margin: "4px 0 0", fontSize: 12, color: th.textMuted, lineHeight: 1.5 }}>{tr("newCarInfo.offerFine")}</p>}
+      <OfferNote until={offer?.until} lang={lang} style={{ color: th.text }} />
     </div>
   );
 }

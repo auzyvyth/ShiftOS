@@ -10,6 +10,14 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- Offer precaution line (owner: keep the year-end offers and tell visitors to confirm with the seller). Every place a
+  seller's rebate or gifts show to a visitor now carries a line: deals pages and their crawler copy, the home hero
+  slide, car page, model page, seller page. Offers ending 31 Dec stay listed through 7 Jan 2027 with the dated wording;
+  the seller dashboard still treats them as ended. Seller-sent chat cards and quotes are unchanged. Rules:
+  `src/utils/offerNote.js`, `npm`-free test `node tests/offerNote.test.mjs`. Migration `20270121a_offers_grace.sql`
+  (the same rule inside `get_deals()`) is written and NOT run. Lint, a local build and the screens not checked. Branch
+  `claude/offer-confirm-line`.
+
 - Staging sweep before the next release (owner: nothing finished may be left behind). Every remote branch was compared
   with staging by the lines it adds. One finished piece was waiting, #837, now merged. Left out on purpose, all still
   on GitHub: the Google reviews draft (#779, owner dropped it); #704 (replaced by #705); ad, mockup, preview and
