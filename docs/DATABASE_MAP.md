@@ -154,7 +154,7 @@ App side: `sellerBrands()` in `src/utils/newCars.js`, `src/hooks/useSellerBrands
 | `seller_live_state` | Active | Who is live right now and with which car (rows come and go; empty when nobody is live). Check it before a migration. |
 | `loan_poster_uses` | Active | Monthly use count of the loan poster per seller. |
 | `agent_handover_photos` | Active | A seller's "happy customer" photos, with the buyer's consent stamp. |
-| `seller_ads` | Idle | AD-COST: one row per paid ad a seller tracks (name, where it runs, what they typed as spend). Own rows only (RLS). Visits and taps are counted by `get_my_ad_stats()` from `analytics_events.metadata.ad`. Migration `20270114a`: written 2026-12-28, not applied yet. |
+| `seller_ads` | Idle | AD-COST: one row per paid ad a seller tracks (name, where it runs, what they typed as spend). Own rows only (RLS). Visits and taps are counted by `get_my_ad_stats()` from `analytics_events.metadata.ad`. Migration `20270114a`: applied. |
 | `storefront_deliveries` | Idle | The same, for dealer storefronts. |
 | `dealer_stories` | Active | Drevo Stories: a won deal turned into a page. |
 | `dealer_story_photos` | Active | Photos on a story. |
@@ -210,7 +210,7 @@ POST-STATS (2026-12-23, post views and likes) adds no table or function: `zernio
 
 | Table | Status | What it is for |
 |---|---|---|
-| `analytics_events` | Active | Page views, taps and funnel events. The biggest table that grows every day. Written only through `api/track.js`. A Seller Pro seller reads their own daily totals through `get_seller_pro_traffic()` (PRO-DASH, migration `20270102a`, APPLIED 2026-12-23; `20270119a`, not applied yet, adds name-less events on their own cars). Read for the Console by `get_marketplace_overview()` (Marketplace > Overview, migration `20261225a`), `platform_traffic_by_seller()`, `get_marketplace_search()`, `get_marketplace_top()`. `metadata.channel` = where the visit came from (`live` = the Live QR, LIVE-QR), `metadata.c` = the post's share tag. A seller reads rows carrying their own slug (RLS); `src/utils/pageTaps.js` counts their taps with no car. The event types are a CHECK on the table (latest: `20270119a`, queued, adds `landing_whatsapp_click`). |
+| `analytics_events` | Active | Page views, taps and funnel events. The biggest table that grows every day. Written only through `api/track.js`. A Seller Pro seller reads their own daily totals through `get_seller_pro_traffic()` (PRO-DASH, migration `20270102a`, APPLIED 2026-12-23; `20270119a`, APPLIED 2026-12-31, adds name-less events on their own cars). Read for the Console by `get_marketplace_overview()` (Marketplace > Overview, migration `20261225a`), `platform_traffic_by_seller()`, `get_marketplace_search()`, `get_marketplace_top()`. `metadata.channel` = where the visit came from (`live` = the Live QR, LIVE-QR), `metadata.c` = the post's share tag. A seller reads rows carrying their own slug (RLS); `src/utils/pageTaps.js` counts their taps with no car. The event types are a CHECK on the table (latest: `20270119a`, APPLIED 2026-12-31, adds `landing_whatsapp_click`). |
 | `activity_log` | Active | Who changed what on dealer records (audit trail). |
 | `error_logs` | Active | Errors reported by the app. |
 | `assistant_failures` | Active | Questions the car assistant could not answer. |
