@@ -36,6 +36,7 @@ const I = {
   photo: <svg width="18" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.7" fill="#fff" /><path d="M3 17l6-5 4 3 3-2 5 4" /></svg>,
   gift: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round"><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M5 12v9h14v-9M12 8v13M12 8c-2-5-6-4-5-1.5C7.5 8 12 8 12 8zM12 8c2-5 6-4 5-1.5C16.5 8 12 8 12 8z" /></svg>,
   screen: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8"><rect x="3" y="4" width="18" height="14" rx="2" /><path d="M8 21h8" /></svg>,
+  cols: <svg width="24" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinejoin="round"><rect x="3" y="4" width="7" height="16" rx="1.5" /><rect x="14" y="4" width="7" height="16" rx="1.5" /></svg>,
   calc: <svg width="26" height="28" viewBox="0 0 24 24" fill="none" stroke="#9db4e6" strokeWidth="1.6"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h8" /></svg>,
   list: <svg width="24" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinejoin="round"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 8l1.2 1.2L11 7.5M8 13l1.2 1.2L11 12.5M13 9h3M13 14h3" /></svg>,
   monitor: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinejoin="round"><rect x="2" y="3" width="20" height="14" rx="1.5" /><path d="M8 21h8M12 17v4" /></svg>,
@@ -154,7 +155,7 @@ export default function LiveStudio(p) {
   // its own close button; Back / Next / the car list sit in the bottom bar. On a phone the
   // controls are a panel that slides up UNDER the stage (the stage shrinks above it, so every
   // tap shows its result at once), never a separate screen.
-  const [scene, setScene] = useState(null); // null | 'specs' | 'compare'
+  const [scene, setScene] = useState(null); // null | 'specs' | 'compare' | 'variants' (LiveCompare, p.compare)
   const [sheet, setSheet] = useState(false); // phone: the controls panel
   const [fold, setFold] = useState(null); // controls: which figure's pop-up is open (ins | rate | reb | gift)
   const [why, setWhy] = useState(false); // stage: the (i) that shows interest + insurance
@@ -350,11 +351,13 @@ export default function LiveStudio(p) {
 
   // Scenes over the stage: specs, payment comparison, loan documents.
   // Every one has a close button (owner, 2026-11-29: "there's no clear way to close it").
-  const ovKind = isDocs ? 'docs' : (!isB && scene) || null;
+  const ovKind = isDocs ? 'docs' : (!isB && (scene === 'variants' && !p.compare ? null : scene)) || null;
   const overlay = (() => {
     if (!ovKind) return null;
     let body;
-    if (ovKind === 'specs') {
+    if (ovKind === 'variants') {
+      body = p.compare;
+    } else if (ovKind === 'specs') {
       body = (<>
         <small>{s.specsH}</small><h2>{carLabel(c)}</h2>
         {specRows.map(([k, v]) => <div className="row" key={k}><span>{k}</span><span>{v}</span></div>)}
@@ -385,7 +388,7 @@ export default function LiveStudio(p) {
     }
     const close = () => (isDocs ? setScreen('cars') : setScene(null));
     return (
-      <div className="ls-ov" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
+      <div className={`ls-ov${ovKind === 'variants' ? ' ls-ov-cmp' : ''}`} onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
         <button type="button" className="ls-ovx" onClick={close} aria-label={s.close}>{I.x}</button>
         {body}
       </div>
@@ -619,7 +622,7 @@ export default function LiveStudio(p) {
       </div>
       <div className="ls-ctlfoot">
         <div className="ls-qs">
-          {[['compare', I.calc], ['specs', I.list], ['docs', I.photo]].map(([k, ic]) => (
+          {[['compare', I.calc], ...(p.compare ? [['variants', I.cols]] : []), ['specs', I.list], ['docs', I.photo]].map(([k, ic]) => (
             <button key={k} type="button" className={`ls-q${sceneOn(k) ? ' on' : ''}`} onClick={() => toggleScene(k)}>
               <span className={`t t-${k}`}>{ic}</span><span>{s.sc[k][0]}</span>
             </button>
@@ -970,6 +973,11 @@ const CSS = `.ls { position: absolute; inset: 0; background: #05070c; color: #ff
 .ls-ov .row { display: flex; justify-content: space-between; gap: 30px; padding: 11px 4px; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 16px; font-weight: 600; }
 .ls-ov .row span:first-child { color: #aab0be; flex: none; }
 .ls-ov .row span:last-child { text-align: right; font-weight: 800; }
+/* Variant comparison: the screen brings its own colours (LiveCompare), the box only scrolls. */
+.ls-ov.ls-ov-cmp { display: flex; flex-direction: column; padding: 14px 10px; background: #22252d; } .ls-light .ls-ov.ls-ov-cmp { background: #fff; }
+.ls-ov-cmp .lvc { min-height: 0; overflow-y: auto; }
+.ls-ov-cmp .lvc > * { flex-shrink: 0; }
+.ls-ov-cmp .lvc-head { padding: 0 48px 0 0; }
 .ls-ov table { border-collapse: collapse; width: 100%; margin-top: 12px; font-size: 17px; }
 .ls-ov td, .ls-ov th { padding: 12px 6px; text-align: center; border-bottom: 1px solid rgba(255,255,255,.08); font-weight: 700; font-variant-numeric: tabular-nums; }
 .ls-ov th { color: #aab0be; font-size: 12px; letter-spacing: .08em; }

@@ -25,7 +25,7 @@ import {
 import {
   LIVE_COPY, initialLiveLang, saveLiveLang, initialLiveCta, saveLiveCta, ctaLine, CTA_MAX,
   initialLiveOffer, saveLiveOffer, OFFER_MAX, initialLiveInsFigures, saveLiveInsFigures, initialLiveCarRates, saveLiveCarRates, initialLiveBio, saveLiveBio, initialLiveDark, saveLiveDark, initialClassicTheme, saveClassicTheme, initialLiveRebates, saveLiveRebates,
-  initialLiveRate, saveLiveRate, flatNoticeDue, markFlatNoticeSeen, LIVE_RATE_LOCAL_KEY,
+  initialLiveRate, saveLiveRate, flatNoticeDue, markFlatNoticeSeen, LIVE_RATE_LOCAL_KEY, COMPARE_COPY,
 } from './liveCopy';
 import { NCD_TIERS, motorPremium, insuranceRegion, ncdLabel } from '../../utils/motorInsurance';
 import { ACCENT_PRESETS, DEFAULT_ACCENT, STUDIO_ACCENT, accentTheme, initialLiveAccent, saveLiveAccent } from '../../utils/liveAccent';
@@ -40,6 +40,8 @@ import { carSizeK } from '../../utils/carSize';
 import { SITE_URL } from '../../config/site';
 import { runInviteShare } from '../referral/InviteStrip';
 import LiveStudio from './LiveStudio';
+import LiveCompare from './LiveCompare';
+import { buildSheet } from '../../utils/variantCompare';
 import LiveLookIntro from './LiveLookIntro';
 // LIVE-QR (owner 2026-12-22): a QR to the seller's own page, on when a Live starts.
 import LiveQr from './LiveQr';
@@ -827,6 +829,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // The (i) beside the spec line shows what this variant adds; the (i) by the salary line shows the small print.
   const [showExtras, setShowExtras] = useState(false);
   const [noteInfo, setNoteInfo] = useState(false);
+  // The Classic look's variant comparison, open over the stage for this car (another car closes it).
+  const [cmpCar, setCmpCar] = useState(null);
+  useEffect(() => { setCmpCar(null); }, [car?.id]);
   // COLOUR-PHOTO (owner, 2026-12-08): a picked colour with its own photo (console > New car prices)
   // goes first, so both stage looks (Classic + Drevo Live) show the car in that colour. No photo for
   // that colour = the model's photos as before. Premium only: the palette is empty on the basic presenter.
@@ -1000,6 +1005,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     const onKey = (e) => {
       if (e.target?.tagName === 'INPUT') return;
       if (report) { if (e.key === 'Escape') onClose(); return; }
+      if (cmpCar) { if (e.key === 'Escape') setCmpCar(null); return; }
       if (photoFull) {
         if (e.key === 'Escape') setPhotoFull(false);
         else if (e.key === 'ArrowRight') stepPhoto(1);
@@ -1022,7 +1028,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [go, goTo, typedNo, pickOpen, onClose, report, mode, embedded, photoFull, stepPhoto, confirmEnd, rebateAsk, rateAsk, flatNotice, adjustOpen, budgetSetOpen, basic]);
+  }, [go, goTo, typedNo, pickOpen, onClose, report, mode, embedded, photoFull, stepPhoto, confirmEnd, rebateAsk, rateAsk, flatNotice, adjustOpen, budgetSetOpen, basic, cmpCar]);
   // A typed number nobody confirmed clears itself.
   useEffect(() => {
     if (!typedNo) return undefined;
@@ -1180,6 +1186,27 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     : tenures.includes(DEFAULT_TENURE) ? DEFAULT_TENURE : tenures[tenures.length - 1];
   const canLoan = financeable && !noLoan && tenures.length > 0;
   const answer = canLoan ? monthlyFor(picked.down, pickYears) : 0;
+  // Variant comparison (LiveCompare): every variant of the model on screen side by side, each priced
+  // exactly as this screen prices the picked one (rebate, colour extra, insurance, deposit, years).
+  // Only models with a brochure equipment list have one (utils/variantCompare.js).
+  const sheet = !basic && car?.is_model_card ? buildSheet(car, variants) : null;
+  const canCompare = !!sheet;
+  const quoteVariant = (v) => {
+    const col = pickedColour ? withPhotoOnly(coloursFor(colourRows, v.variant)).find((r) => r.colour === pickedColour.colour) : null;
+    const asked = (Number(v.price) || 0) + (col ? colourExtra(col, colourExtras) : 0);
+    const one = netPrice({ ...car, _variantId: v.id, selling_price: asked }, rebates);
+    const prem = insFor(car, one.price, v.specs?.engine_cc ?? car?.engine_cc, v.id, v.specs?.insurance_est) || 0;
+    const down = picked.custom ? picked.down : one.net * picked.key / 100;
+    const loan = one.net + prem - down;
+    const monthly = one.net > 0 && loan > 0 && tenures.length ? monthlyPayment(loan, rateFor(pickYears), pickYears * 12) : null;
+    return { price: one.price, rebate: one.rebate, net: one.net, monthly };
+  };
+  const cmpText = COMPARE_COPY[lang] || COMPARE_COPY.en;
+  const compareProps = canCompare ? {
+    lang, light: classicTheme === 'light', title: [car.brand, car.model].filter(Boolean).join(' '), sheet, quoteFor: quoteVariant,
+    onTheme: () => changeClassicTheme(classicTheme === 'light' ? 'dark' : 'light'),
+    years: pickYears, depositText: picked.down > 0 ? cmpText.deposit(picked.custom ? `RM ${fmt(picked.down)}` : `${picked.key}%`) : cmpText.noDeposit,
+  } : null;
   const salary = salaryGuide(answer);
   const totals = canLoan ? loanTotals(loanAmt, rateFor(pickYears), pickYears * 12) : null;
   const rateWarn = canLoan ? rateWarning(rate, basis, pickYears) : null;
@@ -1618,6 +1645,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       onRebate={(v) => { const d = String(v).replace(/\D/g, '').slice(0, 6); setRebates((r) => ({ ...r, [rk]: d })); }}
       variants={variants}
       pickVariant={chooseVariant}
+      compare={compareProps ? <LiveCompare key={car.id} {...compareProps} /> : null}
       colours={palette.length > 0 ? {
         list: palette.map((r) => ({ colour: r.colour, swatch: swatchFor(r.colour, r.hex), extra: colourExtra(r, colourExtras) })),
         picked: pickedColour?.colour || null, plus: colourPlus,
@@ -2371,6 +2399,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lc-spec { margin: 2px 0 0; display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--c-mute); white-space: nowrap; }
         .lc-i { display: inline-flex; align-items: center; padding: 0 2px; border: none; background: none; color: var(--c-mute); cursor: pointer; font: inherit; }
         .lc-i[aria-pressed="true"], .lc-i[aria-expanded="true"] { color: var(--lp-a); }
+        .lc-cmp { flex-shrink: 0; margin-left: 4px; padding: 2px 8px; border: 1.5px solid var(--lp-a); border-radius: 8px; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
         .lc-cta { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 2px 0 0; min-width: 0; }
         .lc-cta b { min-width: 0; font-size: 12.5px; font-weight: 700; color: var(--c-ink); overflow-wrap: anywhere; }
         .lc-cta span { flex-shrink: 0; font-size: 10px; color: var(--c-mute); }
@@ -2734,6 +2763,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
                   <button type="button" className="lc-i" aria-label={extrasOver ? t.extrasOver(extrasOver) : t.extrasTop} aria-pressed={showExtras}
                     onClick={() => setShowExtras((v) => !v)}><Info size={12} /></button>
                 )}
+                {canCompare && <button type="button" className="lc-cmp" onClick={() => setCmpCar(car.id)}>{cmpText.open}</button>}
               </p>
             </div>
           </div>
@@ -3169,6 +3199,10 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       )}
       </>)}
 
+      {/* Variant comparison over the Classic stage (Drevo Live draws its own inside LiveStudio). */}
+      {cmpCar === car.id && compareProps && !studioOn && !report && mode === 'cars' && (
+        <LiveCompare key={car.id} className="lvc-full" {...compareProps} onClose={() => setCmpCar(null)} />
+      )}
       {/* Full photo, inside the stage: contained, uncropped, never wider than
           the calculator. Tap a half (or swipe, or arrow keys) for the next. */}
       {photoFull && images[imgIdx] && !report && (
