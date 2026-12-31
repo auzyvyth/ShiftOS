@@ -2348,7 +2348,7 @@ export default function SalesmanProfilePage() {
             style={{ position: 'fixed', inset: 0, zIndex: 12000, margin: 0, borderRadius: 0, background: '#000', color: '#fff' }}>
           <LivePresenter listings={listings} slug={slug} sellerId={profile?.id}
             onReorder={isOwner ? saveCarOrder : undefined}
-            sellerName={profile?.full_name} sellerPhone={isOwner ? viewerPhone : null} onClose={() => setPresenting(false)}
+            sellerName={profile?.full_name} sellerPhoto={profile?.avatar_url || null} sellerPhone={isOwner ? viewerPhone : null} onClose={() => setPresenting(false)}
             officialNew={profile?.seller_type === 'new_car' || listings.some((l) => l.is_model_card)}
             // Lite page = Lite seller = the basic presenter (LIVE-BASIC). page_basic
             // comes from salesman_has_full_page, so trials and dealer-linked reps get it all.

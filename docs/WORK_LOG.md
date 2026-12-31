@@ -10,6 +10,12 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- Live presentation update released to drevo.my on its own (owner asked for it): free gifts on Live (both looks),
+  the cleaner Drevo Live screen and controller, the Live and Classic calculator fixes, and typing insurance,
+  deposit and rebate on the phone stage. Staging PRs #826, #828 and #832; nothing else on staging went with it.
+  No database change and no function to deploy. Gifts are saved on the seller's device only. A page left open
+  from before a release reloads itself, so a Live open at release time closes and has to be started again. (live)
+
 - Seller post pictures now name "seller • dealership" (owner: a post of a dealer's car showed no name). Cause: the
   picture was made before the broker signing fix reached drevo.my, so a dealer's car found no seller and drew "?".
   Now on every cover and Story of the original look, the five white designs and the Showroom, Story and Card

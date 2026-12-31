@@ -52,7 +52,19 @@ const en = {
   customDeposit: 'Deposit in RM',
   other: 'Other',
   adjFin: 'Financing',
-  adjRebates: 'Rebates',
+  adjRebates: 'Offers',
+  giftsHead: ['Free', 'gifts'],
+  giftsH: 'Free gifts',
+  giftsAbout: 'About free gifts',
+  giftsHint: 'Tick what comes free with this car. Viewers see it under the car. Up to 8. Saved on this device.',
+  giftsOther: 'Other (shown on every car)',
+  giftsAll: 'Use for every variant',
+  giftsAllDone: 'Used for every variant',
+  offBrand: 'Brand',
+  offModel: 'Model',
+  offAbout: 'About offers',
+  offGifts: (n) => (n ? `Free gifts · ${n}` : 'Free gifts'),
+  giftsOtherPh: 'e.g. Proton merchandise',
   adjLook: 'Look',
   rateLabel: 'Interest rate',
   rateLocal: 'New Proton & Perodua',
@@ -65,7 +77,7 @@ const en = {
   endYes: 'End live',
   endKeep: 'Keep presenting',
   rebateEdit: 'Set the rebate for this car',
-  rebatesTitle: 'Rebates',
+  rebatesTitle: 'Rebate and gifts',
   rebatesHint: 'Pick a car, then type the rebate for each variant. Saved on this device until you change it.',
   rebatesHintDemo: 'Pick a car, then type the rebate for each variant.',
   rebateOne: 'Rebate',
@@ -351,7 +363,19 @@ const ms = {
   customDeposit: 'Deposit dalam RM',
   other: 'Lain',
   adjFin: 'Pembiayaan',
-  adjRebates: 'Rebat',
+  adjRebates: 'Tawaran',
+  giftsHead: ['Hadiah', 'percuma'],
+  giftsH: 'Hadiah percuma',
+  giftsAbout: 'Tentang hadiah percuma',
+  giftsHint: 'Tandakan hadiah untuk kereta ini. Penonton nampak di bawah kereta. Maksimum 8. Disimpan pada peranti ini.',
+  giftsOther: 'Lain-lain (pada semua kereta)',
+  giftsAll: 'Guna untuk semua varian',
+  giftsAllDone: 'Sudah guna untuk semua varian',
+  offBrand: 'Jenama',
+  offModel: 'Model',
+  offAbout: 'Tentang tawaran',
+  offGifts: (n) => (n ? `Hadiah percuma · ${n}` : 'Hadiah percuma'),
+  giftsOtherPh: 'cth. cenderamata Proton',
   adjLook: 'Rupa',
   rateLabel: 'Kadar faedah',
   rateLocal: 'Proton & Perodua baru',
@@ -364,7 +388,7 @@ const ms = {
   endYes: 'Tamat live',
   endKeep: 'Teruskan',
   rebateEdit: 'Tetapkan rebat kereta ini',
-  rebatesTitle: 'Rebat',
+  rebatesTitle: 'Rebat & hadiah',
   rebatesHint: 'Pilih kereta, kemudian taip rebat setiap varian. Disimpan pada peranti ini sehingga anda ubah.',
   rebatesHintDemo: 'Pilih kereta, kemudian taip rebat setiap varian.',
   rebateOne: 'Rebat',
@@ -699,8 +723,14 @@ export function saveLiveBio(on) {
 export const LIVE_DARK_KEY = 'xd_live_dark';
 // LIVE-CLASSIC-2: the Classic stage's background, dark (default) or light, per device.
 export const LIVE_CLASSIC_THEME_KEY = 'xd_live_classic_theme';
+// One dark / light switch for BOTH looks (owner, 2026-12-31: it did nothing on Drevo Live). Drevo Live
+// used to keep its own (xd_live_studio_light): read it once if this one was never set.
 export function initialClassicTheme() {
-  try { return window.localStorage.getItem(LIVE_CLASSIC_THEME_KEY) === 'light' ? 'light' : 'dark'; } catch { return 'dark'; }
+  try {
+    const v = window.localStorage.getItem(LIVE_CLASSIC_THEME_KEY);
+    if (v) return v === 'light' ? 'light' : 'dark';
+    return window.localStorage.getItem('xd_live_studio_light') === '1' ? 'light' : 'dark';
+  } catch { return 'dark'; }
 }
 export function saveClassicTheme(v) {
   try { window.localStorage.setItem(LIVE_CLASSIC_THEME_KEY, v === 'light' ? 'light' : 'dark'); } catch { /* storage blocked */ }
@@ -827,7 +857,7 @@ export const STUDIO_COPY = {
     rebateIn: (x) => `REBATE -RM ${x} INCLUDED`,
     specsH: 'SPECIFICATIONS', promoH: 'PROMOTION', promoTitle: 'This month', compareH: 'PAYMENT COMPARISON', compareTitle: 'Monthly by deposit',
     depCol: (d) => (d ? `${d}% DEPOSIT` : 'NO DEPOSIT'), compareNote: 'RM per month, reducing balance. The bank decides the final rate.',
-    rebateGift: 'Rebate, already in the price', offerGift: 'Free with this car', promoEmpty: 'No promotion set. Type the rebate in the controller, or your offer in Adjust > Look.',
+    rebateGift: 'Rebate, already in the price', offerGift: 'Free with this car', promoEmpty: 'No promotion set. Type the rebate in the controller, or tick free gifts.',
     specRows: { year: 'Year', mileage: 'Mileage', gearbox: 'Gearbox', fuel: 'Fuel', body: 'Body', colour: 'Colour', condition: 'Condition', adds: 'This variant adds' },
     docsH: 'LOAN DOCUMENTS',
     whatFits: 'WHAT FITS YOUR BUDGET', monthlyBudget: 'MONTHLY BUDGET', takeHome: 'TAKE-HOME PAY',
@@ -844,6 +874,7 @@ export const STUDIO_COPY = {
     commitLbl: 'Monthly commitments (PTPTN, loans, cards)', loanYears: 'Loan years', list: 'List', viewer: 'Viewer', viewerPh: '@viewer', nextViewer: 'Next viewer',
     typeAmount: 'Type an amount', fitAlmost: (f, n) => `${f} fit · ${n} almost`,
     feet: [['Audience Screen', 'Large & Clear Display'], ['Salesman Controller', 'Control Everything'], ['Seamless Live', 'Engage Your Audience']], tagline: 'Drive Your Sales Further', themeLight: 'Switch to light', themeDark: 'Switch to dark',
+    fig: { ins: 'Insurance', rate: 'Interest', reb: 'Rebate', gift: 'Free gifts', picked: (n) => `${n} picked` }, none: 'None', otherDep: 'Other',
     gearbox: 'gearbox', engine: 'engine', drive: 'drive',
   },
   ms: {
@@ -858,10 +889,11 @@ export const STUDIO_COPY = {
     showContact: 'Tunjuk contact saya', fullScreen: 'Skrin penuh',
     commitment: (y) => `KOMITMEN BULANAN • ${y} TAHUN`, yearsUp: (y) => `${y} TAHUN`, years: (y) => `${y} Tahun`,
     selected: 'PILIHAN', rateH: 'Kadar faedah', insH: 'Insurans (kereta ini)', wk: { price: 'Harga', ins: 'Insurans (angg.)', insTyped: 'Insurans', interest: 'Faedah', total: 'Jumlah bayar' }, estDeposit: 'ANGGARAN DEPOSIT', none: 'Tiada', perMonth: '/ bulan',
+    fig: { ins: 'Insurans', rate: 'Faedah', reb: 'Rebat', gift: 'Hadiah percuma', picked: (n) => `${n} dipilih` }, none: 'Tiada', otherDep: 'Lain',
     rebateIn: (x) => `REBAT -RM ${x} TERMASUK`,
     specsH: 'SPESIFIKASI', promoH: 'PROMOSI', promoTitle: 'Bulan ini', compareH: 'PERBANDINGAN BAYARAN', compareTitle: 'Bulanan ikut deposit',
     depCol: (d) => (d ? `DEPOSIT ${d}%` : 'TIADA DEPOSIT'), compareNote: 'RM sebulan, baki berkurangan. Bank yang tentukan kadar akhir.',
-    rebateGift: 'Rebat, sudah dalam harga', offerGift: 'Percuma dengan kereta ini', promoEmpty: 'Tiada promosi. Taip rebat di kawalan, atau tawaran anda di Adjust > Rupa.',
+    rebateGift: 'Rebat, sudah dalam harga', offerGift: 'Percuma dengan kereta ini', promoEmpty: 'Tiada promosi. Taip rebat di kawalan, atau tandakan hadiah percuma.',
     specRows: { year: 'Tahun', mileage: 'Mileage', gearbox: 'Gearbox', fuel: 'Bahan api', body: 'Jenis', colour: 'Warna', condition: 'Keadaan', adds: 'Varian ini tambah' },
     docsH: 'DOKUMEN PINJAMAN',
     whatFits: 'APA YANG MUAT BAJET ANDA', monthlyBudget: 'BAJET BULANAN', takeHome: 'GAJI BERSIH',
