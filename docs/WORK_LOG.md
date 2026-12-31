@@ -15,6 +15,14 @@ the chat notes and not checked against code.
   dealer's stock also get "Dealer cars only". The status tabs count what matched. Filtered on the device, no
   database change. Branch `feat/listings-search-filters`, #829 into staging, not merged when written. Build and
   `npm test` passed (the spreadsheet library was stubbed, its download host is blocked); screenshots on sample data.
+- Seller post pictures now name "seller • dealership" (owner: a post of a dealer's car showed no name). Cause: the
+  picture was made before the broker signing fix reached drevo.my, so a dealer's car found no seller and drew "?".
+  Now on every cover and Story of the original look, the five white designs and the Showroom, Story and Card
+  posters; a dealer's car names the broker and the dealer, a dealer's own car the dealership. The Showroom and Story
+  posters draw the seller's profile photo. The app's loan and moving posters do the same for dealer stock. The
+  2-photo slides are unchanged. No database change. Branch `fix/post-image-seller-dealer`, PR into staging, not
+  merged, not on drevo.my. Posted pictures change only after a release; `zernio-seller` needs a redeploy for the
+  original look to name the broker.
 - Live calculator, both looks, after the owner tested staging. Drevo Live: the contact card (photo, name,
   number) sits under the car name; the seller's insurance, interest, rebate and gifts are four boxes that open a
   pop-up with the box already focused, so nothing on the controller moves; the colour picker and promo screen

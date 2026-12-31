@@ -16,6 +16,7 @@ import { defaultEir } from '../../utils/financing';
 import { defaultDeposit, fmtRM, loanPosterNumbers, POSTER_COPY, POSTER_ERRORS, posterTitle } from '../../utils/loanPoster';
 import { fetchDataUrl, loadImg } from '../../utils/posterImage';
 import { useModalHistory } from '../../hooks/useModalHistory';
+import { signLine } from '../../utils/signLine';
 import { premiumDark as P } from '../../theme/tokens';
 import { drawMotionFrame, MOTION_H, MOTION_W, TEMPLATE_LEN } from './motionPoster';
 import { useTranslation } from 'react-i18next';
@@ -63,7 +64,7 @@ export default function MotionPosterSheet({ car, seller, onClose }) {
   const [rate, setRate] = useState(() => String(defaultEir(car))); // RATE-ONE: this car's starting rate
   const [headline, setHeadline] = useState(() => POSTER_COPY[readLang()].kicker);
   const [offer, setOffer] = useState('');
-  const [name, setName] = useState(() => String(seller?.full_name || '').trim());
+  const [name, setName] = useState(() => signLine(seller?.full_name, car?.isDealerStock ? car.dealerName : ''));
   const [imgs, setImgs] = useState(null);
   const [startAt, setStartAt] = useState(() => performance.now());
   const [fontsReady, setFontsReady] = useState(false);
