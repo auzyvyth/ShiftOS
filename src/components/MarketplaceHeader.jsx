@@ -197,12 +197,17 @@ export default function MarketplaceHeader({ hideAnnouncement = false, glass = fa
   // HEADER-GLASS: dark glass while an offer slide (HeroSlides data-dark) is under the bar, white
   // otherwise. A DOM attribute, not state: the 2s carousel must not re-render this header, because
   // MegaNav is redefined on every render and would drop keyboard focus.
+  // Connects: rootRef = the <header> below; reads HeroSlides' data-dark; the .mh-glass[data-ondark]
+  // styles read what is set here. set/removeAttribute, not toggleAttribute: some automated headless
+  // browsers lack it, and a throw in an effect takes down the whole page (error_logs, 2026-12-31).
   useEffect(() => {
     const el = rootRef.current;
     if (!glass || !el) return;
     const sync = () => {
       const hero = document.querySelector('.hh-top .hhs[data-dark="true"]');
-      el.toggleAttribute('data-ondark', !menuOpen && !searchOpen && !!hero && hero.getBoundingClientRect().bottom > 40);
+      const onDark = !menuOpen && !searchOpen && !!hero && hero.getBoundingClientRect().bottom > 40;
+      if (onDark) el.setAttribute('data-ondark', '');
+      else el.removeAttribute('data-ondark');
     };
     sync();
     const mo = new MutationObserver(sync);

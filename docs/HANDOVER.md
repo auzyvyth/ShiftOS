@@ -173,6 +173,10 @@ your branch ──PR──▶ staging ──(Vercel preview at the fixed staging
 `section_boundary` and the part's name. Only a crash outside every boundary shows the full crash screen
 (`src/main.jsx`). Wrap new parts the same way. A plain `renderX()` function needs `<Deferred>`.
 
+**A crash alert that may be a bot.** Before treating it as a buyer's problem, open the row in `error_logs` and
+read the stack and browser. A stack naming `<obscura:bootstrap>` is an automated headless browser that copies
+a Chrome user agent; old versions of it miss some standard page functions.
+
 **A bad website release.** Quickest: Vercel > Deployments > Instant Rollback (on the free Hobby plan it
 goes back ONE release only). Older: revert the release PR on GitHub and merge the revert.
 
