@@ -3461,6 +3461,7 @@ export default function SalesmanLite() {
         profile={profile}
         myListings={myListings}
         carStatsMap={carStatsMap}
+        carLikes={feedback.likes}
         isLockedCar={isLockedCar}
         shareTourCar={shareTourCar}
         filterStatus={filterStatus}
