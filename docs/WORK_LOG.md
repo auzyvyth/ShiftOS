@@ -10,6 +10,14 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- Drevo Live on phones: insurance, deposit and rebate are three boxes at the foot of the viewer screen; tap one,
+  type, done, without opening the controller. The car, monthly, years and the line under them moved up to make room,
+  the price line no longer repeats the deposit, and the rebate sticker sits beside a short variant name. The contact
+  card, when shown, now sits beside the model name instead of under it, so the car stays large (owner: "now the
+  car is small"). Desktop and Classic unchanged. No database change. Branch `claude/live-phone-quick-money`, PR into staging, not merged when
+  written, not on drevo.my. Checked in a browser preview of the real screen with sample data (preview files on branch
+  `preview-live-quick-money`, not part of the app); the app's build and the tests that need installed packages were
+  not run.
 - Seller post pictures now name "seller • dealership" (owner: a post of a dealer's car showed no name). Cause: the
   picture was made before the broker signing fix reached drevo.my, so a dealer's car found no seller and drew "?".
   Now on every cover and Story of the original look, the five white designs and the Showroom, Story and Card
