@@ -50,6 +50,7 @@ export default function MarketplaceFooter({ sellerOnly = false }) {
     {
       heading: t('shell.forBuyers'),
       links: [
+        { label: t('shell.newOffers'),        to: '/deals' },
         { label: t('shell.browseAllCars'),    to: '/showroom' },
         { label: t('shell.carsByBrand'), to: '/used-cars' },
         { label: t('shell.salesAdvisors'), to: '/sales-advisors' }, // SEO-HUBS
