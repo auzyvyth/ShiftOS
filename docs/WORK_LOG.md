@@ -10,6 +10,11 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- A release no longer closes a running Live screen (owner: "Do something about it"). The app's own reload after a
+  release now waits until the seller closes Live, its end report included (`src/utils/reloadAfterLive.js`). Takes
+  effect for pages that have already loaded this change: the release that ships it still reloads open pages. No
+  database change. `npm run test:livehold` and the older reload test pass; lint and build were not run (project
+  packages not installed), and it was not tried in a browser. PR into staging, not merged when written.
 - Variant comparison on Live (owner: a seller's viewers ask what the lowest variant does not have against the
   highest). Rebuilt from the owner's approved mockup: every variant of a model side by side in words, laid out like
   the marketplace compare page, only what differs first, features and engine tabs, white and soft dark screens.

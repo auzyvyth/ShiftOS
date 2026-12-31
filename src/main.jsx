@@ -20,6 +20,7 @@ import { captureRef } from '@/utils/refTracking';
 import { startEngagementWatch } from '@/utils/analytics';
 import '@/index.css';
 import { isChunkLoadError, hardReload, claimAutoReload } from './utils/chunkReload';
+import { holdWhileLive } from './utils/reloadAfterLive';
 
 // Before any page reads the saved car list (see src/utils/serverSeed.js).
 adoptServerSeed();
@@ -91,6 +92,8 @@ function watchReload(error) {
 }
 function reloadOnceForChunk() {
   if (reloadStarted) return true;
+  // LIVE-HOLD: a seller who is live keeps the screen; this runs again after they close it (utils/reloadAfterLive.js).
+  if (holdWhileLive(reloadOnceForChunk)) return true;
   if (navigator.onLine === false) {
     if (!reloadWhenOnline) {
       reloadWhenOnline = true;

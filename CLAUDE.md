@@ -2412,6 +2412,10 @@ subdomain only. Same build as `api/agent-card.js`; both need `api/_fonts` in `ve
 button on `SalesmanProfilePage.jsx` (every seller plan since 2026-10-18; Lite gets the BASIC presenter, see LIVE-BASIC). One car per screen, "#N", price, and a monthly
 table (deposit rows x 5/7/9 years) from `financing.js` — the calculation poster,
 generated. The default cell equals `calcMonthly`, so it matches the card.
+- **A release never closes a Live (LIVE-HOLD, owner 2026-12-31):** the app's own reload after a release
+  (`reloadOnceForChunk` in `main.jsx`) waits while `isLiveOpen()`, and runs after the seller closes Live
+  (`src/utils/reloadAfterLive.js`, `npm run test:livehold`). So the Live screen must not `import()` code
+  after it opens: the old file is gone once a release is out. Database changes during a live still wait.
 - **Contact (name + phone) is OFF by default, shown only on the seller's tap, per live**
   (owner, 2026-10-04: top-bar contact button). The box itself is NOT tappable (owner,
   2026-10-22: tapping it hid it mid-live); the top-bar button is the one switch. TikTok can strike a
