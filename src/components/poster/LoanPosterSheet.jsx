@@ -27,6 +27,7 @@ import {
   POSTER_STYLES, CUTOUT_STYLES, PALETTES, styleOf, photosOf, styleAvailable, ribbonsFor, RIBBON_TEXT, styleLocked, paletteLocked,
 } from '../../utils/posterStyles';
 import { useModalHistory } from '../../hooks/useModalHistory';
+import { signLine } from '../../utils/signLine';
 import { premiumDark as P } from '../../theme/tokens';
 import { useTranslation } from 'react-i18next';
 import { savedRebates } from '../../utils/liveMaths';
@@ -112,6 +113,11 @@ export default function LoanPosterSheet({ car, cars, seller, onClose, onUpgrade,
   const cutNow = canCut && useCut && cut ? cut : null;
   const lockedNow = styleLocked(activeStyle, unlimited) || (activeStyle === 'showroom' && paletteLocked(palette, unlimited));
   const pageUrl = seller?.slug ? `${SITE_URL}/s/${seller.slug}` : null;
+  // A dealer's car on a broker's page is signed "seller • dealership" (POST-SIGN).
+  const signer = useMemo(
+    () => (car?.isDealerStock && seller ? { ...seller, full_name: signLine(seller.full_name, car.dealerName) } : seller),
+    [seller, car?.isDealerStock, car?.dealerName],
+  );
 
   useEffect(() => {
     document.body.style.overflow = 'hidden';
@@ -149,11 +155,11 @@ export default function LoanPosterSheet({ car, cars, seller, onClose, onUpgrade,
   useEffect(() => {
     if (count > 1 || !numbers.ok || !previewRef.current) return undefined;
     const id = setTimeout(() => {
-      renderPoster(previewRef.current, { cutout: cutNow, style: activeStyle, palette, ribbon, car, seller, numbers, lang, pageUrl, preview: true, dpr: 1 })
+      renderPoster(previewRef.current, { cutout: cutNow, style: activeStyle, palette, ribbon, car, seller: signer, numbers, lang, pageUrl, preview: true, dpr: 1 })
         .catch((e) => console.error('loan poster preview', e));
     }, 180);
     return () => clearTimeout(id);
-  }, [numbers, lang, car, seller, pageUrl, activeStyle, palette, ribbon, cutNow, count]); // count: the canvas is new after a combo
+  }, [numbers, lang, car, signer, pageUrl, activeStyle, palette, ribbon, cutNow, count]); // count: the canvas is new after a combo
 
   const left = quota && !quota.unlimited ? Math.max(0, (quota.limit || LITE_POSTERS_PER_MONTH) - (quota.used || 0)) : null;
 
@@ -168,7 +174,7 @@ export default function LoanPosterSheet({ car, cars, seller, onClose, onUpgrade,
     if (!data.reused && quota && !quota.unlimited) setQuota((q) => ({ ...q, used: (q?.used || 0) + 1 }));
     const canvas = document.createElement('canvas');
     // Same function, same inputs as the preview: the file is what was shown.
-    await renderPoster(canvas, { cutout: cutNow, style: activeStyle, palette, ribbon, car, seller, numbers, lang, pageUrl, preview: false, dpr: 2 });
+    await renderPoster(canvas, { cutout: cutNow, style: activeStyle, palette, ribbon, car, seller: signer, numbers, lang, pageUrl, preview: false, dpr: 2 });
     const blob = await posterBlob(canvas);
     return blob ? new File([blob], fileName(car, activeStyle), { type: 'image/jpeg' }) : null;
   };
