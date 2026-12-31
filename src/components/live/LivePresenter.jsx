@@ -2644,6 +2644,19 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp.lp-cl.lp-desk .lp-privacy { font-size: 18px; }
         .lp.lp-cl.lp-desk .lp-docs .lp-note { font-size: 15px; }
 
+        /* The end-of-Live report in the same look (owner, 2026-12-31: on the dark stage the heading
+           could not be read and the cards glared white). Both looks end on this screen. */
+        .lp.lp-cl .lp-report h2 { color: var(--c-ink); }
+        .lp.lp-cl .lp-report .lp-card { background: var(--c-panel); border: 1px solid var(--c-pline); box-shadow: none; color: var(--c-ink); }
+        .lp.lp-cl .lp-report .lp-tile b { color: var(--c-ink); }
+        .lp.lp-cl .lp-report .lp-tile span { color: var(--c-ink); opacity: .8; }
+        .lp.lp-cl .lp-report .lp-note b { color: var(--c-ink); }
+        .lp.lp-cl .lp-report .lp-copy { background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); border: 1.5px solid var(--lp-a); color: var(--c-ink); }
+        .lp.lp-cl .lp-report .lp-saved-row { border-top-color: var(--c-rule); }
+        .lp .lp-err, .lp .lp-confirm-card p.lp-err, .lp.lp-cl .lp-report .lp-tile span.lp-err { color: #b91c1c; opacity: 1; }
+        .lp.lp-th-dark .lp-err, .lp.lp-th-dark .lp-confirm-card p.lp-err, .lp.lp-cl-dark .lp-report .lp-tile span.lp-err { color: #f87171; }
+        .lp.lp-th-dark .lp-lq-x { color: #d1d5db; }
+
         /* ── Offers tab: brand, model, then each variant (owner, 2026-12-31). ── */
         .lp-off-h { display: flex; align-items: center; gap: 8px; margin: 4px 0 2px; font-size: 12px; color: #4b5563; }
         .lp-off-i { width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 1px solid currentColor; background: none; color: inherit; font-size: 12px; font-weight: 700; display: grid; place-items: center; cursor: pointer; }
@@ -3914,7 +3927,7 @@ function LiveSavedList({ saved, t, lang, me }) {
               )}
               {path && <a className="lp-copy lp-copy-ghost" href={path}>{t.savedOpen}</a>}
             </div>
-            {err === v.id && <span style={{ color: '#b91c1c' }}>{t.savedQuoteFail}</span>}
+            {err === v.id && <span className="lp-err">{t.savedQuoteFail}</span>}
             {m?.manual && (
               <>
                 <span>{t.savedQuoteManual}</span>

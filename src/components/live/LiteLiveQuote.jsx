@@ -116,7 +116,7 @@ export function LiteQuoteSheet({ entry, lang, me, allowance, onUsed, onClose, on
             </p>
             <p className="lp-lead-tip">{tr('leadNote')}</p>
             <p className="lp-lead-tip">{tr('left', { left, limit })}</p>
-            {err === 'fail' && <p className="lp-lead-tip" style={{ color: '#b91c1c' }}>{tr('fail')}</p>}
+            {err === 'fail' && <p className="lp-lead-tip lp-err">{tr('fail')}</p>}
             <div className="lp-confirm-btns">
               <button type="button" className="lp-confirm-end" onClick={onClose}>{tr('cancel')}</button>
               <button type="submit" className="lp-confirm-keep" disabled={!args || busy || !named}>{busy ? tr('busy') : tr('make')}</button>
