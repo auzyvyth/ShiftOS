@@ -366,6 +366,7 @@ export default function FiltersPanel({ isMarketplace, draft, setDraftParam, pric
   // where the panel's own scroller was, show the list from its top, and put the buyer back.
   // Only an element with its own overflow scroller is touched, never the page itself.
   const rootRef = useRef(null);
+  const yearToRef = useRef(null); // picking "From" opens "To" (Select `thenOpen`)
   const scrollMem = useRef(null);
   const openView = (v) => {
     let el = rootRef.current?.parentElement;
@@ -425,7 +426,8 @@ export default function FiltersPanel({ isMarketplace, draft, setDraftParam, pric
     <label style={{ flex: 1, minWidth: 0, position: 'relative', background: 'var(--fp-row)', borderRadius: '12px', padding: '8px 12px' }}>
       <span style={{ display: 'block', fontSize: '11.5px', color: 'var(--fp-muted)' }}>{label}</span>
       <span style={{ display: 'block', fontSize: '15px', fontWeight: 600, color: 'var(--fp-text)' }}>{d[key] || t('lst.f.any')}</span>
-      <Select aria-label={key === 'year_from' ? t('lst.f.yearFrom') : t('lst.f.yearTo')} value={d[key] || ''} onChange={(e) => setDraftParam(key, e.target.value)}
+      <Select ref={key === 'year_to' ? yearToRef : null} thenOpen={key === 'year_from' ? yearToRef : undefined}
+        aria-label={key === 'year_from' ? t('lst.f.yearFrom') : t('lst.f.yearTo')} value={d[key] || ''} onChange={(e) => setDraftParam(key, e.target.value)}
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', fontSize: '16px' }}>
         <option value="">{t('lst.f.any')}</option>
         {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}

@@ -1,6 +1,8 @@
 // The five filter chips + "More" under the /showroom search (marketplace only). Each chip opens a
 // PopupPanel (under the chip; a bottom sheet on a phone) and writes its value straight into the
 // link through `onApply(patch)`. "More" opens the full FiltersPanel drawer. Reads no table.
+// Year and Price open on the low end and move to the high end by themselves (rules in
+// utils/rangePick.js).
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tag, CalendarDays, Banknote, CircleCheck, Sun, ChevronDown, ChevronLeft, Check, SlidersHorizontal } from 'lucide-react';
@@ -9,6 +11,7 @@ import { useDeferredPick } from '../../popups/useDeferredPick';
 import { CAR_DATA } from '../../../data/carData';
 import { BRANDS, YEARS, CONDITION_OPTIONS } from '../../../config/marketplaceConfig';
 import { PRICE_STEPS_FINE, priceStepLabel } from '../../../utils/priceSteps';
+import { rangePick } from '../../../utils/rangePick';
 
 function Opt({ on, onClick, children }) {
   return (
@@ -32,7 +35,7 @@ function Chip({ icon: Icon, label, value, set, width, children }) {
         <ChevronDown size={17} className="shr-chip-car" aria-hidden="true" />
       </button>
       <PopupPanel open={open} anchorRef={ref} title={label} width={width} onDismiss={() => setOpen(false)}>
-        {children(done)}
+        {children(done, later)}
       </PopupPanel>
     </>
   );
@@ -72,18 +75,29 @@ function BrandModel({ filters, done, onApply }) {
   );
 }
 
-// Two ends of a range (years, prices): a switch on top, one list under it.
-function Range({ ends, done }) {
-  const [i, setI] = useState(0);
-  const end = ends[i];
+// Two ends of a range (years, prices): a switch on top, one list under it. A pick on the low end
+// is held (`hold`) and the list moves to the high end; the pick there closes the popup. Closing it
+// any other way still applies what was held, so a minimum on its own is never lost.
+function Range({ lo, hi, sameOk, hold, done, onApply }) {
+  const [side, setSide] = useState('lo');
+  const [values, setValues] = useState({ lo: lo.value, hi: hi.value });
+  const ends = { lo, hi };
+  const pick = (v) => {
+    const next = rangePick(values, side, v, { sameOk });
+    const patch = {};
+    ['lo', 'hi'].forEach((k) => { if (String(next[k] || '') !== String(ends[k].value || '')) patch[ends[k].key] = next[k]; });
+    const run = () => { if (Object.keys(patch).length) onApply(patch); };
+    setValues(next);
+    if (side === 'lo') { hold(run); setSide('hi'); } else done(run);
+  };
   return (
     <>
       <div className="shr-ends">
-        {ends.map((e, n) => <button key={e.label} type="button" aria-pressed={i === n} onClick={() => setI(n)}>{e.label}</button>)}
+        {['lo', 'hi'].map((k) => <button key={k} type="button" aria-pressed={side === k} onClick={() => setSide(k)}>{ends[k].label}</button>)}
       </div>
-      <div className="pp-list" role="listbox" key={i}>
-        {end.options.map(([v, label]) => (
-          <Opt key={v} on={String(end.value || '') === String(v)} onClick={() => done(() => end.apply(v))}>{label}</Opt>
+      <div className="pp-list" role="listbox" key={side}>
+        {ends[side].options.map(([v, label]) => (
+          <Opt key={v} on={String(values[side] || '') === String(v)} onClick={() => pick(v)}>{label}</Opt>
         ))}
       </div>
     </>
@@ -99,6 +113,8 @@ export default function FilterChips({ filters, onApply, onMore, moreCount }) {
   const cond = condition === 'recon' ? t('lst.f.recon') : condition === 'used' ? t('lst.f.used') : t('shr.anyCondition');
   const conds = [['', t('shr.anyCondition')], ...CONDITION_OPTIONS.map((c) => [c.value, c.value === 'recon' ? t('lst.f.recon') : t('lst.f.used')])];
   const gears = [['', t('shr.anyGear')], ['Auto', t('lst.f.automatic')], ['Manual', t('lst.f.manual')]];
+  const yearOptions = [['', t('shr.anyYear')], ...YEARS.map((y) => [y, y])];
+  const priceOptions = PRICE_STEPS_FINE.filter((s) => s.value).map((s) => [s.value, s.label]);
   const list = (options, value, key, done) => (
     <div className="pp-list" role="listbox">
       {options.map(([v, label]) => <Opt key={v} on={(value || '') === v} onClick={() => done(() => onApply({ [key]: v }))}>{label}</Opt>)}
@@ -110,16 +126,14 @@ export default function FilterChips({ filters, onApply, onMore, moreCount }) {
         {(done) => <BrandModel filters={filters} done={done} onApply={onApply} />}
       </Chip>
       <Chip icon={CalendarDays} label={t('shr.year')} value={years} set={!!(yearFrom || yearTo)} width={250}>
-        {(done) => <Range done={done} ends={[
-          { label: t('lst.f.from'), value: yearFrom, options: [['', t('shr.anyYear')], ...YEARS.map((y) => [y, y])], apply: (v) => onApply({ year_from: v, ...(v && yearTo && v > yearTo ? { year_to: '' } : null) }) },
-          { label: t('lst.f.to'), value: yearTo, options: [['', t('shr.anyYear')], ...YEARS.map((y) => [y, y])], apply: (v) => onApply({ year_to: v, ...(v && yearFrom && v < yearFrom ? { year_from: '' } : null) }) },
-        ]} />}
+        {(done, hold) => <Range done={done} hold={hold} onApply={onApply} sameOk
+          lo={{ key: 'year_from', label: t('lst.f.from'), value: yearFrom, options: yearOptions }}
+          hi={{ key: 'year_to', label: t('lst.f.to'), value: yearTo, options: yearOptions }} />}
       </Chip>
       <Chip icon={Banknote} label={t('shr.priceRange')} value={price} set={!!(minPrice || maxPrice)} width={250}>
-        {(done) => <Range done={done} ends={[
-          { label: t('lst.f.min'), value: minPrice, options: [['', t('lst.f.noMin')], ...PRICE_STEPS_FINE.filter((s) => s.value).map((s) => [s.value, s.label])], apply: (v) => onApply({ min_price: v, ...(v && maxPrice && Number(v) >= maxPrice ? { max_price: '' } : null) }) },
-          { label: t('lst.f.max'), value: maxPrice, options: [['', t('lst.f.noMax')], ...PRICE_STEPS_FINE.filter((s) => s.value).map((s) => [s.value, s.label])], apply: (v) => onApply({ max_price: v, ...(v && minPrice && Number(v) <= minPrice ? { min_price: '' } : null) }) },
-        ]} />}
+        {(done, hold) => <Range done={done} hold={hold} onApply={onApply}
+          lo={{ key: 'min_price', label: t('lst.f.min'), value: minPrice, options: [['', t('lst.f.noMin')], ...priceOptions] }}
+          hi={{ key: 'max_price', label: t('lst.f.max'), value: maxPrice, options: [['', t('lst.f.noMax')], ...priceOptions] }} />}
       </Chip>
       <Chip icon={CircleCheck} label={t('lst.f.condition')} value={cond} set={!!condition} width={230}>
         {(done) => list(conds, condition, 'condition', done)}
