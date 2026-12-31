@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>test</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="components/popups/popups.css">
+<style>
+:root{--xd-font-body:'Outfit',system-ui,sans-serif}
+/* the parts of Tailwind's preflight the app runs with */
+*,*::before,*::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}
+html{line-height:1.5;font-family:var(--xd-font-body)}
+body{margin:0;line-height:inherit}
+h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}
+blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{margin:0}
+ol,ul,menu{list-style:none;margin:0;padding:0}
+button,input,optgroup,select,textarea{font-family:inherit;font-size:100%;font-weight:inherit;line-height:inherit;color:inherit;margin:0;padding:0}
+button,[type='button'],[type='submit']{background-color:transparent;background-image:none;cursor:pointer}
+table{text-indent:0;border-color:inherit;border-collapse:collapse}
+img,svg,video,canvas{display:block;vertical-align:middle}
+img,video{max-width:100%;height:auto}
+a{color:inherit;text-decoration:inherit}
+</style>
+<script type="importmap">{"imports":{
+"react":"https://esm.sh/react@18.3.1",
+"react/jsx-runtime":"https://esm.sh/react@18.3.1/jsx-runtime",
+"react-dom":"https://esm.sh/react-dom@18.3.1?external=react",
+"react-dom/client":"https://esm.sh/react-dom@18.3.1/client?external=react",
+"lucide-react":"https://esm.sh/lucide-react@0.469.0?external=react",
+"qrcode":"https://esm.sh/qrcode@1.5.4",
+"react-i18next":"./i18n-stub.js","i18next":"./i18n-stub.js",
+"sonner":"./misc-stub.js","react-router-dom":"./misc-stub.js"
+}}</script>
+</head><body><div id="root"></div><pre id="err" style="position:fixed;z-index:99999;left:0;bottom:0;margin:0;background:#fff;color:#b00;font-size:12px;max-width:100%;white-space:pre-wrap"></pre>
+<script>
+const q = new URLSearchParams(location.search);
+localStorage.clear();
+localStorage.setItem('xd_live_classic_theme', q.get('theme') || 'dark');
+const E = (m) => { document.getElementById('err').textContent += m + '\n'; };
+addEventListener('error', (e) => E(e.message + ' ' + (e.filename || '') + ':' + e.lineno));
+addEventListener('unhandledrejection', (e) => E('promise: ' + (e.reason?.message || e.reason)));
+const ce = console.error; console.error = (...a) => { ce(...a); E(a.map(String).join(' ').slice(0, 300)); };
+</script>
+<script type="module">
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import LivePresenter from './components/live/LivePresenter.js';
+const img = ['car.png'];
+const listings = [
+  { id: 'c1', year: 2026, brand: 'Proton', model: 'e.MAS 5', selling_price: 59800, images: img, condition: 'new', is_model_card: true, transmission: 'Auto' },
+  { id: 'c2', year: 2021, brand: 'Honda', model: 'City', variant: '1.5 V', mileage: 38000, transmission: 'Auto', selling_price: 72800, images: img, condition: 'used' },
+  { id: 'c3', year: 2023, brand: 'Perodua', model: 'Myvi', variant: '1.5 AV', mileage: 21000, transmission: 'Auto', selling_price: 52800, images: img, condition: 'used' },
+  { id: 'c4', year: 2022, brand: 'Toyota', model: 'Vios', variant: '1.5 G', mileage: 30000, transmission: 'Auto', selling_price: 76800, images: img, condition: 'used' },
+];
+createRoot(document.getElementById('root')).render(
+  React.createElement(LivePresenter, { listings, slug: 'demo', sellerId: 'seller1', sellerName: 'Nama Anda', sellerPhone: '60123456789', onClose: () => {}, initialLang: 'ms', officialNew: true }),
+);
+</script></body></html>

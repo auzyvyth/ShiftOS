@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>phone</title>
+<body style="margin:0;background:#777">
+<script>
+const q=new URLSearchParams(location.search);
+const f=document.createElement('iframe');
+f.src='index.html?theme='+(q.get('theme')||'dark');
+f.style.cssText='border:0;display:block;width:'+(q.get('w')||390)+'px;height:'+(q.get('h')||780)+'px';
+document.body.appendChild(f);
+</script>
