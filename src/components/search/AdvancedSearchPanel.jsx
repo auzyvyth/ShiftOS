@@ -46,15 +46,15 @@ function Field({ label, half, children }) {
   );
 }
 
-function Pick({ label, value, onChange, disabled, any, options }) {
+const Pick = React.forwardRef(function Pick({ label, value, onChange, disabled, any, options, thenOpen }, ref) {
   return (
-    <Select className={`as-select${value ? ' is-set' : ''}`} value={value || ''} onChange={(e) => onChange(e.target.value)}
+    <Select ref={ref} thenOpen={thenOpen} className={`as-select${value ? ' is-set' : ''}`} value={value || ''} onChange={(e) => onChange(e.target.value)}
       disabled={disabled} aria-label={label} title={label}>
       <option value="">{any}</option>
       {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
     </Select>
   );
-}
+});
 
 function Segmented({ label, value, onChange, options, disabled }) {
   return (
@@ -74,6 +74,9 @@ export default function AdvancedSearchPanel({ open, onClose, variant = 'modal', 
   const [top, setTop] = useState(0);
   const [q, setQ] = useState(text);
   const panel = useRef(null);
+  // A pick on the low end opens the high end's list (Select `thenOpen`).
+  const maxPriceRef = useRef(null);
+  const yearToRef = useRef(null);
   const hasDrive = useHasDrive(open);
   useModalHistory(!!open, onClose);
 
@@ -212,14 +215,14 @@ export default function AdvancedSearchPanel({ open, onClose, variant = 'modal', 
               <h3>{t('asx.budget')}</h3>
               <Field label={t('asx.price')}>
                 <div className="as-pair">
-                  <Pick label={t('asx.minPrice')} value={d.min_price} onChange={(v) => set('min_price', v)} any={t('asx.min')} options={prices} />
-                  <Pick label={t('asx.maxPrice')} value={d.max_price} onChange={(v) => set('max_price', v)} any={t('asx.max')} options={prices} />
+                  <Pick label={t('asx.minPrice')} value={d.min_price} thenOpen={maxPriceRef} onChange={(v) => set('min_price', v)} any={t('asx.min')} options={prices} />
+                  <Pick ref={maxPriceRef} label={t('asx.maxPrice')} value={d.max_price} onChange={(v) => set('max_price', v)} any={t('asx.max')} options={prices} />
                 </div>
               </Field>
               <Field label={t('asx.year')}>
                 <div className="as-pair">
-                  <Pick label={t('asx.yearFrom')} value={d.year_from} onChange={(v) => set('year_from', v)} any={t('asx.from')} options={years} />
-                  <Pick label={t('asx.yearTo')} value={d.year_to} onChange={(v) => set('year_to', v)} any={t('asx.to')} options={years} />
+                  <Pick label={t('asx.yearFrom')} value={d.year_from} thenOpen={yearToRef} onChange={(v) => set('year_from', v)} any={t('asx.from')} options={years} />
+                  <Pick ref={yearToRef} label={t('asx.yearTo')} value={d.year_to} onChange={(v) => set('year_to', v)} any={t('asx.to')} options={years} />
                 </div>
               </Field>
               <Field label={t('asx.mileage')} half>

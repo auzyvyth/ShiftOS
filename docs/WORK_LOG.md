@@ -10,6 +10,12 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- Range pickers move from the low end to the high end by themselves (owner). The `/showroom` Year and Price chips
+  open on From / Min; a pick switches to To / Max in the same popup, and closing it there keeps the minimum. In the
+  two-field versions (advanced search price and year, listing filters year, Find me custom years) a pick in the
+  first field opens the second list. The phone price wheels and the desktop price slider already show both ends.
+  No database change. Branch `claude/range-picker-auto-max`, PR into staging, not merged when written. The range
+  rule has a test (`npm run test:rangepick`); the app was not built or opened in a browser.
 - Listings cards show what Drevo counted (owner: the counts were half done): views, WhatsApp taps (was labelled
   "enquiries") and saves over 30 days; dealer stock cards now show the visits that came through the seller's own
   link; sellers who post through Drevo also see their posts' views, likes and comments per car. The "No views in
