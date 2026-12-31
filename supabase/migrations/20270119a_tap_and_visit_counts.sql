@@ -6,7 +6,7 @@
 --    the seller's page name. A car opened from the marketplace, Google or a plain link carries none,
 --    so those visits were missing. It now also counts name-less events on the caller's OWN cars.
 --    Events are read, not rewritten, so past visits appear too. Same output, same caller rule.
--- NOT APPLIED: 00:00-09:00 MYT, nobody live. The app works with or without it.
+-- APPLIED 2026-12-31 ~17:45 MYT on the owner's order ("Run all migrations now"), nobody live.
 begin;
 
 alter table public.analytics_events drop constraint if exists analytics_events_event_type_check;

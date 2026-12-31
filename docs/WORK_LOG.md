@@ -14,6 +14,13 @@ the chat notes and not checked against code.
   nudge `src/utils/keepOnScreen.js` (`npm run test:keeponscreen`), also put on the other menus pinned to one side:
   dashboard and panel bells, the dashboard status and assign menus, the "i" tip, the Studio's duplicate/lock/delete
   bar. The auction-grade tip on the older car card was cut off by the card and now shows. Staging only.
+- Evening release live: everything on staging up to the sweep below (#841: showroom, listings search, public profile
+  steps, variant comparison, Apex fixes). Lint, tests and build passed; nobody was live. `zernio-seller` redeployed
+  from the released commit. The offer precaution line (#842, #843) reached staging after the release cut: NOT live.
+- Migrations `20270119a_tap_and_visit_counts` and `20270120a_car_taps_without_views` run about 17:45 on the owner's
+  order, outside the usual window, nobody live. Checked: the new tap type is allowed, both functions run and are
+  closed to signed-out visitors. `20270121a_offers_grace` still NOT run: it goes out with the precaution line.
+
 - Offer precaution line (owner: keep the year-end offers and tell visitors to confirm with the seller). Every place a
   seller's rebate or gifts show to a visitor now carries a line: deals pages and their crawler copy, the home hero
   slide, car page, model page, seller page. Offers ending 31 Dec stay listed through 7 Jan 2027 with the dated wording;
