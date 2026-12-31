@@ -17,6 +17,7 @@ import { sellerWaUrl } from '../../utils/sellerWhatsApp';
 import { listingMessage, sellerCarLink, sellerPageLink } from '../../utils/drevoLink';
 import { trackEvent } from '../../utils/analytics';
 import { giftLabel } from './offerIcons';
+import OfferNote from './OfferNote';
 import ContactGate from '../ContactGate';
 import Select from '../popups/Select';
 
@@ -49,6 +50,9 @@ export default function AdvisorSheet({ brand, model, variant, price, variantId, 
   const offerOf = (a) => (a.card_id ? offers.get(String(a.card_id)) || null : null);
   const list = sortAdvisors(advisors, offerOf, state, variantId);
   const name = `${brand} ${model}`;
+  // OFFER-NOTE: every list that shows a rebate or gifts says it may have expired (the earliest end date words it).
+  const firstEnd = list.map((a) => offerOf(a)?.until).filter(Boolean).sort()[0] || null;
+  const anyOffer = list.some((a) => offerOf(a));
 
   const waFor = (a) => (a.has_whatsapp
     ? sellerWaUrl({
@@ -95,6 +99,7 @@ export default function AdvisorSheet({ brand, model, variant, price, variantId, 
               </label>
               {advisors === null && <p className="adv-msg">{t('advs.loading')}</p>}
               {advisors !== null && !list.length && <p className="adv-msg">{failed ? t('advs.fail') : t('advs.none')}</p>}
+              {anyOffer && <OfferNote until={firstEnd} lang={i18n.language} many style={{ margin: '0 0 10px' }} />}
               {list.map((a) => {
                 const o = offerOf(a);
                 const rebate = o ? rebateFor(o, variantId) : 0;
