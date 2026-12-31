@@ -323,7 +323,7 @@ export const CD_CSS = `
 .lp.lp-cl.lp-cd .lp-report .lp-tiles .lp-tile b { font-size: 56px; }
 .lp.lp-cl.lp-cd .lp-report .lp-tiles .lp-tile span { font-size: 16px; }
 .lp.lp-cl.lp-cd .lp-report .lp-tile span { font-size: 15px; }
-.lp.lp-cl.lp-cd .lp-report > .lp-next { grid-column: 2; justify-self: end; width: 180px; height: 52px; font-size: 18px; }
+.lp.lp-cl.lp-cd .lp-report > .lp-next { grid-column: 1 / -1; justify-self: end; width: 180px; height: 52px; font-size: 18px; }
 
 /* Documents. */
 .lp.lp-cl.lp-cd .cd-docs .lp-docs { padding: 0; }
