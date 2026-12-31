@@ -3,7 +3,8 @@
  * linked to a dealer. Tabs live partly here and partly in src/pages/salesmanPremium/ (Listings, Quote,
  * Analytics, Sold customers) and src/components/premium/, src/components/salesman/.
  * Reads/writes: leads, lead_activities, appointments, car_listings, salesman_listings, loan_checks,
- *   loan_applications, customers, deal_products, dealer_products, salesman_notifications, profiles.
+ *   loan_applications, customers, deal_products, dealer_products, salesman_notifications, profiles;
+ *   analytics_events (utils/pageVisits.js, utils/pageTaps.js).
  * DB functions: update_listing_status, close_deal_at_price, set_my_pinned_listings, redeem_invite /
  *   use_dealer_invite, get_salesman_analytics and other get_salesman_* stats, AI quota.
  * Server: /api/booking; edge functions ai-proxy, send-telegram, delete-account.
@@ -88,6 +89,7 @@ import "../theme/proSkin.css";
 import "../theme/drawerAnim.css";
 import ProSidebar from "../components/pro/ProSidebar";
 import { pageVisits30 } from "../utils/pageVisits";
+import { pageTaps30 } from "../utils/pageTaps";
 import SectionBoundary, { Deferred } from "../components/SectionBoundary";
 import { buildListingFacts } from "../utils/listingCopy";
 import { copyListingCaption } from "../utils/copyListingCaption";
@@ -1959,7 +1961,11 @@ export default function SalesmanPremium() {
  const mpVisitsReq = pageVisits30(supabase, profileData.slug).then((n) => {
  if (n !== null) setMinipageStats((prev) => ({ ...prev, visits30: n }));
  });
- Promise.allSettled([mpStatsReq, mpDailyReq, mpVisitsReq]).then(trafficDone);
+ // Taps with no car (the seller page's own buttons): the per-car rows miss them.
+ const pageTapsReq = pageTaps30(supabase, profileData.slug).then((p) => {
+ if (p) setMinipageStats((prev) => ({ ...prev, pageTaps: p }));
+ });
+ Promise.allSettled([mpStatsReq, mpDailyReq, mpVisitsReq, pageTapsReq]).then(trafficDone);
  } else {
  trafficDone();
  }

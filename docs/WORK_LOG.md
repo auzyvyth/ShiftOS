@@ -10,6 +10,11 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- Tap counting fixes (PR #824) merged into staging, with a second fix (owner: "Do both"): the Apex visits chart and
+  "by platform" missed visits to the seller's own cars when the link carried no page name (marketplace, Google,
+  plain links). `get_seller_pro_traffic()` now counts them too, past ones included. Both database changes are in
+  one file, `20270119a_tap_and_visit_counts.sql` (renamed from the 30 Dec file), NOT applied yet: after midnight.
+  Checked with a read-only query and the unit tests; the screens were not looked at.
 - Range pickers move from the low end to the high end by themselves (owner). The `/showroom` Year and Price chips
   open on From / Min; a pick switches to To / Max in the same popup, and closing it there keeps the minimum. In the
   two-field versions (advanced search price and year, listing filters year, Find me custom years) a pick in the
@@ -68,6 +73,13 @@ the chat notes and not checked against code.
 
 ## 30 Dec 2026
 
+- WhatsApp taps that were not being counted, two fixes (owner: "Fix both"; PR #824 into staging, to be merged after
+  tonight's release): (1) Spark and Drive "WhatsApp taps" only counted taps about one car, so the seller page's
+  own buttons never showed. The dashboards now add them (`src/utils/pageTaps.js`, no database change); Spark
+  shows "30 days" instead of the tap rate when such taps are in the number, and a seller with taps but no lead
+  yet now sees the tiles. (2) The WhatsApp button on `/for-salesmen` inside TikTok, Instagram and Facebook sent
+  a tap type the server refused. Migration `20270119a` written, NOT applied. Tests pass; the site build and the
+  screens were not run or looked at.
 - Cleaner Drevo Live (owner approved the mockup: "Build it"): the viewer screen keeps the car, rebate,
   gifts, monthly and years; price, deposit and total sit on one line with interest and insurance behind an
   (i). The LIVE, DREVO and "selected" labels, the four coloured boxes, the deposit and rebate bar with its
