@@ -10,6 +10,10 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- Home page crash alert ("toggleAttribute is not a function"): traced to an automated headless browser that lacks
+  that standard function, not to a visitor on a normal browser and not to the day's releases (the line shipped with
+  #818). The header now sets and removes the attribute instead. No database change. Branch
+  `fix/header-toggle-attribute`, PR into staging, not merged when written, not on drevo.my.
 - Search and filters on the seller Listings tab (Spark, Drive, Apex): one search field (brand, model, year, plate,
   colour) and a Filters panel (brand, year from, price range, transmission). Drive and Apex sellers who work a
   dealer's stock also get "Dealer cars only". The status tabs count what matched. Filtered on the device, no
