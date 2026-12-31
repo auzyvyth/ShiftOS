@@ -28,8 +28,9 @@ assert.equal(on31[1].rebate, 7000);
 assert.equal(on31[1].oneEndDate, false);
 assert.deepEqual(on31[1].gifts, ["tint", "mats", "fuel"]);
 
-// Ended offers drop off by themselves.
-const on1 = buildSlides(hero, offers, "2027-01-01");
+// OFFER-NOTE: the 31 Dec offers stay through 7 Jan (with the precaution line), then drop off.
+assert.equal(buildSlides(hero, offers, "2027-01-01").length, 2);
+const on1 = buildSlides(hero, offers, "2027-01-08");
 assert.equal(on1.length, 1);
 assert.equal(on1[0].kind, "brand");
 assert.equal(on1[0].rows.length, 1);
