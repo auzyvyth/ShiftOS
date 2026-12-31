@@ -12,10 +12,13 @@ import HandoverPhotosCard from './HandoverPhotosCard';
 import PagePreviewFrame from './PagePreviewFrame';
 import ReconTopPicker from './ReconTopPicker';
 import { useTranslation } from 'react-i18next';
+import { StepHead, TipRow, NextButton, stepId, STEP_ANCHOR } from './ProfileSteps';
+import HandoverPreview from './HandoverPreview';
+import { isStockCar } from '../../utils/reconPage';
 import DateField from '../popups/DateField';
 import SuggestInput from '../popups/SuggestInput';
 
-// Premium Settings > "Your page sections" (PAGE-SITE 2). The seller types their
+// Premium Settings > Public Profile, steps 4 to 6 (PROFILE-STEPS): the look, delivered cars, page sections (PAGE-SITE 2). The seller types their
 // promos of the month (each with an END DATE: it leaves the page by itself), the
 // towns they deliver to (km + minutes, their own estimate), and picks the order
 // of the page's sections and which are on. Loads and saves in its own query
@@ -23,6 +26,7 @@ import SuggestInput from '../popups/SuggestInput';
 // never fail because of it. Rules + words: src/utils/pageSite.js.
 
 const addDays = (ymd, n) => new Date(Date.parse(`${ymd}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+const RECON_HIDDEN = ['models', 'delivery', 'steps', 'book'];
 
 // LOOK-1 (owner, 2026-12-19: "it's all in 3 sections, merge everything, keep it in one place"): light/dark, the page
 // colour, the page style and the top of the page (Big photo / Business card / Showroom) are ONE card here, the first
@@ -30,7 +34,7 @@ const addDays = (ymd, n) => new Date(Date.parse(`${ymd}T00:00:00Z`) + n * 864000
 // they save elsewhere (profiles.brand_color, hero_url); light/dark and style stay in THIS component's state because
 // set_my_page_site replaces the whole page_site, so a second editor of it would put old values back. `children`
 // draw between the look card and the sections.
-export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccent = '#fff', colorSlot = null, heroSlot = null, children = null }) {
+export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccent = '#fff', colorSlot = null, heroSlot = null, children = null, onDelivered }) {
   const { t } = useTranslation();
   const [saved, setSaved] = useState(undefined);        // undefined = loading
   const [draft, setDraft] = useState(null);
@@ -42,6 +46,8 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
   const [layoutMsg, setLayoutMsg] = useState(null); // { kind: 'busy' | 'ok' | 'bad', text }
   const layoutQueue = useRef(Promise.resolve());
   const [myModels, setMyModels] = useState([]);   // the seller's own model cards, to suggest names for a note
+  const [hasStock, setHasStock] = useState(false); // a recon or used car with a photo: the Recon look draws its own top
+  const [photos, setPhotos] = useState([]);        // handover photos, from HandoverPhotosCard
   const today = myToday();
 
   useEffect(() => {
@@ -56,8 +62,15 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
     supabase.from('car_listings').select('model').eq('dealer_id', userId).not('new_car_model_id', 'is', null).not('new_car_unit', 'is', true).limit(40).then(({ data }) => {
       if (!off && Array.isArray(data)) setMyModels([...new Set(data.map((r) => r.model).filter(Boolean))]);
     }, () => {});
+    supabase.from('car_listings').select('condition, is_recon, new_car_model_id, images')
+      .or(`dealer_id.eq.${userId},assigned_to.eq.${userId}`).in('status', ['available', 'reserved']).limit(60).then(({ data }) => {
+        if (!off && Array.isArray(data)) setHasStock(data.some((c) => isStockCar(c) && Array.isArray(c.images) && c.images.some(Boolean)));
+      }, () => {});
     return () => { off = true; };
   }, [userId]);
+
+  const delivered = !!(saved?.handover?.length || photos.length);
+  useEffect(() => { onDelivered?.(delivered); }, [delivered]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const dirty = useMemo(() => draft && saved && JSON.stringify(draft) !== JSON.stringify(saved), [draft, saved]);
   if (!draft) return null;
@@ -72,12 +85,12 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
   // section's fields, so a seller moved a section, saw nothing happen on the page, and left. Only the
   // layout is written: it goes onto the SAVED value, so a half-typed promo below is never sent with it.
   const saveLayout = async (patch) => {
-    const before = { order: draft.order, off: draft.off, mode: draft.mode, style: draft.style, heroHide: draft.heroHide, heroCover: draft.heroCover };
+    const before = { order: draft.order, off: draft.off, mode: draft.mode, style: draft.style, heroHide: draft.heroHide, heroCover: draft.heroCover, heroStart: draft.heroStart, ringBrand: draft.ringBrand, handover: draft.handover };
     // Which card shows the saved/failed line: the look card (light/dark, style) or the sections list.
-    const where = ('order' in patch || 'off' in patch) ? 'sections' : 'look';
+    const where = 'handover' in patch ? 'handover' : ('order' in patch || 'off' in patch) ? 'sections' : 'look';
     setDraft((d) => ({ ...d, ...patch }));
     setLayoutMsg({ kind: 'busy', where, text: t("pageSite.saving") });
-    const next = cleanSite({ ...saved, order: draft.order, off: draft.off, mode: draft.mode, style: draft.style, heroHide: draft.heroHide, heroCover: draft.heroCover, ...patch });
+    const next = cleanSite({ ...saved, order: draft.order, off: draft.off, mode: draft.mode, style: draft.style, heroHide: draft.heroHide, heroCover: draft.heroCover, heroStart: draft.heroStart, ringBrand: draft.ringBrand, ...patch });
     // One save at a time, in tap order, so a slow answer can never put an older layout back.
     const run = layoutQueue.current.then(() => supabase.rpc('set_my_page_site', { p_site: next }));
     layoutQueue.current = run.catch(() => {});
@@ -90,10 +103,15 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
     setSaved(next); setNotReady(false);
     setLayoutMsg({ kind: 'ok', where, text: where === 'look' ? t("pageSite.lookSection.saved", { defaultValue: "Saved. Your page shows this now." }) : t("pageSite.savedYourPageShowsThis") });
   };
+  // Recon never draws these four (SalesmanProfilePage reconIds), so their switches and editors are hidden with it.
+  const recon = draft.style === 'recon';
+  const shownOrder = recon ? draft.order.filter((id) => !RECON_HIDDEN.includes(id)) : draft.order;
   const move = (i, d) => {
-    const o = [...draft.order]; const j = i + d;
-    if (j < 0 || j >= o.length) return;
-    [o[i], o[j]] = [o[j], o[i]];
+    const j = i + d;
+    if (j < 0 || j >= shownOrder.length) return;
+    const o = [...draft.order];
+    const a = o.indexOf(shownOrder[i]); const b = o.indexOf(shownOrder[j]);
+    [o[a], o[b]] = [o[b], o[a]];
     saveLayout({ order: o });
   };
   const toggle = (id) => saveLayout({ off: draft.off.includes(id) ? draft.off.filter((x) => x !== id) : [...draft.off, id] });
@@ -138,27 +156,71 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
   const sub = { margin: 0, fontSize: 13, fontWeight: 700, color: PD.text };
   const split = { borderTop: `1px solid ${PD.line || 'rgba(255,255,255,.08)'}`, paddingTop: 16 };
   // The real page in the preview reloads when what it draws from page_site changes (saved values only).
-  const lookKey = JSON.stringify([saved?.mode || 'light', saved?.style || 'standard', saved?.heroHide || [], !!saved?.heroCover]);
+  const lookKey = JSON.stringify([saved?.mode || 'light', saved?.style || 'standard', saved?.heroHide || [], !!saved?.heroCover, saved?.heroStart || '', saved?.ringBrand || '']);
   const secMsg = layoutMsg?.where === 'sections' ? layoutMsg : null;
+  const handMsg = layoutMsg?.where === 'handover' ? layoutMsg : null;
+  // What the top-of-page block needs from here: page_site has one editor (this component).
+  const heroCtx = {
+    startLayout: draft.heroStart || null,
+    siteBrand: draft.ringBrand || '',
+    onLayout: (k) => saveLayout({ heroStart: k === 'stage' ? undefined : k }),
+    onBrand: (brand) => saveLayout({ ringBrand: brand }),
+    ownTop: draft.style === 'profile' ? 'profile' : recon && hasStock ? 'recon' : null,
+  };
+
+  // PAGE-SITE 3: a titled list the seller types (handover day, buying steps).
+  const listCard = (L) => (
+    <div key={L.key} style={card}>
+      {L.head || (<><p style={h}>{L.title}</p>
+      <p style={hint}>{L.hint}</p></>)}
+          <div style={{ display: 'grid', gap: 10 }}>
+            {draft[L.key].map((x, i) => {
+              const pr = lineProblem(x);
+              return (
+                <div key={i} style={row}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr) auto auto', gap: 8, alignItems: 'center' }}>
+                    <span style={{ width: 26, textAlign: 'center', fontSize: 13, fontWeight: 700, color: PD.textMuted }}>{i + 1}</span>
+                    <input aria-label={t("pageSite.title")} placeholder={t("pageSite.title")} maxLength={LINE_T_MAX} value={x.t || ''} onChange={(e) => setIn(L.key, i, { t: e.target.value })} style={input} />
+                    <button type="button" aria-label={t("pageSite.moveUp")} disabled={i === 0} onClick={() => moveIn(L.key, i, -1)} style={{ ...icon, opacity: i === 0 ? 0.35 : 1 }}><ArrowUp size={16} /></button>
+                    <button type="button" aria-label={t("pageSite.moveDown")} disabled={i === draft[L.key].length - 1} onClick={() => moveIn(L.key, i, 1)} style={{ ...icon, opacity: i === draft[L.key].length - 1 ? 0.35 : 1 }}><ArrowDown size={16} /></button>
+                  </div>
+                  <textarea aria-label={t("pageSite.whatItMeans")} placeholder={t("pageSite.oneLineOnWhatIt")} maxLength={LINE_D_MAX} rows={2} value={x.d || ''} onChange={(e) => setIn(L.key, i, { d: e.target.value })}
+                    style={{ ...input, height: 'auto', padding: '10px 12px', resize: 'vertical', lineHeight: 1.45 }} />
+                  {pr && <p style={{ margin: 0, fontSize: 12, color: PD.accentText }}>{pr}</p>}
+                  <button type="button" onClick={() => dropIn(L.key, i)} style={{ ...soft, justifySelf: 'start', minHeight: 36 }}><Trash2 size={14} /> {t("pageSite.remove")}</button>
+                </div>
+              );
+            })}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              {draft[L.key].length < LIST_MAX && (
+                <button type="button" onClick={() => set({ [L.key]: [...draft[L.key], { t: '', d: '' }] })} style={soft}><Plus size={14} /> {L.add}</button>
+              )}
+              {draft[L.key].length === 0 && (
+                <button type="button" onClick={() => set({ [L.key]: L.starters.map((x) => ({ ...x })) })} style={soft}>{t("pageSite.startFromASampleThen")}</button>
+              )}
+            </div>
+          </div>
+      {L.foot}
+    </div>
+  );
 
   return (
     <div style={{ display: 'grid', gap: 12 }}>
       {/* LOOK-1: everything about how the page looks, in ONE card (see the note above the component). */}
+      <div id={stepId('look')} style={STEP_ANCHOR}>
       <div id="sp-look" style={{ ...card, display: 'grid', gap: 18 }}>
-        <div>
-          <p style={{ ...h, fontSize: 16 }}>{t("pageSite.lookSection.title", { defaultValue: "How your page looks" })}</p>
-          <p style={{ ...hint, marginBottom: 0 }}>{t("pageSite.lookSection.hint", { defaultValue: "Light or dark, your colour, the page style and the top of your page, all in one place." })}</p>
-        </div>
+        <StepHead step="look" title={t("pageSite.lookSection.title", { defaultValue: "How your page looks" })} sub={t('profileSteps.lookSub')}
+          tip={t("pageSite.lookSection.hint", { defaultValue: "Light or dark, your colour, the page style and the top of your page, all in one place." })} />
         {/* PAGE-DARK (owner, 2026-11-29): ONE switch. Your colour stays; saves on tap. */}
         <div>
           <p style={sub}>{t("pageSite.lookSection.theme", { defaultValue: "Light or dark" })}</p>
           <p style={hint}>{t("pageSite.pageLookHint", { defaultValue: "Light or dark for everyone who opens your page. Your colour stays the same in both." })}</p>
-          <div role="radiogroup" aria-label={t("pageSite.lookSection.theme", { defaultValue: "Light or dark" })} style={{ display: 'flex', gap: 4, padding: 4, background: PD.raised, borderRadius: PD.radius.pill, maxWidth: 360 }}>
+          <div role="radiogroup" aria-label={t("pageSite.lookSection.theme", { defaultValue: "Light or dark" })} style={{ display: 'flex', gap: 4, padding: 4, background: PD.raised, borderRadius: PD.radius.row, maxWidth: 360 }}>
             {[['light', t("pageSite.light", { defaultValue: "Light" })], ['dark', t("pageSite.dark", { defaultValue: "Dark" })]].map(([m, label]) => {
               const picked = (draft.mode === 'dark' ? 'dark' : 'light') === m;
               return (
                 <button key={m} type="button" role="radio" aria-checked={picked} onClick={() => { if (!picked) saveLayout({ mode: m === 'dark' ? 'dark' : undefined }); }}
-                  style={{ ...btn, flex: 1, minHeight: 40, background: picked ? PD.hover : 'transparent', color: picked ? PD.text : PD.textSec }}>{label}</button>
+                  style={{ ...btn, flex: 1, minHeight: 40, borderRadius: 10, background: picked ? PD.text : 'transparent', color: picked ? PD.card : PD.textSec }}>{label}</button>
               );
             })}
           </div>
@@ -168,12 +230,12 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
         <div style={split}>
           <p style={sub}>{t("pageSite.pageStyle", { defaultValue: "Page style" })}</p>
           <p style={hint}>{t("pageSite.pageStyleHint", { defaultValue: "Recon puts your own car photo at the top, shows your name and number proof first, and lists your recon and used cars as one ruled sheet with grade, mileage and origin." })}</p>
-          <div role="radiogroup" aria-label={t("pageSite.pageStyle", { defaultValue: "Page style" })} style={{ display: 'flex', gap: 4, padding: 4, background: PD.raised, borderRadius: PD.radius.pill, maxWidth: 360 }}>
+          <div role="radiogroup" aria-label={t("pageSite.pageStyle", { defaultValue: "Page style" })} style={{ display: 'flex', gap: 4, padding: 4, background: PD.raised, borderRadius: PD.radius.row, maxWidth: 360 }}>
             {[['standard', t("pageSite.styleStandard", { defaultValue: "Standard" })], ['recon', t("pageSite.styleRecon", { defaultValue: "Recon" })], ['profile', t("pageSite.styleProfile", { defaultValue: "Profile" })]].map(([m, label]) => {
               const picked = (draft.style === 'recon' || draft.style === 'profile' ? draft.style : 'standard') === m;
               return (
                 <button key={m} type="button" role="radio" aria-checked={picked} onClick={() => { if (!picked) { if (!heroSlot) setShowStyle(true); saveLayout({ style: m === 'standard' ? undefined : m }); } }}
-                  style={{ ...btn, flex: 1, minHeight: 40, background: picked ? PD.hover : 'transparent', color: picked ? PD.text : PD.textSec }}>{label}</button>
+                  style={{ ...btn, flex: 1, minHeight: 40, borderRadius: 10, background: picked ? PD.text : 'transparent', color: picked ? PD.card : PD.textSec }}>{label}</button>
               );
             })}
           </div>
@@ -190,7 +252,7 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
         {/* The top of the page: Big photo / Business card / Showroom, the photo and the ONE preview of the real page,
             which reloads when light/dark or the style is saved. Without a heroSlot the old preview button stays. */}
         {heroSlot ? (
-          <div style={split}>{typeof heroSlot === 'function' ? heroSlot(lookKey) : heroSlot}</div>
+          <div style={split}>{typeof heroSlot === 'function' ? heroSlot(lookKey, heroCtx) : heroSlot}</div>
         ) : (
           <div style={split}>
             <button type="button" onClick={() => setShowStyle((v) => !v)} style={soft}>
@@ -204,19 +266,58 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
             )}
           </div>
         )}
+        <NextButton to="delivered" label={t('profileSteps.next', { name: t('profileSteps.s5.title') })} />
+      </div>
       </div>
       {children}
-      <div style={card}>
+      {/* Step 5: delivered cars = the page's "Handover day" (the seller's list + photos with the buyer's consent). */}
+      <div id={stepId('delivered')} style={{ ...STEP_ANCHOR, display: 'grid', gap: 12 }}>
+        {listCard({
+          key: 'handover', title: t("pageSite.handoverDayWhatTheBuyer"), starters: HANDOVER_STARTERS, add: 'Add a line',
+          head: (
+            <div style={{ display: 'grid', gap: 14, marginBottom: 14 }}>
+              <StepHead step="delivered" title={t('profileSteps.s5.title')} sub={t('profileSteps.s5.sub')} tip={t('profileSteps.s5.tip')} />
+              <TipRow tip={t("pageSite.whatYouDoWithEvery")}>
+                <p style={sub}>{t("pageSite.handoverDayWhatTheBuyer")}</p>
+              </TipRow>
+            </div>
+          ),
+          foot: (
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 10 }}>
+              {(draft.handover.length > 0 || saved.handover.length > 0) && (
+                <button type="button" className="lk-red" style={{ ...btn, background: undefined, color: '#fff' }}
+                  disabled={handMsg?.kind === 'busy'}
+                  onClick={() => { const bad = draft.handover.map((x) => lineProblem(x)).find(Boolean); if (bad) { setLayoutMsg({ kind: 'bad', where: 'handover', text: bad }); return; } saveLayout({ handover: draft.handover }); }}>
+                  {t('profileSteps.saveList')}
+                </button>
+              )}
+              {handMsg && <span role="status" style={{ fontSize: 12.5, fontWeight: 600, color: handMsg.kind === 'bad' ? PD.accentText : handMsg.kind === 'ok' ? PD.up : PD.textMuted }}>{handMsg.kind === 'ok' ? t('profileSteps.listSaved') : handMsg.text}</span>}
+            </div>
+          ),
+        })}
+        <HandoverPhotosCard userId={userId} accent={accent} onAccent={onAccent} onRows={setPhotos} />
+        <div style={{ ...card, display: 'grid', gap: 12 }}>
+          <p style={sub}>{t('profileSteps.howLooks')}</p>
+          {draft.off.includes('handover')
+            ? <p style={{ ...hint, margin: 0 }}>{t('profileSteps.handoverOff')}</p>
+            : <HandoverPreview lines={draft.handover} photos={photos} dark={draft.mode === 'dark' || draft.style === 'profile'} />}
+          <NextButton to="sections" label={t('profileSteps.next', { name: t('profileSteps.s6.title') })} />
+        </div>
+      </div>
+      <div id={stepId('sections')} style={{ ...card, ...STEP_ANCHOR }}>
+        <div style={{ marginBottom: 14 }}>
+          <StepHead step="sections" title={t('profileSteps.s6.title')} sub={t('profileSteps.s6.sub')} tip={recon ? t('profileSteps.reconHidden') : null} />
+        </div>
         <p style={h}>{t("pageSite.sectionsOnYourPage")}</p>
         <p style={hint}>{t("pageSite.theOrderBuyersScrollThrough")}</p>
         <div style={{ display: 'grid', gap: 8 }}>
-          {draft.order.map((id, i) => {
+          {shownOrder.map((id, i) => {
             const on = !draft.off.includes(id);
             return (
               <div key={id} style={{ ...row, gridTemplateColumns: 'minmax(0,1fr) auto auto auto', alignItems: 'center', padding: '8px 8px 8px 14px' }}>
                 <span style={{ fontSize: 14, fontWeight: 600, color: on ? PD.text : PD.textMuted, overflowWrap: 'anywhere' }}>{t(`pageSite.section.${id}`)}</span>
                 <button type="button" aria-label={t("pageSite.moveSectionUp", { name: t(`pageSite.section.${id}`) })} disabled={i === 0} onClick={() => move(i, -1)} style={{ ...icon, opacity: i === 0 ? 0.35 : 1 }}><ArrowUp size={16} /></button>
-                <button type="button" aria-label={t("pageSite.moveSectionDown", { name: t(`pageSite.section.${id}`) })} disabled={i === draft.order.length - 1} onClick={() => move(i, 1)} style={{ ...icon, opacity: i === draft.order.length - 1 ? 0.35 : 1 }}><ArrowDown size={16} /></button>
+                <button type="button" aria-label={t("pageSite.moveSectionDown", { name: t(`pageSite.section.${id}`) })} disabled={i === shownOrder.length - 1} onClick={() => move(i, 1)} style={{ ...icon, opacity: i === shownOrder.length - 1 ? 0.35 : 1 }}><ArrowDown size={16} /></button>
                 <button type="button" role="switch" aria-checked={on} aria-label={t("pageSite.sectionOnOff", { name: t(`pageSite.section.${id}`) })} onClick={() => toggle(id)}
                   style={{ ...btn, minHeight: 44, width: 64, background: on ? accent : PD.hover, color: on ? onAccent : PD.textSec }}>{on ? 'On' : t("pageSite.off")}</button>
               </div>
@@ -254,7 +355,7 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
         </div>
       </div>
 
-      {myModels.length > 0 && (
+      {!recon && myModels.length > 0 && (
         <div style={card}>
           <p style={h}>{t("pageSite.yourTakeOnEachModel")}</p>
           <p style={hint}>{t("pageSite.oneLineBuyersReadUnder")}</p>
@@ -279,7 +380,7 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
         </div>
       )}
 
-      <div style={card}>
+      {!recon && <div style={card}>
         <p style={h}>{t("pageSite.deliveryToYourBuyerS")}</p>
         <p style={hint}>{t("pageSite.whereYouDeliverFromAnd")}</p>
         <input aria-label={t("pageSite.deliveringFrom")} placeholder={t("pageSite.deliveringFromEGKuala")} maxLength={40} value={draft.delivery.base} onChange={(e) => set({ delivery: { ...draft.delivery, base: e.target.value } })} style={{ ...input, marginBottom: 10 }} />
@@ -302,47 +403,10 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
             <button type="button" onClick={() => set({ delivery: { ...draft.delivery, items: [...draft.delivery.items, { town: '', km: '', min: '' }] } })} style={{ ...soft, justifySelf: 'start' }}><Plus size={14} /> {t("pageSite.addATown")}</button>
           )}
         </div>
-      </div>
+      </div>}
 
 
-      {/* PAGE-SITE 3: handover day, buying steps, FAQ, about extras */}
-      {[
-        { key: 'handover', title: t("pageSite.handoverDayWhatTheBuyer"), hint: t("pageSite.whatYouDoWithEvery"), starters: HANDOVER_STARTERS, add: 'Add a line' },
-        { key: 'steps', title: t("pageSite.howBuyingWorksWithYou"), hint: t("pageSite.yourStopsFromTheFirst"), starters: STEP_STARTERS, add: 'Add a stop' },
-      ].map((L) => (
-        <div key={L.key} style={card}>
-          <p style={h}>{L.title}</p>
-          <p style={hint}>{L.hint}</p>
-          <div style={{ display: 'grid', gap: 10 }}>
-            {draft[L.key].map((x, i) => {
-              const pr = lineProblem(x);
-              return (
-                <div key={i} style={row}>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr) auto auto', gap: 8, alignItems: 'center' }}>
-                    <span style={{ width: 26, textAlign: 'center', fontSize: 13, fontWeight: 700, color: PD.textMuted }}>{i + 1}</span>
-                    <input aria-label={t("pageSite.title")} placeholder={t("pageSite.title")} maxLength={LINE_T_MAX} value={x.t || ''} onChange={(e) => setIn(L.key, i, { t: e.target.value })} style={input} />
-                    <button type="button" aria-label={t("pageSite.moveUp")} disabled={i === 0} onClick={() => moveIn(L.key, i, -1)} style={{ ...icon, opacity: i === 0 ? 0.35 : 1 }}><ArrowUp size={16} /></button>
-                    <button type="button" aria-label={t("pageSite.moveDown")} disabled={i === draft[L.key].length - 1} onClick={() => moveIn(L.key, i, 1)} style={{ ...icon, opacity: i === draft[L.key].length - 1 ? 0.35 : 1 }}><ArrowDown size={16} /></button>
-                  </div>
-                  <textarea aria-label={t("pageSite.whatItMeans")} placeholder={t("pageSite.oneLineOnWhatIt")} maxLength={LINE_D_MAX} rows={2} value={x.d || ''} onChange={(e) => setIn(L.key, i, { d: e.target.value })}
-                    style={{ ...input, height: 'auto', padding: '10px 12px', resize: 'vertical', lineHeight: 1.45 }} />
-                  {pr && <p style={{ margin: 0, fontSize: 12, color: PD.accentText }}>{pr}</p>}
-                  <button type="button" onClick={() => dropIn(L.key, i)} style={{ ...soft, justifySelf: 'start', minHeight: 36 }}><Trash2 size={14} /> {t("pageSite.remove")}</button>
-                </div>
-              );
-            })}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              {draft[L.key].length < LIST_MAX && (
-                <button type="button" onClick={() => set({ [L.key]: [...draft[L.key], { t: '', d: '' }] })} style={soft}><Plus size={14} /> {L.add}</button>
-              )}
-              {draft[L.key].length === 0 && (
-                <button type="button" onClick={() => set({ [L.key]: L.starters.map((x) => ({ ...x })) })} style={soft}>{t("pageSite.startFromASampleThen")}</button>
-              )}
-            </div>
-          </div>
-          {L.key === 'handover' && <div style={{ marginTop: 14 }}><HandoverPhotosCard userId={userId} accent={accent} onAccent={onAccent} /></div>}
-        </div>
-      ))}
+      {!recon && listCard({ key: 'steps', title: t("pageSite.howBuyingWorksWithYou"), hint: t("pageSite.yourStopsFromTheFirst"), starters: STEP_STARTERS, add: 'Add a stop' })}
 
       <div style={card}>
         <p style={h}>{t("pageSite.questionsBuyersAsk")}</p>
@@ -389,7 +453,7 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
         </div>
       </div>
 
-      <p style={{ ...hint, margin: 0 }}>{t("pageSite.bookAVisitUsesThe")}</p>
+      {!recon && <p style={{ ...hint, margin: 0 }}>{t("pageSite.bookAVisitUsesThe")}</p>}
 
       {notReady && !error && <p style={{ margin: 0, fontSize: 12, color: PD.textMuted }}>{t("pageSite.savingTheseSectionsIsNot")}</p>}
       {error && <p role="alert" style={{ margin: 0, fontSize: 12.5, color: PD.accentText }}>{error}</p>}
@@ -397,6 +461,7 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
       <div>
         <button type="button" className="lk-red" onClick={save} disabled={busy || !dirty} style={{ ...btn, background: undefined, color: '#fff', opacity: busy || !dirty ? 0.55 : 1 }}>{busy ? t("pageSite.saving") : t("pageSite.savePageSections")}</button>
       </div>
+      <NextButton to="look" label={t('profileSteps.checkPage')} />
     </div>
   );
 }

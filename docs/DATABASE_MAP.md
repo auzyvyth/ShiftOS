@@ -91,7 +91,8 @@ units left) and `ua` (the day she last set it); `_page_site_ok` checks the pair 
 OFFER-TAGS (migration `20261224c_offer_tags.sql`, applied 21 Dec 2026): an offer row may carry `tag`, one of limited, last, rare,
 demand, yearend (`OFFER_TAGS` in `src/utils/offerUrgency.js`); `_page_site_ok` refuses any other value and `get_deals()` returns `tag`.
 Page look (no table change): `profiles.page_site.heroStart` ('showroom' or 'card') and `style` ('recon') pick the top of a
-seller's page. START-LOOK stamps it once, only when `page_site` is null: since 22 Dec 2026 every new Premium page gets
+seller's page. Since 31 Dec 2026 Settings also writes `heroStart` and `ringBrand` (any brand) from a tapped layout, so a
+seller with no photo can choose. START-LOOK stamps it once, only when `page_site` is null: since 22 Dec 2026 every new Premium page gets
 `heroStart: 'showroom'` (`startSiteFor`, `src/utils/pageSite.js`; the `create-salesman` edge function writes its own copy).
 
 Brands a seller sells (MULTI-BRAND, migration `20261227a_multi_brand_sellers.sql`, applied 22 Dec 2026
