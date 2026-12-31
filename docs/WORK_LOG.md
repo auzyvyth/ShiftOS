@@ -10,6 +10,13 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- Live, Classic look on a computer: new layout (owner; mockup approved). A viewer card (car, monthly, tenures, one line
+  of money, comment line) beside a controller (tabs, buttons, car, deposit, NCD, insurance / rate / rebate / gift boxes,
+  compare), arranged like Drevo Live in Classic's colours. New file `src/components/live/ClassicDesk.jsx`, layout only:
+  no figure or setting changed. The full working opens from the (i); the car list opens from the car's name (no side
+  column). End of Live on a computer: four figures in a row, the small print behind (i). Phone and Drevo Live not
+  changed. Checked on a sample page at 1366x700 with made-up cars, not with a real account. No database change.
+  Staging only. PR #851.
 - New-car offers easier to find, with Chinese New Year and Hari Raya looks (owner; mockup approved). "New car offers"
   is now in the top bar (it replaces the used-car "Hot Deals" link there; that list stays in the phone menu), the
   phone menu and the footer; the hero's "New" and "Deals" tabs are one. `/deals` filters its model list by brand and
