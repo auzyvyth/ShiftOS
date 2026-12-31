@@ -82,6 +82,15 @@
 .fs-empty .fs-h { font-size: 30px; }
 .fs-empty .fs-mark { font-family: 'Ma Shan Zheng', serif; font-size: 54px; color: var(--fs-reb); line-height: 1.1; }
 
+/* Phone: greeting, headline, car on its stage, then the button (the mockup's order). keep-alpha on the
+   home wrapper stops index.css painting white behind the cut-outs. */
+@media (max-width: 899px) {
+  .fs-home .fs-hero-words { display: contents; }
+  .fs-home .fs-hero-in > .fs-car { order: 2; }
+  .fs-home .fs-hero .fs-gold-btn { order: 3; }
+}
+.fs-home .fs-rail { align-items: flex-start; }
+
 @media (min-width: 900px) {
   .fs-wave--top { height: 46px; }
   .fs-wave--bottom { height: 70px; }
@@ -91,7 +100,7 @@
   .fs-title { font-size: clamp(84px, 9.4vw, 132px); }
   .fs-sub { font-size: 18px; letter-spacing: .18em; }
   .fs-car { width: 48%; max-width: 580px; height: 340px; margin: 0; }
-  .fs-gate { width: 470px; height: 470px; bottom: -60px; }
+  .fs-gate { width: 400px; height: 400px; bottom: -36px; }
   .fs-car > img { max-width: 94%; }
   .fs-hero .fs-theme { right: 24px; bottom: 76px; }
   .fs-head h2 { font-size: 52px; }

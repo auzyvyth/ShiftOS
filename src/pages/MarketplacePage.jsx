@@ -861,7 +861,7 @@ export default function MarketplacePage() {
               HERO-SLIDES: offers picked in the console show first (HeroSlides.jsx). ── */}
         {/* HERO-SIDE: from 1280px the search card sits at the bottom right of the hero (home.css), so
               all of it is on screen on landing; narrower screens keep it under the hero. */}
-        <div className={festive ? `fs fs--${festive}${festiveDark ? ' fs--dark' : ''} fs-home` : 'hh-top'}>
+        <div className={festive ? `fs fs--${festive}${festiveDark ? ' fs--dark' : ''} fs-home keep-alpha` : 'hh-top'}>
         {festive ? <SectionBoundary name="festive-hero"><FestiveHomeHero season={festive} /></SectionBoundary> : (
         <HeroSlides config={marketplaceSettings.home_hero}>
           <section className="hh">
