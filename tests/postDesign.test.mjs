@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import satori from 'satori';
-import { viewOf, frame32, sellerSlugOf } from '../api/_cards/post.js';
+import { viewOf, frame32, sellerSlugOf, signerOf } from '../api/_cards/post.js';
+import { signLine } from '../src/utils/signLine.js';
 import { designTree, DESIGNS } from '../api/_cards/designs.js';
 import { renderPosterStyle } from '../api/_cards/poster.js';
 
@@ -36,6 +37,28 @@ globalThis.fetch = async (url, o) => { asked = { url: String(url), body: JSON.pa
 ok(await sellerSlugOf({ salesman_slug: 'ali', dealer_id: 'x' }) === 'ali' && asked === null, 'salesman_slug wins, nothing looked up');
 ok(await sellerSlugOf({ salesman_slug: null, dealer_id: 'x' }) === 'airymotors' && asked.url.endsWith('/rpc/get_salesman_by_id') && asked.body.p_id === 'x', 'own car: slug from the owner of the row');
 ok(await sellerSlugOf({}) === null, 'no owner, no slug');
+
+// POST-SIGN: "seller • dealership", one name when both say the same
+ok(signLine('airymotors', 'Kedai Jaya') === 'airymotors • Kedai Jaya', 'seller and dealership');
+ok(signLine('airymotors', 'AiryMotors') === 'airymotors' && signLine('Ali', '') === 'Ali' && signLine('', 'Kedai Jaya') === 'Kedai Jaya', 'no doubled or empty half');
+// signerOf: the dealer's name wins over the broker's own; a dealer's own car is signed by the dealership
+const rows = (data) => ({ ok: true, json: async () => data });
+const fake = ({ dealer, people }) => async (url, o) => {
+  const u = String(url);
+  if (u.includes('/rpc/get_dealer_profile_by_id')) return rows(dealer ? [dealer] : []);
+  if (u.includes('/rpc/get_salesman_by_id')) return rows([]);
+  if (u.includes('/rpc/get_salesman_by_slug')) { const p = people[JSON.parse(o.body).p_slug]; return rows(p ? [p] : []); }
+  return rows([{ id: 'car' }]); // get_salesman_featured_listings: the car is on the broker's page
+};
+const broker = { id: 'b', full_name: 'airymotors', dealership: 'AiryMotors' };
+globalThis.fetch = fake({ dealer: { dealership: 'Kedai Jaya' }, people: { airymotors: broker } });
+const brokered = await signerOf({ id: 'car', dealer_id: 'd' }, 'airymotors');
+ok(signLine(brokered.full_name, brokered.dealership) === 'airymotors • Kedai Jaya', 'brokered car names broker and dealer');
+const dealerOwn = await signerOf({ id: 'car', dealer_id: 'd' }, '');
+ok(dealerOwn.slug === null && signLine(dealerOwn.full_name, dealerOwn.dealership) === 'Kedai Jaya', "a dealer's own car is signed by the dealership");
+globalThis.fetch = fake({ dealer: null, people: { ali: { id: 'a', full_name: 'Ali', dealership: 'Motor Ali' } } });
+const own = await signerOf({ id: 'car', salesman_slug: 'ali' }, '');
+ok(signLine(own.full_name, own.dealership) === 'Ali • Motor Ali', "a salesman's own car uses the dealership on the profile");
 globalThis.fetch = realFetch;
 
 // viewOf: words only from the row, hidden price stays hidden, no monthly without a price

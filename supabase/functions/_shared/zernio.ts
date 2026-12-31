@@ -112,8 +112,9 @@ export function postPhotoUrl(slug: string, index: number, original: string, cove
   if (opts.j !== undefined) q.set("j", String(opts.j));
   if (opts.k) q.set("k", String(opts.k));
   if (opts.n) q.set("n", String(opts.n));
-  // A broker posting a dealer's car: the white designs are signed with the broker's page.
-  if (opts.s && opts.d && opts.d !== "asal") q.set("s", opts.s);
+  // A broker posting a dealer's car: every picture that names a seller (a cover, a Story or a
+  // design) is signed with the broker's page.
+  if (opts.s && (cover || (opts.d && opts.d !== "asal"))) q.set("s", opts.s);
   return `${SITE_URL}/api/post-photo?${q.toString()}`;
 }
 
