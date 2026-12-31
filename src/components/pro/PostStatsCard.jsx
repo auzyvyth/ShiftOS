@@ -6,17 +6,19 @@
 // Each total also lists what that network reports: comments, shares, saves, reach, link clicks
 // (_shared/postStats.js NET_METRICS). A post's own numbers open when its row is tapped.
 // Data: `zernio-seller` action `post_stats` (supabase/functions/zernio-seller/stats.ts), read when
-// the card opens and kept in memory for 10 minutes. The server picks the seller from the login.
+// the card opens and kept in memory for 10 minutes (hooks/usePostStats.js, shared with the listing
+// cards). The server picks the seller from the login.
 // A network signed in without statistics gets one "allow" button (connect {grant:true}).
 //
 // Look: premiumDark card; each network in its own colour on the BORDER and the bar (owner's
 // blue / red / black look). White on dark for TikTok's edge. No tint, no pill, no badge.
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { premiumDark as P, panelType as T } from '../../theme/tokens';
 import { callSeller, explainSeller } from '../autopost/sellerZernioApi';
 import InfoHint from '../ui/InfoHint';
+import { usePostStats, clearPostStats } from '../../hooks/usePostStats';
 import { EXTRA_METRICS } from '../../../supabase/functions/_shared/postStats.js';
 
 const NETS = [
@@ -25,8 +27,6 @@ const NETS = [
   { key: 'tiktok', label: 'TikTok', fill: '#000000', edge: 'var(--sp-text,#f2f4f7)' },
 ];
 const TOP = 5;
-const KEEP_MS = 10 * 60 * 1000;
-let cache = null; // { userId, at, data }
 
 const num = (v) => (v === null || v === undefined ? '—' : Number(v).toLocaleString('en-US'));
 const EYEBROW = { fontSize: T.size.xs, fontWeight: T.weight.semibold, color: P.textMuted, textTransform: 'uppercase', letterSpacing: T.track.label };
@@ -36,31 +36,16 @@ const swatch = (n) => ({ width: 8, height: 8, borderRadius: 2, background: n.fil
 // `demo` = ready-made data: draws the card without reading anything (the /for-salesmen Apex sample).
 export default function PostStatsCard({ userId, cars = [], isMobile, style, demo }) {
   const { t, i18n } = useTranslation();
-  const kept = demo || (cache && cache.userId === userId && Date.now() - cache.at < KEEP_MS ? cache.data : null);
-  const [data, setData] = useState(kept); // null = loading
-  useEffect(() => { if (demo) setData(demo); }, [demo]); // the sample counts up
-  const [error, setError] = useState(false);
+  const { data, error } = usePostStats(userId, demo); // data null = loading
   const [all, setAll] = useState(false);
   const [open, setOpen] = useState(''); // the post whose extra numbers are showing
   const [busy, setBusy] = useState('');
   const [note, setNote] = useState('');
 
-  useEffect(() => {
-    if (kept) return undefined;
-    let dead = false;
-    callSeller({ action: 'post_stats' }).then(({ data: d, err }) => {
-      if (dead) return;
-      if (err || !d?.ok) { setError(true); return; }
-      cache = { userId, at: Date.now(), data: d };
-      setData(d);
-    });
-    return () => { dead = true; };
-  }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps
-
   const allow = async (platform) => {
     setBusy(platform); setNote('');
     const { data: d, err } = await callSeller({ action: 'connect', platform, grant: true, return_to: '/salesman-premium/socials' });
-    cache = null;
+    clearPostStats();
     if (err) { setBusy(''); setNote(explainSeller(t, err)); return; }
     if (d.auth_url) window.location.assign(d.auth_url); else setBusy('');
   };

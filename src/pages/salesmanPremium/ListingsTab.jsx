@@ -8,6 +8,8 @@ import {
 } from "lucide-react";
 // Both forms load when they open, not with the Listings tab.
 import { PRIVATE_CAR_LIMIT, privateCount } from "../../utils/privateCars";
+import ListingSearch, { useListingSearch } from "../../components/listing/ListingSearch";
+import { filterListings, isFiltering } from "../../utils/listingSearch";
 import { listingCapState } from "../../utils/listingCap";
 import ListingCapNote, { capFullButton } from "../../components/listing/ListingCapNote";
 const CarForm = React.lazy(() => import("../../components/CarForm"));
@@ -15,6 +17,9 @@ const CarForm = React.lazy(() => import("../../components/CarForm"));
 // it opens; the menu item only shows when `zernio-seller` allows this login and an account is connected.
 const SellerPostSheet = React.lazy(() => import("../../components/autopost/SellerPostSheet"));
 import VerifyBadgePrompt from "../../components/kyc/VerifyBadgePrompt";
+import CarTraffic from "../../components/listing/CarTraffic";
+import { usePostStats } from "../../hooks/usePostStats";
+import { postsByCar } from "../../utils/carTraffic";
 import CarNextStep from "../../components/coach/CarNextStep";
 import { premiumDark as P } from "../../theme/tokens";
 import { ListingFormModal, tp } from "./shared";
@@ -105,7 +110,8 @@ export default function ListingsTab({
  setSelectedCar, setCarDetailImgIdx, setCarDetailTab,
  coachFor, onCoach, updateListingStatus, handleDeleteListing, deletingId, handleListingCopy, handleListingShare, openBroadcast,
  generateAiCaptions, onVerifyId, openStudio, openLoanPoster, openMotionPoster,
- socialAccess = null,
+ socialAccess = null, canFilterDealer = false, shareTourCar = null,
+ carLikes = [], isLinked = false,
 }) {
  const { t, i18n } = useTranslation();
  const dateLocale = i18n.language?.startsWith("ms") ? "ms-MY" : "en-MY";
@@ -114,38 +120,46 @@ export default function ListingsTab({
  const { site: offerSite } = useMyOffers(offersOn ? profile?.id : null);
  const [offerCar, setOfferCar] = useState(null);
  const [postCar, setPostCar] = useState(null);
+ // Apex: what the seller's own posts of each car got (hooks/usePostStats.js).
+ const hasStats = !!socialAccess?.allowed && (socialAccess.accounts || []).some((a) => "stats" in a);
+ const { data: postData } = usePostStats(hasStats ? profile?.id : null);
+ const carPosts = postsByCar(postData?.posts);
+ const needsGrant = !!postData?.needs_grant?.length;
  const canPostSocial = !!socialAccess?.allowed && (socialAccess.accounts || []).some((a) => a.state === "connected");
  const statusLabel = (st) => t(`salesmanPremium.lst.status.${st}`, { defaultValue: st });
  // Dealer cars on a broker's page sit in the same list, tagged (hooks/useDealerStockCars.js).
  const allCars = dealerCars.length ? [...myListings, ...dealerCars] : myListings;
- const enriched = allCars.map((car) => {
- const stats = carStatsMap[car.id] ?? {};
- const views = stats.views || 0;
- const enqs = stats.enquiries || 0;
- return { car, views, enqs };
- });
-
+ // Search + filters narrow the list first, so the status tabs count what matched.
+ const search = useListingSearch(showAddForm || shareTourCar);
+ const matched = filterListings(allCars, search.filters);
+ const myMatched = matched.filter((c) => !c.isDealerStock);
+ const filtering = isFiltering(search.filters);
+ // Dealer cars are always "available", so ticking the box goes to that tab.
+ const onDealerOnly = (on) => {
+ search.setFilters({ ...search.filters, dealerOnly: on });
+ if (on) setFilterStatus("available");
+ };
  const normStatus = (s) => {
  if (!s || s === "active") return "available";
  return s;
  };
- const filtered = enriched.filter((e) => normStatus(e.car.status) === filterStatus);
+ const filtered = matched.filter((c) => normStatus(c.status) === filterStatus);
 
  // Pinned cars (PIN-1) always sit first, in the order they were pinned; the sort picked applies after.
  const pinRank = (id) => { const i = pinnedIds.indexOf(id); return i === -1 ? 99 : i; };
  const sorted = [...filtered].sort((a, b) => {
- if (pinRank(a.car.id) !== pinRank(b.car.id)) return pinRank(a.car.id) - pinRank(b.car.id);
- if (sortBy === "price_desc") return (b.car.selling_price || 0) - (a.car.selling_price || 0);
- if (sortBy === "price_asc") return (a.car.selling_price || 0) - (b.car.selling_price || 0);
- if (sortBy === "oldest") return new Date(a.car.created_at) - new Date(b.car.created_at);
- return new Date(b.car.created_at) - new Date(a.car.created_at); // newest (default)
+ if (pinRank(a.id) !== pinRank(b.id)) return pinRank(a.id) - pinRank(b.id);
+ if (sortBy === "price_desc") return (b.selling_price || 0) - (a.selling_price || 0);
+ if (sortBy === "price_asc") return (a.selling_price || 0) - (b.selling_price || 0);
+ if (sortBy === "oldest") return new Date(a.created_at) - new Date(b.created_at);
+ return new Date(b.created_at) - new Date(a.created_at); // newest (default)
  });
 
  // Two cars can share the exact same year/brand/model/variant — only
  // surface a disambiguator (colour / plate) on cards whose title actually
  // collides with a sibling.
  const nameCounts = {};
- sorted.forEach(({ car }) => {
+ sorted.forEach((car) => {
  const n = [car.year, car.brand, car.model, car.variant].filter(Boolean).join(" ");
  nameCounts[n] = (nameCounts[n] || 0) + 1;
  });
@@ -153,13 +167,13 @@ export default function ListingsTab({
  // Pending + Not approved only get a tab while they hold a car (or are the
  // one picked): most sellers never have either, and five tabs read as work.
  const STATUS_TABS = [
- { key: "pending_approval", label: t("salesmanPremium.lst.tabPending"), count: myListings.filter((c) => c.status === "pending_approval").length, optional: true },
- { key: "rejected", label: statusLabel("rejected"), count: myListings.filter((c) => c.status === "rejected").length, optional: true },
- { key: "available", label: statusLabel("available"), count: allCars.filter((c) => (c.status || "available") === "available").length },
- { key: "reserved", label: statusLabel("reserved"), count: myListings.filter((c) => c.status === "reserved").length },
- { key: "sold", label: statusLabel("sold"), count: myListings.filter((c) => c.status === "sold").length },
- { key: "private", label: statusLabel("private"), count: privateCount(myListings), optional: true },
- ].filter((s) => !s.optional || s.count > 0 || s.key === filterStatus);
+ { key: "pending_approval", label: t("salesmanPremium.lst.tabPending"), count: myMatched.filter((c) => c.status === "pending_approval").length, held: myListings.some((c) => c.status === "pending_approval"), optional: true },
+ { key: "rejected", label: statusLabel("rejected"), count: myMatched.filter((c) => c.status === "rejected").length, held: myListings.some((c) => c.status === "rejected"), optional: true },
+ { key: "available", label: statusLabel("available"), count: matched.filter((c) => (c.status || "available") === "available").length },
+ { key: "reserved", label: statusLabel("reserved"), count: myMatched.filter((c) => c.status === "reserved").length },
+ { key: "sold", label: statusLabel("sold"), count: myMatched.filter((c) => c.status === "sold").length },
+ { key: "private", label: statusLabel("private"), count: privateCount(myMatched), held: privateCount(myListings) > 0, optional: true },
+ ].filter((s) => !s.optional || s.held || s.key === filterStatus);
 
  const pill = (active) => ({
  display: "inline-flex", alignItems: "center", gap: 6, height: 34, padding: "0 14px",
@@ -233,6 +247,13 @@ export default function ListingsTab({
  </React.Suspense>
  </ListingFormModal>
 
+ {allCars.length > 0 && (
+ <ListingSearch
+ cars={allCars} filters={search.filters} onChange={search.setFilters} onClear={search.clear}
+ showDealerOnly={canFilterDealer} onDealerOnly={onDealerOnly}
+ />
+ )}
+
  {/* BROKER-2: the dealer cars this broker has put on their page, FIRST (owner, 2026-11-15: they showed on
      the mini page and nowhere in Listings). Read-only: the dealer owns the car, so no edit or status here.
      Share carries the broker's ?ref=, Pin keeps it first on the mini page, Remove takes it off the page. */}
@@ -270,14 +291,19 @@ export default function ListingsTab({
  </div>
  ) : sorted.length === 0 ? (
  <div style={{ textAlign: "center", padding: "36px 16px", background: P.card, borderRadius: P.radius.card, color: P.textSec, fontSize: 13 }}>
- {t("salesmanPremium.lst.noneInStatus", { status: statusLabel(filterStatus).toLowerCase() })}
+ {filtering ? (
+ <>
+ {t("listingSearch.noMatch")}
+ <button type="button" onClick={search.clear} style={{ display: "block", margin: "10px auto 0", height: 36, padding: "0 16px", borderRadius: P.radius.row, border: `1px solid ${P.line}`, background: "none", color: P.text, fontFamily: "inherit", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>{t("listingSearch.clearAll")}</button>
+ </>
+ ) : t("salesmanPremium.lst.noneInStatus", { status: statusLabel(filterStatus).toLowerCase() })}
  </div>
  ) : (
  <div
  onClick={() => { setStatusMenuCarId(null); setActionMenuCarId(null); }}
  style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(auto-fill,minmax(270px,1fr))", gap: 14 }}
  >
- {sorted.map(({ car, views, enqs: enquiries }) => {
+ {sorted.map((car) => {
  const isSold = car.status === "sold";
  const isReserved = car.status === "reserved";
  const isPending = car.status === "pending_approval";
@@ -462,14 +488,20 @@ export default function ListingsTab({
  )}
  </div>
 
- {/* Traffic: one line. Hidden for sold, and for cars buyers can't see. */}
- {!dealer && !isSold && !isRejected && !isPending && (
- <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, fontSize: 12.5, color: P.textSec }}>
- <span style={{ fontVariantNumeric: "tabular-nums" }}>
- <strong style={{ color: P.text, fontWeight: 600 }}>{views}</strong> {t("salesmanPremium.lst.viewsLower")} · <strong style={{ color: P.text, fontWeight: 600 }}>{enquiries}</strong> {t("salesmanPremium.lst.enquiriesLower")}
- </span>
- </div>
- )}
+ {/* Traffic. Hidden for sold, and for cars buyers can't see. A car that is not the
+     seller's own shows only what came through their link, once that read answers. */}
+ {!isSold && !isRejected && !isPending && (() => {
+ const stats = carStatsMap[car.id];
+ const linkOnly = dealer || isLinked;
+ if (linkOnly && !stats?.ready) return null;
+ return (
+ <CarTraffic
+ stats={stats} linkOnly={linkOnly} posts={carPosts[car.slug]} needsGrant={needsGrant}
+ saves={linkOnly ? 0 : Number(carLikes.find((l) => l.listing_id === car.id)?.likes) || 0}
+ colors={{ text: P.text, sub: P.textSec, muted: P.textMuted }}
+ />
+ );
+ })()}
 
  {/* Offer for Drevo Deals (OFFERS-1): new-car model cards only. The line is visible on the card, so the
      seller never has to open the menu to find it. */}

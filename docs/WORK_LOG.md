@@ -8,6 +8,64 @@ Newest day first. Times are Malaysia time (MYT). "staging" means merged to the s
 released to drevo.my through a PR into `main`. A line marked *(not in git)* was work outside the repo, taken from
 the chat notes and not checked against code.
 
+## 31 Dec 2026
+
+- Range pickers move from the low end to the high end by themselves (owner). The `/showroom` Year and Price chips
+  open on From / Min; a pick switches to To / Max in the same popup, and closing it there keeps the minimum. In the
+  two-field versions (advanced search price and year, listing filters year, Find me custom years) a pick in the
+  first field opens the second list. The phone price wheels and the desktop price slider already show both ends.
+  No database change. Branch `claude/range-picker-auto-max`, PR into staging, not merged when written. The range
+  rule has a test (`npm run test:rangepick`); the app was not built or opened in a browser.
+- Listings cards show what Drevo counted (owner: the counts were half done): views, WhatsApp taps (was labelled
+  "enquiries") and saves over 30 days; dealer stock cards now show the visits that came through the seller's own
+  link; sellers who post through Drevo also see their posts' views, likes and comments per car. The "No views in
+  over 7 days" line now says "No new views". Migration `20270120a` (a car tapped but never opened lost its taps)
+  is written, not applied. No server function change. PR into staging, not merged when written. Build, lint and
+  `npm test` pass (the spreadsheet library was stubbed, its download host is blocked); card text checked by
+  rendering with sample data; no screenshots.
+- Home page crash alert ("toggleAttribute is not a function"): traced to an automated headless browser that lacks
+  that standard function, not to a visitor on a normal browser and not to the day's releases (the line shipped with
+  #818). The header now sets and removes the attribute instead. No database change. Branch
+  `fix/header-toggle-attribute`, PR into staging, not merged when written, not on drevo.my.
+- Search and filters on the seller Listings tab (Spark, Drive, Apex): one search field (brand, model, year, plate,
+  colour) and a Filters panel (brand, year from, price range, transmission). Drive and Apex sellers who work a
+  dealer's stock also get "Dealer cars only". The status tabs count what matched. Filtered on the device, no
+  database change. Branch `feat/listings-search-filters`, #829 into staging, not merged when written. Build and
+  `npm test` passed (the spreadsheet library was stubbed, its download host is blocked); screenshots on sample data.
+- Drevo Live on phones: insurance, deposit and rebate are three boxes at the foot of the viewer screen; tap one,
+  type, done, without opening the controller. The car, monthly, years and the line under them moved up to make room,
+  the price line no longer repeats the deposit, and the rebate sticker sits beside a short variant name. The contact
+  card, when shown, now sits beside the model name instead of under it, so the car stays large (owner: "now the
+  car is small"). Desktop and Classic unchanged. No database change. Branch `claude/live-phone-quick-money`, PR into staging, not merged when
+  written, not on drevo.my. Checked in a browser preview of the real screen with sample data (preview files on branch
+  `preview-live-quick-money`, not part of the app); the app's build and the tests that need installed packages were
+  not run.
+- Seller post pictures now name "seller • dealership" (owner: a post of a dealer's car showed no name). Cause: the
+  picture was made before the broker signing fix reached drevo.my, so a dealer's car found no seller and drew "?".
+  Now on every cover and Story of the original look, the five white designs and the Showroom, Story and Card
+  posters; a dealer's car names the broker and the dealer, a dealer's own car the dealership. The Showroom and Story
+  posters draw the seller's profile photo. The app's loan and moving posters do the same for dealer stock. The
+  2-photo slides are unchanged. No database change. Branch `fix/post-image-seller-dealer`, PR into staging, not
+  merged, not on drevo.my. Posted pictures change only after a release; `zernio-seller` needs a redeploy for the
+  original look to name the broker.
+- Live calculator, both looks, after the owner tested staging. Drevo Live: the contact card (photo, name,
+  number) sits under the car name; the seller's insurance, interest, rebate and gifts are four boxes that open a
+  pop-up with the box already focused, so nothing on the controller moves; the colour picker and promo screen
+  left the controller; the bottom strip is gone and the screen fills the window; reds use the deep red of the
+  dealer page unless the seller picks a colour; dark, light and colour choices now apply. Classic, desktop only:
+  three columns with bigger figures, contact above the QR, themed Budget, Documents and Settings. Settings:
+  the monthly budget box left Financing; Offers goes brand, model, variant, with a rebate and free gifts per
+  variant (saved on the device). No database change. Branch `fix/live-classic-calculator`, PR into staging,
+  not merged when written, not on drevo.my. Checked on sample data in a browser; the app's build and the tests
+  that need installed packages were not run.
+- Release to drevo.my (#825), after a check that nobody was live except an owner test account: what was on staging
+  at 30 Dec 11:26 (new car model pages, marketplace home and search, compare page, buyer posts, Wagon, drive filter,
+  ad cost tab). Migrations applied first: 20261229a wagon, 20270114a ads, 20270115a saved-sold, 20270118a drive.
+  `notify-saved-sold` deployed and its hourly job switched on. `zernio-seller` left as deployed from #823. (live)
+- NOT in that release, still staging only: the /showroom redesign and header change, the Apex platform list (#822),
+  the site parts of the posting fixes (#823) and the cleaner Drevo Live screen with free gifts (#826). The release
+  was built from an out-of-date local copy of staging.
+
 ## 30 Dec 2026
 
 - WhatsApp taps that were not being counted, two fixes (owner: "Fix both"; PR #824 into staging, to be merged after

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, X, Search } from 'lucide-react';
@@ -156,6 +156,7 @@ export default function FindMeWizard({ start, viewer, onClose, onNeedSignIn, onP
   const [moreBrands, setMoreBrands] = useState(false);
   const [brandQ, setBrandQ] = useState('');
   const [customYears, setCustomYears] = useState(false);
+  const maxYearRef = useRef(null); // picking "Year from" opens "Year to" (Select `thenOpen`)
   const [otherBudget, setOtherBudget] = useState(false);
   const [otherOtr, setOtherOtr] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -294,7 +295,8 @@ export default function FindMeWizard({ start, viewer, onClose, onNeedSignIn, onP
         <div className="fmw-grid">
           {[['minYear', t('fm.yearFrom')], ['maxYear', t('fm.yearTo')]].map(([k, lbl]) => (
             <label key={k} style={{ fontSize: 13, fontWeight: 600 }}>{lbl}
-              <Select className="fmw-field" style={{ marginTop: 6 }} value={f[k]} onChange={(e) => setF((s) => ({ ...s, [k]: e.target.value }))}>
+              <Select ref={k === 'maxYear' ? maxYearRef : null} thenOpen={k === 'minYear' ? maxYearRef : undefined}
+                className="fmw-field" style={{ marginTop: 6 }} value={f[k]} onChange={(e) => setF((s) => ({ ...s, [k]: e.target.value }))}>
                 <option value="">{t('fm.any')}</option>
                 {Array.from({ length: 30 }, (_, i) => thisYear - i).map((y) => <option key={y} value={y}>{y}</option>)}
               </Select>

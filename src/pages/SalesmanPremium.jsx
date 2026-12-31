@@ -25,6 +25,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useLeadParam } from "../hooks/useLeadParam";
 import { usePosterParam } from "../hooks/usePosterParam";
 import { useDealerStockCars } from "../hooks/useDealerStockCars";
+import { useSlugCarStats } from "../hooks/useSlugCarStats";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import ReferralCard from "../components/referral/ReferralCard";
@@ -3250,6 +3251,18 @@ export default function SalesmanPremium() {
  1500,
  );
  };
+
+ // Listing cards and the car pop-up: the seller's own cars use carStatsMap. Dealer stock, and every
+ // car of a salesman under a dealer, show only what came through this seller's link (30 days,
+ // utils/carTraffic.js). `ready` keeps a card blank until that read answers.
+ const linkStats = useSlugCarStats(profile?.slug, isLinked || dealerStockCars.length > 0);
+ const linkIds = isLinked ? myListings.map((c) => c.id) : dealerStockCars.map((c) => c.id);
+ const cardStats = { ...carStatsMap };
+ for (const id of linkIds) {
+ cardStats[id] = linkStats
+ ? { ...carStatsMap[id], views: 0, enquiries: 0, ...linkStats[id], ready: true }
+ : { ...carStatsMap[id], ready: false };
+ }
 
  // COACH-1: each car's ONE next step + the dashboard's silent car. Rules live in
  // src/utils/carCoach.js (shared with Lite); the inputs are already loaded:
@@ -8448,13 +8461,15 @@ export default function SalesmanPremium() {
       />
      )}
      <ListingsTab
-      myListings={myListings} carStatsMap={carStatsMap} filterStatus={filterStatus} sortBy={sortBy}
+      myListings={myListings} carStatsMap={cardStats} filterStatus={filterStatus} sortBy={sortBy}
+      carLikes={feedback.likes} isLinked={isLinked}
       listingCopied={listingCopied} showAddForm={showAddForm}
       statusMenuCarId={statusMenuCarId} actionMenuCarId={actionMenuCarId} confirmDeleteId={confirmDeleteId}
       profile={profile} isMobile={isMobile}
       socialAccess={isLinked ? null : socialAccess}
       pinnedIds={pinnedIds} onTogglePin={togglePin}
       dealerCars={dealerStockCars} onRemoveDealerCar={removeDealerCar}
+      canFilterDealer={isBroker && isPremium} shareTourCar={shareTourCar}
       setMyListings={setMyListings} setFilterStatus={setFilterStatus} setSortBy={setSortBy}
       setShowAddForm={setShowAddForm}
       setStatusMenuCarId={setStatusMenuCarId} setActionMenuCarId={setActionMenuCarId}
@@ -8587,7 +8602,7 @@ export default function SalesmanPremium() {
  {selectedCar && (
  <Suspense fallback={null}>
  <CarDetailPopup
- selectedCar={selectedCar} carStatsMap={carStatsMap}
+ selectedCar={selectedCar} carStatsMap={cardStats}
  carDetailImgIdx={carDetailImgIdx} carDetailTab={carDetailTab} carDetailLbOpen={carDetailLbOpen}
  isMobile={isMobile}
  setCarDetailImgIdx={setCarDetailImgIdx} setCarDetailTab={setCarDetailTab}

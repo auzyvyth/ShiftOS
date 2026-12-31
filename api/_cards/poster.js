@@ -14,6 +14,7 @@
 // Called by post.js (?d=showroom|story|card). Photos arrive as data URLs that post.js has
 // already fetched from Drevo's own storage, so this file never fetches a URL itself.
 import { createCanvas, Image, GlobalFonts } from '@napi-rs/canvas';
+import { signLine } from '../../src/utils/signLine.js';
 
 const font = (f) => new URL(`../_fonts/${f}`, import.meta.url).pathname;
 let ready = null;
@@ -45,7 +46,8 @@ function setup() {
 
 export const POSTER_SIZE = { showroom: [1080, 1350], story: [1080, 1920], card: [1080, 1920] };
 
-// car: the listing row with images[] already turned into data URLs. seller: { full_name, job_title }.
+// car: the listing row with images[] already turned into data URLs.
+// seller: { full_name, job_title, dealership, avatar (data URL) }, signed "name • dealership".
 export async function renderPosterStyle(style, car, seller, { lang = 'ms', pageUrl = '' } = {}) {
   const [{ renderPoster }, { loanPosterNumbers, defaultDeposit }, { defaultEir }] = await setup();
   const price = Number(car.selling_price) || 0;
@@ -53,7 +55,11 @@ export async function renderPosterStyle(style, car, seller, { lang = 'ms', pageU
   const canvas = createCanvas(8, 8);
   await renderPoster(canvas, {
     style, palette: 'carbon', ribbon: 'none', car, numbers, lang, pageUrl,
-    seller: { full_name: seller?.full_name || '', job_title: seller?.job_title || '' }, // never a phone (public URL)
+    seller: { // never a phone (public URL)
+      full_name: signLine(seller?.full_name, seller?.dealership) || 'Drevo',
+      job_title: seller?.job_title || '',
+      avatar_url: seller?.avatar || null,
+    },
     preview: false, dpr: 1,
   });
   return canvas.toBuffer('image/jpeg', 88);

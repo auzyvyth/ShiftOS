@@ -28,7 +28,12 @@ const page = (H, ...kids) => D({ width: W, height: H, background: '#ffffff', pos
 // Shrink a line so it fits `maxW` px (Outfit 700 is about 0.56em a letter).
 const fit = (text, base, maxW, k = 0.56) => Math.max(26, Math.min(base, Math.floor(maxW / (Math.max(1, String(text).length) * k))));
 
+// The same for names that may go below 26px ("seller • dealership").
+const line = (text, base, maxW) => Math.max(18, Math.min(base, Math.floor(maxW / (Math.max(1, String(text).length) * 0.56))));
+
 // --- shared parts
+// "seller • dealership" under a Story's heading (POST-SIGN).
+const byLine = (v, more = {}) => T(line(v.seller.name, 26, 940), 700, INK, v.seller.name, more);
 const nameOf = (v) => `${v.brand} ${v.model}`.trim();
 const tags = (v) => [v.cond, v.year].filter(Boolean).join(' · ');
 const specsOf = (v) => [['Tahun', v.year], ['Mileage', v.km], ['Gear', v.gear], ['Lokasi', v.loc]].filter(([, x]) => x);
@@ -36,7 +41,7 @@ const priceText = (v) => v.price || 'Tanya harga';
 const sellerRow = (v, x, y, w, right = 'Lihat di drevo.my') => A(x, y, { width: w, alignItems: 'center', justifyContent: 'space-between' },
   D({ alignItems: 'center' },
     D({ width: 58, height: 58, borderRadius: 16, border: `3px solid ${RED}`, alignItems: 'center', justifyContent: 'center' }, T(22, 700, INK, v.seller.initials)),
-    D({ flexDirection: 'column', marginLeft: 16 }, T(26, 700, INK, v.seller.name), T(19, 500, GREY, v.seller.page, { marginTop: 4 }))),
+    D({ flexDirection: 'column', marginLeft: 16 }, T(line(v.seller.name, 26, 600), 700, INK, v.seller.name), T(19, 500, GREY, v.seller.page, { marginTop: 4 }))),
   D({ borderBottom: `3px solid ${RED}`, paddingBottom: 4 }, T(22, 700, INK, right)));
 const counter = (k, n) => T(19, 700, GREY, `${String(k).padStart(2, '0')} / ${String(n).padStart(2, '0')}`, { letterSpacing: 2 });
 const specRow = (items, w, size = 32) => D({ width: w, borderTop: `2px solid ${LINE}`, borderBottom: `2px solid ${LINE}`, paddingTop: 20, paddingBottom: 20 },
@@ -61,7 +66,7 @@ const galeri = {
       T(fit(`${v.year} ${nameOf(v)}`, 34, 560), 700, INK, `${v.year} ${nameOf(v)}`, { letterSpacing: -0.5 }), T(34, 700, INK, priceText(v))),
     b ? A(110, 773, {}, IMG(b, 860)) : null),
   story: (v, [a, b]) => page(1920,
-    A(40, 60, { flexDirection: 'column' }, LBL(tags(v), RED), T(fit(nameOf(v), 92, 1000), 700, INK, nameOf(v), { marginTop: 12, letterSpacing: -2 }), T(34, 500, GREY, v.variant, { marginTop: 8 })),
+    A(40, 60, { flexDirection: 'column' }, LBL(tags(v), RED), T(fit(nameOf(v), 92, 1000), 700, INK, nameOf(v), { marginTop: 12, letterSpacing: -2 }), T(34, 500, GREY, v.variant, { marginTop: 8 }), byLine(v, { marginTop: 14 })),
     A(40, 300, {}, IMG(a, 1000)), b ? A(40, 990, {}, IMG(b, 1000)) : null,
     A(40, 1670, { width: 1000, alignItems: 'flex-end', justifyContent: 'space-between' }, T(64, 700, INK, priceText(v), { letterSpacing: -1 }), D({ borderBottom: `3px solid ${RED}`, paddingBottom: 4 }, T(26, 700, INK, 'Lihat di drevo.my')))),
 };
@@ -87,7 +92,7 @@ const spes = {
       D({ flexDirection: 'column', justifyContent: 'center', paddingLeft: 30, flex: 1 }, LBL(v.feats.length ? 'Ciri utama' : 'Butiran', RED), ...(v.feats.length ? v.feats : [v.km, v.gear, v.loc].filter(Boolean)).map((f) => T(26, 700, INK, f, { marginTop: 14 })))) : null,
     A(60, 1240, { width: 960, justifyContent: 'space-between', alignItems: 'center' }, T(24, 500, GREY, 'Gambar dan butiran di drevo.my'), T(30, 700, INK, priceText(v)))),
   story: (v, [a, b]) => page(1920,
-    A(40, 70, { flexDirection: 'column' }, T(fit(nameOf(v), 80, 1000), 700, INK, nameOf(v), { letterSpacing: -2 }), T(30, 500, GREY, [v.variant, v.cond, v.year].filter(Boolean).join(' · '), { marginTop: 10 })),
+    A(40, 70, { flexDirection: 'column' }, T(fit(nameOf(v), 80, 1000), 700, INK, nameOf(v), { letterSpacing: -2 }), T(30, 500, GREY, [v.variant, v.cond, v.year].filter(Boolean).join(' · '), { marginTop: 10 }), byLine(v, { marginTop: 12 })),
     A(40, 260, {}, IMG(a, 1000)), b ? A(40, 950, {}, IMG(b, 1000)) : null,
     A(40, 1640, { width: 1000, height: 100, borderRadius: 20, border: `2px solid ${RED}`, alignItems: 'center', justifyContent: 'space-between', paddingLeft: 30, paddingRight: 30 },
       T(28, 700, INK, [v.km, v.gear, v.loc].filter(Boolean).join(' · ')), T(44, 700, RED, priceText(v)))),
@@ -111,7 +116,7 @@ const harga = {
         LBL('Harga'), T(fit(priceText(v), 54, 320), 700, INK, priceText(v), { marginTop: 10, letterSpacing: -1 }), T(22, 500, GREY, monthlyLine(v), { marginTop: 8 }), T(22, 700, INK, v.loc, { marginTop: 26 }))),
     A(60, 1180, { width: 960, justifyContent: 'space-between', alignItems: 'center', borderTop: `2px solid ${LINE}`, paddingTop: 26 }, T(28, 700, INK, [v.year, nameOf(v), v.variant].filter(Boolean).join(' ')), counter(k, n))),
   story: (v, [a, b]) => page(1920,
-    A(40, 70, { flexDirection: 'column' }, LBL([v.year, nameOf(v), v.cond].filter(Boolean).join(' · ')), T(fit(priceText(v), 170, 1000, 0.6), 700, INK, priceText(v), { marginTop: 14, letterSpacing: -6 }), T(32, 500, INK, v.monthly ? `Ansuran dari ${v.monthly}/bln (anggaran)` : ' ', { marginTop: 10 })),
+    A(40, 70, { flexDirection: 'column' }, LBL([v.year, nameOf(v), v.cond].filter(Boolean).join(' · ')), T(fit(priceText(v), 170, 1000, 0.6), 700, INK, priceText(v), { marginTop: 14, letterSpacing: -6 }), T(32, 500, INK, v.monthly ? `Ansuran dari ${v.monthly}/bln (anggaran)` : ' ', { marginTop: 10 }), byLine(v, { marginTop: 14 })),
     A(40, 400, {}, IMG(a, 1000)), b ? A(40, 1090, {}, IMG(b, 1000)) : null),
 };
 
@@ -131,7 +136,7 @@ const pameran = {
     b ? A(54, 770, { padding: 8, borderRadius: RAD + 8, border: `2px solid ${LINE}` }, IMG(b, 746)) : null,
     A(54 + 746 + 36, 770, { flexDirection: 'column', height: 497, justifyContent: 'space-between', paddingTop: 10, paddingBottom: 10 }, counter(k, n), D({ flexDirection: 'column' }, LBL('Harga'), T(30, 700, INK, priceText(v), { marginTop: 8 })))),
   story: (v, [a, b]) => page(1920,
-    A(0, 90, { width: W, flexDirection: 'column', alignItems: 'center' }, T(26, 700, GREY, v.brand.toUpperCase(), { letterSpacing: 16 }), T(fit(v.model, 110, 1000), 700, INK, v.model, { marginTop: 14, letterSpacing: -2 }), T(28, 500, GREY, [v.variant, v.year].filter(Boolean).join('  ·  '), { marginTop: 10 })),
+    A(0, 90, { width: W, flexDirection: 'column', alignItems: 'center' }, T(26, 700, GREY, v.brand.toUpperCase(), { letterSpacing: 16 }), T(fit(v.model, 110, 1000), 700, INK, v.model, { marginTop: 14, letterSpacing: -2 }), T(28, 500, GREY, [v.variant, v.year].filter(Boolean).join('  ·  '), { marginTop: 10 }), byLine(v, { marginTop: 14 })),
     A(60, 380, { padding: 10, borderRadius: RAD + 10, border: `2px solid ${RED}` }, IMG(a, 940)),
     b ? A(60, 1050, { padding: 10, borderRadius: RAD + 10, border: `2px solid ${LINE}` }, IMG(b, 940)) : null,
     A(0, 1712, { width: W, justifyContent: 'center' }, T(60, 700, INK, priceText(v), { letterSpacing: -1 }))),
@@ -157,7 +162,8 @@ const pandu = {
     A(0, 0, {}, IMG(a, 1080, { borderRadius: 0, borderBottomLeftRadius: 40, borderBottomRightRadius: 40 })),
     A(40, 650, { width: 1000, borderRadius: RAD, border: `2px solid ${RED}`, background: '#ffffff', flexDirection: 'column', padding: 34 },
       LBL(tags(v), RED), T(fit(nameOf(v), 74, 930), 700, INK, nameOf(v), { marginTop: 10, letterSpacing: -1.5 }),
-      D({ justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 10 }, T(28, 500, GREY, v.variant), T(56, 700, INK, priceText(v), { letterSpacing: -1 }))),
+      D({ justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 10 }, T(28, 500, GREY, v.variant), T(56, 700, INK, priceText(v), { letterSpacing: -1 })),
+      D({ borderTop: `2px solid ${LINE}`, paddingTop: 18, marginTop: 20 }, byLine(v))),
     b ? A(40, 1010, {}, IMG(b, 1000)) : null),
 };
 
