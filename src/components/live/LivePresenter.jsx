@@ -2101,7 +2101,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       note={financeable && noteInfo ? <p className="lp-note lc-note">{smallPrint}</p> : null}
       onCloseNote={() => setNoteInfo(false)}
       seg={topSeg} look={lookBtn} tools={topTools}
-      name={carName(car)}
+      name={[car.brand, car.model].filter(Boolean).join(' ') || carName(car)}
       sub={[titleVar, shown.condition === 'new' ? t.newTag : shown.year].filter(Boolean).join(' · ')}
       canNext={listings.length > 1} onPrev={() => go(-1)} onNext={() => go(1)}
       prevN={listings.length > 1 ? stepNo(-1) : null} nextN={listings.length > 1 ? stepNo(1) : null}

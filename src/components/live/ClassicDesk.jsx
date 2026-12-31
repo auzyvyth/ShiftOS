@@ -157,7 +157,8 @@ export default function ClassicDesk(p) {
           {popBody && (<>
             <div className="cd-popbg" onPointerDown={close} />
             <div ref={popRef} className="cd-pop cd-figpop" role="dialog" aria-label={popTitle}>
-              <div className="cd-poph"><b>{popTitle}</b>{closeX(close)}</div>
+              {/* The gift picker has its own title. */}
+              <div className="cd-poph"><b>{pop === 'gift' ? '' : popTitle}</b>{closeX(close)}</div>
               {popBody}
             </div>
           </>)}
@@ -290,7 +291,7 @@ export const CD_CSS = `
 .lp.lp-cl.lp-cd .cd-big .lp-rm { font-size: 28px; font-weight: 700; color: var(--lp-a); }
 .lp.lp-cl.lp-cd .cd-big small { font-size: 18px; font-weight: 500; color: var(--c-mute); }
 .lp.lp-cl.lp-cd .cd-head-r { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; min-width: 0; }
-.lp.lp-cl.lp-cd .cd-head-r .lp-cta { margin: 0; padding: 8px 14px; font-size: 15px; text-align: right; }
+.lp.lp-cl.lp-cd .cd-head-r .lp-cta { margin: 0; padding: 8px 14px; border: 1.5px solid var(--lp-a); border-radius: 10px; background: transparent; color: var(--c-ink); font-size: 15px; letter-spacing: 0; text-transform: none; text-align: right; }
 .lp.lp-cl.lp-cd .cd-card .lp-work { font-size: 16px; }
 .lp.lp-cl.lp-cd .cd-card .lp-body { flex: 1; min-height: 0; padding: 0; }
 .lp.lp-cl.lp-cd .cd-card .lp-res { border-top: 1px solid var(--c-rule); }
