@@ -16,6 +16,8 @@ import {
   HUB_BASE, HUB_LIVE, HUB_ROW_COLS, buildHubs, hubSlug as hubSlugOf, findHub, hubCopy, hubCrumbs, hubCarFilter, faqLd, breadcrumbLd, yearLine, HUB_GUIDES, findHubOrGuide, findMePath, modelGuideLinks, MODEL_GUIDES,
 } from "../src/utils/modelHubs.js";
 import { canonicalModel } from "../src/utils/modelKey.js";
+import { offerNote, hasEnded } from "../src/utils/offerNote.js";
+import { malaysiaDate } from "../src/utils/myDay.js";
 import { ARTICLE_PAGES as ARTICLES } from "../src/config/articlePages.generated.js";
 import { FIND_ME_COPY, FIND_ME_SEO, FIND_ME_GUIDES } from "../src/config/findMeCopy.js";
 import { ARTICLES as ARTICLE_LIST, BUYER_ARTICLE_CATEGORIES } from "../src/config/articleList.js";
@@ -455,7 +457,7 @@ function buildDealsHtml(hit) {
     const items = offers.map((o) => {
       const gifts = (o.gifts || []).map(giftName).filter(Boolean);
       const where = [o.city, o.state].filter(Boolean).join(", ");
-      return `<li><h3>${own(o)}${o.is_verified ? " (verified)" : ""}</h3>${where ? `<p>${esc(where)}</p>` : ""}${Number(o.rebate) > 0 ? `<p>Rebate: up to ${esc(newRm(o.rebate))}</p>` : ""}${gifts.length ? `<p>Gifts: ${esc(gifts.join(", "))}</p>` : ""}${o.other ? `<p>${esc(o.other)}</p>` : ""}<p>Offer ends ${esc(dealsDate(o.until))}</p></li>`;
+      return `<li><h3>${own(o)}${o.is_verified ? " (verified)" : ""}</h3>${where ? `<p>${esc(where)}</p>` : ""}${Number(o.rebate) > 0 ? `<p>Rebate: up to ${esc(newRm(o.rebate))}</p>` : ""}${gifts.length ? `<p>Gifts: ${esc(gifts.join(", "))}</p>` : ""}${o.other ? `<p>${esc(o.other)}</p>` : ""}<p>Offer ${hasEnded(o.until, malaysiaDate()) ? "ended" : "ends"} ${esc(dealsDate(o.until))}</p><p>${esc(offerNote(o.until, malaysiaDate(), "en"))}</p></li>`;
     }).join("");
     main = `<main>
     <h1>${esc(copy.h1)}</h1>

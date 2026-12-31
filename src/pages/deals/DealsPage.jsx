@@ -25,6 +25,8 @@ import { malaysiaDate } from "../../utils/myDay";
 import { urgencyWords } from "../../utils/offerUrgency";
 import { netAfter } from "../../utils/offerPrice";
 import OfferUrgency from "../../components/offers/OfferUrgency";
+import OfferNote from "../../components/offers/OfferNote";
+import { hasEnded } from "../../utils/offerNote";
 import { useDeals, dealBrands, dealModels, dealBrandCards, dealHomeModels, dealTopModels, rebateVersion } from "./useDeals";
 import Select from '../../components/popups/Select';
 
@@ -43,6 +45,10 @@ const SHORT_REPLY = {
   "Usually replies within a day": "Replies in ~1 day",
 };
 const shortDate = (d) => (d ? new Date(d).toLocaleDateString("en-MY", { day: "numeric", month: "short", timeZone: "Asia/Kuala_Lumpur" }) : "-");
+// OFFER-NOTE: the just-ended year-end offers stay on show (utils/offerNote.js). `latestUntil` picks the list's wording:
+// if even the latest offer has ended, the line says so.
+const latestUntil = (list) => (list || []).reduce((m, d) => (String(d.until || "") > m ? String(d.until) : m), "");
+const ended = (until) => hasEnded(until, malaysiaDate());
 const giftCount = (d) => (d.gifts || []).length + (d.other ? 1 : 0);
 // "As low as RM x with the full rebate" = the model's cheapest Peninsular official price minus the dealership's
 // rebate the advisor lists. Only for an advisor on the Peninsular price list: Sabah, Sarawak, Labuan and Langkawi have
@@ -152,9 +158,10 @@ function HomeView({ s, brands }) {
             <dl className="dl-facts">
               <div><dt>Live {plural(offers.length, "offer")}</dt><dd>{offers.length}</dd></div>
               <div><dt>Sales {plural(advisors, "advisor")}</dt><dd>{advisors}</dd></div>
-              {ends && <div><dt>Offers end</dt><dd>{shortDate(ends)}</dd></div>}
+              {ends && <div><dt>Offers {ended(ends) ? "ended" : "end"}</dt><dd>{shortDate(ends)}</dd></div>}
             </dl>
           </div>
+          <OfferNote until={latestUntil(offers)} many style={{ margin: "0 0 14px" }} />
           <div className="dl-brands">
             {cards.map((c) => <DealBrandCard key={c.brand} c={c} />)}
           </div>
@@ -198,6 +205,7 @@ function HomeView({ s, brands }) {
             </span>
             {top.photo && <img className={`dl-promo-car${isFramed(top.photo) ? " dl-cut" : ""}`} src={cdnImg(top.photo, 900, 80)} alt="" />}
           </Link>
+          <OfferNote until={latestUntil(offers)} many />
         </section>
       )}
 
@@ -249,7 +257,7 @@ function DealBrandCard({ c }) {
         </span>
       )}
       <span className="dl-bc-foot">
-        <small>{[c.from ? `Cars from ${rm(c.from)}` : null, c.ends ? `Offers end ${shortDate(c.ends)}` : null].filter(Boolean).join(" · ")}</small>
+        <small>{[c.from ? `Cars from ${rm(c.from)}` : null, c.ends ? `Offers ${ended(c.ends) ? "ended" : "end"} ${shortDate(c.ends)}` : null].filter(Boolean).join(" · ")}</small>
         <span className="dl-bc-cta">See {c.brand} deals <ArrowRight size={17} aria-hidden="true" /></span>
       </span>
     </Link>
@@ -295,6 +303,8 @@ function BrandView({ s, brand, models }) {
             </Select>
           </label>
         </div>
+
+        <OfferNote until={latestUntil(deals)} many style={{ margin: "14px 0 0" }} />
 
         <div className="dl-sec-h dl-sec-h2">
           <h2>{brand} models</h2>
@@ -438,8 +448,8 @@ function daysLeft(until) {
 }
 function leftLabel(until) {
   const n = daysLeft(until);
-  if (!Number.isFinite(n)) return "";
-  if (n <= 0) return "Ends today";
+  if (!Number.isFinite(n) || n < 0) return "";
+  if (n === 0) return "Ends today";
   return n === 1 ? "1 day left" : `${n} days left`;
 }
 
@@ -539,7 +549,8 @@ function OfferCard({ d, brand, model, from, first, top, openRows, canPick, picke
         )}
         {/* OFFER-TAGS: the advisor's label ("Limited stock: 3 left", "Rare find"), red text (the end date is already in the meta row below). */}
         {units && <OfferUrgency offer={d} today={malaysiaDate()} lang="en" showEnding={false} style={{ margin: "2px 0" }} />}
-        <div className="dl-meta"><span><Clock size={15} strokeWidth={1.8} /> Offer ends {fmtDate(d.until)}</span>{left && <b>{left}</b>}</div>
+        <OfferNote until={d.until} style={{ margin: "2px 0" }} />
+        <div className="dl-meta"><span><Clock size={15} strokeWidth={1.8} /> Offer {ended(d.until) ? "ended" : "ends"} {fmtDate(d.until)}</span>{left && <b>{left}</b>}</div>
         {wa && (
           <a className={`dl-wa${first ? " solid" : ""}`} href={wa} target="_blank" rel="noopener noreferrer" onClick={() => trackOffer("wa", d, brand, model)}>
             <WaGlyph /> <span>WhatsApp {first1}</span> <ArrowRight size={16} />
@@ -668,7 +679,7 @@ function CompareTable({ list, brand, model, from, onRemove }) {
               })}
             </tr>
             <tr>
-              <th scope="row" className="dl-cmp-l">Offer ends</th>
+              <th scope="row" className="dl-cmp-l">Offer {ended(latestUntil(list)) ? "ended" : "ends"}</th>
               {list.map((d) => <td key={d.slug}>{fmtDate(d.until)}{leftLabel(d.until) && <small>{leftLabel(d.until)}</small>}</td>)}
             </tr>
             <tr className="dl-cmp-act">
@@ -678,6 +689,7 @@ function CompareTable({ list, brand, model, from, onRemove }) {
           </tbody>
         </table>
       </div>
+      <OfferNote until={latestUntil(list)} many />
       {anyAfter && <p className="dl-note">With full rebate = the cheapest variant's official Peninsular price, on the road without insurance, minus the full rebate the advisor lists. Not every buyer gets all of it (some parts depend on a trade-in or other terms).{anyVr ? " Where the rebate differs by variant, it's the variant that comes out cheapest after its own rebate, named under the figure." : ""} Confirm the final price with the advisor.</p>}
       {open && <OfferDetails d={open} brand={brand} model={model} onClose={() => setOpen(null)} />}
     </>
@@ -718,7 +730,8 @@ function OfferDetails({ d, brand, model, onClose }) {
         )}
         {d.other && (<><h3 className="dl-det-t">Also from the advisor</h3><p className="dl-det-o"><OfferIcon name="other" size={16} /> {d.other}</p></>)}
         {units && <OfferUrgency offer={d} today={malaysiaDate()} lang="en" showEnding={false} style={{ margin: "6px 0 10px" }} />}
-        <div className="dl-det-row"><span>Offer ends</span><b>{fmtDate(d.until)}{left ? ` · ${left}` : ""}</b></div>
+        <div className="dl-det-row"><span>Offer {ended(d.until) ? "ended" : "ends"}</span><b>{fmtDate(d.until)}{left ? ` · ${left}` : ""}</b></div>
+        <OfferNote until={d.until} style={{ margin: "0 0 8px" }} />
         <p className="dl-det-n">Offers are written by the advisor, not by Drevo. Confirm the offer in writing before you pay anything.</p>
         {wa && (
           <a className="dl-wa solid" href={wa} target="_blank" rel="noopener noreferrer" onClick={() => trackOffer("wa", d, brand, model)}>
