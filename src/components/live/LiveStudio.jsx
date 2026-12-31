@@ -52,11 +52,15 @@ const titleSize = (name, base, room) => Math.max(26, Math.min(base, room / (Math
 // LIVE-GIFTS: the free-gift row sits just above the variants + colours block; the car gives it the room.
 const GIFT_H = 66;
 const phoneGiftBottom = (optH) => (optH ? 256 + optH + 20 : 256); // from the foot of the 844 stage
+// LIVE-QUICK (owner, 2026-12-31): on a phone everything under the car moves up by this much, and the three
+// figures typed most often mid-live (insurance, deposit, rebate) take the room at the foot of the stage.
+// The positions that go with it are the .ls-quickon rules in the styles: change both together.
+const QUICK_LIFT = 52;
 const deskGiftTop = () => 297;
 // The car fills what is left: below the name (lower when the rebate sticker is there) and above the
 // gift row, or above the colours + variants block when no gift is ticked.
-const phoneCarArea = (pw, optH, gifts, top) => {
-  const foot = gifts ? phoneGiftBottom(optH) + GIFT_H + 4 : 256 + optH + 12;
+const phoneCarArea = (pw, optH, gifts, top, lift = 0) => {
+  const foot = lift + (gifts ? phoneGiftBottom(optH) + GIFT_H + 4 : 256 + optH + 12);
   return { x: 15, y: top, w: pw - 30, h: Math.max(100, 844 - foot - top) };
 };
 // titleW = the model name's drawn width: a long name (E.MAS 7 PHEV) pushes the car right so it never
@@ -161,6 +165,9 @@ export default function LiveStudio(p) {
   const desk = p.desk;
   const isB = p.mode === 'budget';
   const isDocs = p.mode === 'docs';
+  const [typing, setTyping] = useState(null); // phone: which stage box has the keyboard (ins | dep | reb)
+  const [kbUp, setKbUp] = useState(0); // phone: how far the stage slides up when the keyboard shortens the window
+  const scaleRef = useRef(1);
 
   // The board is drawn at a fixed size and scaled to the window, like the mockup.
   useLayoutEffect(() => {
@@ -171,6 +178,11 @@ export default function LiveStudio(p) {
       if (desk) { const next = deskBoard(w, h); setBw(next); setScale(Math.min(w / next, h / DESK_H)); return; }
       // Phone: the height sets the size; the stage then grows SIDEWAYS to fill the width (owner, 2026-12-07: empty strips each side).
       const sc = Math.min(w / 390, h / 844);
+      // Some phone browsers shorten the window for the keyboard. While a stage box is being typed in, keep the
+      // stage its size and slide it up, instead of shrinking it to a thumbnail above the keyboard.
+      if (el.querySelector('.ls-quick:focus-within') && sc < scaleRef.current) { setKbUp(Math.max(0, 422 * scaleRef.current - h / 2)); return; }
+      scaleRef.current = sc;
+      setKbUp(0);
       setScale(sc);
       setPw(Math.round(Math.min(560, w / sc)));
     };
@@ -233,8 +245,12 @@ export default function LiveStudio(p) {
   const cw = cardWidth(bw);
   // The contact card sits under the variant's red line (owner, 2026-12-31: it covered the brand). On a
   // computer the rebate moves below it; a phone has room for the two side by side.
+  // On a phone with the typed boxes below (Car screen, priced car), the sticker goes beside a short variant
+  // line instead, so the car keeps its size.
+  const showQuick = !desk && !isB && p.price > 0;
+  const badgeBeside = showQuick && !hasContact && variantLine.length * 12.5 < pw - 210;
   const badgeStyle = desk ? { left: 37, top: (hasContact ? 264 : 198) + tDrop }
-    : hasContact ? { right: 18, top: 166 } : { left: 20, top: 170 };
+    : hasContact ? { right: 18, top: 166 } : badgeBeside ? { right: 18, top: 114 } : { left: 20, top: 170 };
   const rebBadge = showReb && (
     <div key={p.rebate} className="ls-rbadge" style={badgeStyle}>
       <small>{s.rebateWord}</small><b><s>RM</s>{fmt(p.rebate)}</b>
@@ -283,10 +299,10 @@ export default function LiveStudio(p) {
   const tagW = variantLine ? String(variantLine).length * 14 * (0.62 + 0.42) : 0;
   const hasGifts = !!p.gifts?.length;
   const carArea = desk ? deskCarArea(optH, Math.max(dTitle?.w || 0, tagW), hasGifts, cw, hasContact ? 262 : 236)
-    : phoneCarArea(pw, optH, hasGifts, showReb ? 248 : hasContact ? 232 : 168);
+    : phoneCarArea(pw, optH, hasGifts, showReb ? (badgeBeside ? 184 : showQuick && hasContact ? 232 : 248) : hasContact ? 232 : 168, showQuick ? QUICK_LIFT : 0);
   const giftRow = hasGifts && (
     <GiftRow look="studio" keys={p.gifts} lang={p.lang} t={p.t}
-      style={desk ? { top: deskGiftTop(), left: 262, right: 23 } : { bottom: phoneGiftBottom(optH), left: 6, width: pw - 12 }} />
+      style={desk ? { top: deskGiftTop(), left: 262, right: 23 } : { bottom: phoneGiftBottom(optH) + (showQuick ? QUICK_LIFT : 0), left: 6, width: pw - 12 }} />
   );
   // An ordinary photo (no see-through cut) takes the same space, so it never runs under the gift row.
   const photoBox = desk ? (hasGifts ? { height: deskGiftTop() - 52 } : undefined) : { top: carArea.y + 6, height: carArea.h - 10 };
@@ -669,7 +685,7 @@ export default function LiveStudio(p) {
   const moneyLine = p.price > 0 && !p.ansMsg && (
     <div className="ls-line">
       <span>{s.wk.price} <b>{cell('price') || <>RM {fmt(p.price - (p.colours?.plus || 0))}</>}</b></span>
-      {p.financeable && <span>{p.t.deposit} {depLabel} <b>RM {fmt(p.picked.down)}</b></span>}
+      {p.financeable && !showQuick && <span>{p.t.deposit} {depLabel} <b>RM {fmt(p.picked.down)}</b></span>}
       {cell('total') && <span>{s.wk.total} <b>{cell('total')}</b></span>}
       {p.working && (
         <span className={`ls-why${why ? ' open' : ''}`}>
@@ -681,6 +697,44 @@ export default function LiveStudio(p) {
           </span>
         </span>
       )}
+    </div>
+  );
+
+  // LIVE-QUICK: tap a box, type, done. Each box writes the SAME state as the controller's field (LivePresenter's
+  // typeDeposit / insurance / rebate handlers), so the monthly, the years and the total follow as you type.
+  const quickBox = ({ id, label, note, value, shown, onFocus, onChange, onBlur }) => (
+    <label key={id} className={`ls-qbox k-${id}`}>
+      <span className="cap">{label}{note && <small>{note}</small>}</span>
+      <span className="val"><s>RM</s>
+        <input type="text" inputMode="numeric" enterKeyHint="done" autoComplete="off" aria-label={label}
+          value={value} placeholder={shown} style={{ width: `${Math.max(1, (value || shown).length)}ch` }}
+          onFocus={(e) => { const el = e.target; setTyping(id); onFocus?.(); requestAnimationFrame(() => el.select()); }}
+          onChange={(e) => onChange(e.target.value)}
+          onBlur={() => { setTyping(null); onBlur?.(); }}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.currentTarget.blur(); } }} />
+      </span>
+    </label>
+  );
+  // A typed figure reads with its comma until the box is tapped again.
+  const asMoney = (id, raw) => (typing === id || raw === '' ? String(raw) : fmt(raw));
+  const ncdOn = Number(p.fin?.ncd?.value) > 0;
+  const quickRow = showQuick && !ovKind && (
+    <div className="ls-quick">
+      {p.financeable && p.fin?.ins && quickBox({
+        id: 'ins', label: p.fin.ins.typed || ncdOn ? s.wk.insTyped : s.wk.ins, note: ncdOn ? `NCD ${ncdNow}` : null,
+        value: asMoney('ins', p.fin.ins.text), shown: Number(p.fin.ins.placeholder) > 0 ? fmt(p.fin.ins.placeholder) : '-',
+        onChange: p.fin.ins.onChange,
+      })}
+      {p.financeable && quickBox({
+        id: 'dep', label: s.deposit, note: p.picked.down > 0 ? depLabel : null,
+        value: typing === 'dep' ? (p.picked.key === 'c' ? p.customDown : '') : fmt(p.picked.down), shown: fmt(p.picked.down),
+        onChange: p.onTypeDeposit, onBlur: p.onCloseDeposit,
+      })}
+      {quickBox({
+        id: 'reb', label: s.fig.reb,
+        value: asMoney('reb', Number(rebVal) > 0 || typing === 'reb' ? rebVal : ''), shown: '0',
+        onFocus: p.onRebateFocus, onChange: p.onRebate, onBlur: p.onRebateBlur,
+      })}
     </div>
   );
 
@@ -719,11 +773,11 @@ export default function LiveStudio(p) {
 
   // ---------- phone: ONE stage, controls slide up under it ----------
   return (
-    <div className={`ls ls-phone ls-mctl keep-alpha${light ? ' ls-light' : ''}${hasGifts ? ' ls-gifts' : ''}`}>
+    <div className={`ls ls-phone ls-mctl keep-alpha${light ? ' ls-light' : ''}${hasGifts ? ' ls-gifts' : ''}${showQuick ? ' ls-quickon' : ''}`}>
       <style>{CSS}{GIFT_CSS}</style>
       <div className="ls-ptop"><i className="mk" />{seg('ls-seg')}{acts}</div>
       <div className="ls-parea" ref={wrapRef}>
-        <div className="ls-pstage" style={{ width: pw, '--pw': `${pw}px`, transform: `translate(-50%, -50%) scale(${scale})` }}>
+        <div className="ls-pstage" style={{ width: pw, '--pw': `${pw}px`, transform: `translate(-50%, calc(-50% - ${kbUp}px)) scale(${scale})` }}>
           {!isB && (<><div className="ls-spot" /><div className="ls-floor" style={floorStyle} />{hero}</>)}
           {isB ? (
             <>{contactCard}<div className="ls-bscr"><div className="ls-eyb">{s.whatFits}</div>{budgetScreen()}</div></>
@@ -731,6 +785,7 @@ export default function LiveStudio(p) {
             {carScreen(big)}
             {moneyLine}
             {ctaLine}
+            {quickRow}
             {overlay}
           </>)}
         </div>
@@ -1198,6 +1253,31 @@ wraps inside its pill. The block reaches further left (it was 440..725) so three
 .ls-why.open .pop, .ls-why:hover .pop, .ls-why:focus-within .pop { display: block; }
 .ls-light .ls-line { color: #4b5160; } .ls-light .ls-line b { color: #0f1115; } .ls-light .ls-why > button { border-color: #4b5160; }
 .ls-light .ls-why .pop { background: #fff; border-color: rgba(15,17,21,.2); box-shadow: 0 10px 24px rgba(15,17,21,.16); }
+/* ── LIVE-QUICK (phone): insurance, deposit and rebate, tapped and typed on the stage. Everything under the
+   car sits 52 board px higher (QUICK_LIFT) to make the room. ── */
+.ls-quickon .ls-pstage .ls-opts { bottom: 308px; }
+.ls-quickon .ls-pstage .ls-lbl { top: 556px; }
+.ls-quickon .ls-pstage .ls-big { top: 577px; }
+.ls-quickon .ls-pstage .ls-tiles { top: 655px; }
+.ls-quickon .ls-pstage .ls-line { top: 721px; }
+.ls-quickon .ls-pstage .ls-book { top: 759px; }
+.ls-quick { position: absolute; z-index: 5; left: 20px; width: calc(var(--pw) - 40px); top: 784px; height: 52px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 7px; }
+.ls-qbox { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,.28); background: linear-gradient(#1a1f2b, #12161f); cursor: text; }
+.ls-qbox .cap { display: flex; align-items: baseline; gap: 4px; max-width: 100%; padding: 0 4px; overflow: hidden; white-space: nowrap; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #aab0be; }
+.ls-qbox .cap small { font-size: 9px; font-weight: 700; color: #8e95a5; }
+.ls-qbox .val { display: flex; align-items: baseline; justify-content: center; gap: 4px; max-width: 100%; }
+.ls-qbox .val s { text-decoration: none; font-size: 12px; font-weight: 800; color: #c9cdd8; }
+.ls-qbox input { min-width: 0; max-width: 100%; border: 0; outline: 0; background: transparent; padding: 0; color: #fff; font-family: inherit; font-size: 20px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ls-qbox input::placeholder { color: #fff; opacity: 1; }
+.ls-qbox input:focus::placeholder { color: #6b7280; }
+.ls-qbox.k-reb { border-color: #ffc400; } .ls-qbox.k-reb input, .ls-qbox.k-reb input::placeholder, .ls-qbox.k-reb .val s { color: #ffd24a; }
+.ls-qbox:focus-within { border-color: color-mix(in srgb, var(--lp-a) 62%, #fff); box-shadow: 0 0 0 2px var(--lp-a); }
+.ls-light .ls-qbox { background: #fff; border-color: rgba(15,17,21,.24); }
+.ls-light .ls-qbox .cap, .ls-light .ls-qbox .val s { color: #4b5160; }
+.ls-light .ls-qbox input, .ls-light .ls-qbox input::placeholder { color: #0f1115; }
+.ls-light .ls-qbox input:focus::placeholder { color: #8e95a5; }
+.ls-light .ls-qbox.k-reb { border-color: #c98a06; } .ls-light .ls-qbox.k-reb input, .ls-light .ls-qbox.k-reb input::placeholder, .ls-light .ls-qbox.k-reb .val s { color: #9a6700; }
+.ls-light .ls-qbox:focus-within { border-color: var(--lp-a); }
 /* ── controls (sidebar + phone sheet): per-viewer picks stay open, set-once figures are four boxes,
    the screen buttons stay pinned at the foot ── */
 .ls-pbody:has(.ls-ctl), .ls-mbody:has(.ls-ctl) { display: flex; flex-direction: column; padding-bottom: 0; }
