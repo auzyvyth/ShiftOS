@@ -58,6 +58,12 @@ const en = {
   giftsAbout: 'About free gifts',
   giftsHint: 'Tick what comes free with this car. Viewers see it under the car. Up to 8. Saved on this device.',
   giftsOther: 'Other (shown on every car)',
+  giftsAll: 'Use for every variant',
+  giftsAllDone: 'Used for every variant',
+  offBrand: 'Brand',
+  offModel: 'Model',
+  offAbout: 'About offers',
+  offGifts: (n) => (n ? `Free gifts · ${n}` : 'Free gifts'),
   giftsOtherPh: 'e.g. Proton merchandise',
   adjLook: 'Look',
   rateLabel: 'Interest rate',
@@ -363,6 +369,12 @@ const ms = {
   giftsAbout: 'Tentang hadiah percuma',
   giftsHint: 'Tandakan hadiah untuk kereta ini. Penonton nampak di bawah kereta. Maksimum 8. Disimpan pada peranti ini.',
   giftsOther: 'Lain-lain (pada semua kereta)',
+  giftsAll: 'Guna untuk semua varian',
+  giftsAllDone: 'Sudah guna untuk semua varian',
+  offBrand: 'Jenama',
+  offModel: 'Model',
+  offAbout: 'Tentang tawaran',
+  offGifts: (n) => (n ? `Hadiah percuma · ${n}` : 'Hadiah percuma'),
   giftsOtherPh: 'cth. cenderamata Proton',
   adjLook: 'Rupa',
   rateLabel: 'Kadar faedah',
@@ -711,8 +723,14 @@ export function saveLiveBio(on) {
 export const LIVE_DARK_KEY = 'xd_live_dark';
 // LIVE-CLASSIC-2: the Classic stage's background, dark (default) or light, per device.
 export const LIVE_CLASSIC_THEME_KEY = 'xd_live_classic_theme';
+// One dark / light switch for BOTH looks (owner, 2026-12-31: it did nothing on Drevo Live). Drevo Live
+// used to keep its own (xd_live_studio_light): read it once if this one was never set.
 export function initialClassicTheme() {
-  try { return window.localStorage.getItem(LIVE_CLASSIC_THEME_KEY) === 'light' ? 'light' : 'dark'; } catch { return 'dark'; }
+  try {
+    const v = window.localStorage.getItem(LIVE_CLASSIC_THEME_KEY);
+    if (v) return v === 'light' ? 'light' : 'dark';
+    return window.localStorage.getItem('xd_live_studio_light') === '1' ? 'light' : 'dark';
+  } catch { return 'dark'; }
 }
 export function saveClassicTheme(v) {
   try { window.localStorage.setItem(LIVE_CLASSIC_THEME_KEY, v === 'light' ? 'light' : 'dark'); } catch { /* storage blocked */ }

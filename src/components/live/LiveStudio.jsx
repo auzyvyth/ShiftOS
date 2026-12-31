@@ -5,8 +5,7 @@ import { cdnImg, imgFallback, isSeeThroughPhoto } from '../../utils/img';
 import { specRows as newCarSpecRows } from '../newcar/NewCarListingInfo';
 import { seeThroughBox } from '../../utils/seeThrough';
 import { carSizeK } from '../../utils/carSize';
-import { GiftRow, GiftPicker, GIFT_CSS, liveGiftLabel } from './liveGifts';
-import { GIFTS } from '../offers/offerIcons';
+import { GiftRow, GiftPicker, GIFT_CSS } from './liveGifts';
 
 // "Drevo Live" studio (LIVE-STUDIO, owner 2026-11-29): the owner's mockup
 // (docs/mockups/live-presenter-redesign) built for real, as an OPTIONAL stage style.
@@ -62,15 +61,22 @@ const phoneCarArea = (pw, optH, gifts, top) => {
 };
 // titleW = the model name's drawn width: a long name (E.MAS 7 PHEV) pushes the car right so it never
 // sits on the name (owner, 2026-12-08), never past x 285. The name only MOVES the car, never sizes it:
-// every car is sized on DESK_CAR_W (CAR-SIZE 2, owner 2026-12-08: an "S70" drawn on 500px next to an
+// every car is sized on one width (base) (CAR-SIZE 2, owner 2026-12-08: an "S70" drawn on 500px next to an
 // "S70 RS" on 396px looked 70% bigger, just for its shorter name).
 const DESK_CAR_X_MAX = 285;
-const DESK_CAR_W = 736 - DESK_CAR_X_MAX;
-const deskCarArea = (optH, titleW = 0, gifts = false) => {
-  const x = Math.round(Math.min(DESK_CAR_X_MAX, Math.max(236, 37 + titleW + 18)));
+// cw = the viewer card's width, which follows the window (deskBoard). minX keeps the car off the contact card.
+const deskCarArea = (optH, titleW = 0, gifts = false, cw = 749, minX = 236) => {
+  const x = Math.round(Math.max(minX, Math.min(DESK_CAR_X_MAX, 37 + titleW + 18)));
   const h = Math.max(190, 292 - Math.max(0, (optH || 0) - 60));
-  return { x, y: 30, w: 736 - x, h: gifts ? Math.max(170, Math.min(h, deskGiftTop() - 32)) : h };
+  const base = cw - 13 - DESK_CAR_X_MAX;
+  return { x, y: 30, w: cw - 13 - x, base, h: gifts ? Math.max(170, Math.min(h, deskGiftTop() - 32)) : h };
 };
+// The desktop board is 628 high (no bottom strip, owner 2026-12-31) and as wide as the window's shape
+// allows, so it fills the screen. Controller 340 wide; the viewer card takes the rest.
+const DESK_H = 628;
+const PANEL_W = 340;
+const deskBoard = (w, h) => Math.round(Math.max(1080, Math.min(1440, (w / h) * DESK_H)));
+const cardWidth = (bw) => bw - PANEL_W - 26;
 // A model name in two balanced lines (null when empty).
 const twoLines = (txt) => {
   const s = String(txt || '').trim();
@@ -94,7 +100,7 @@ function deskTitle(name) {
   }
   return { lines: two, size: twoSize, w: twoLen * em * twoSize };
 }
-const CAR_AREA = { desk: { x: 236, y: 30, w: 500, h: 292 }, phone: { x: 15, y: 245, w: 370, h: 222 } };
+const CAR_AREA = { desk: { x: 236, y: 30, w: 500, base: 451, h: 292 }, phone: { x: 15, y: 245, w: 370, h: 222 } };
 
 // A cut-out's file has uneven empty margins, so drawn whole the car sat left of centre (owner,
 // 2026-11-29). Like the Premium page's StageCar, read where the car really is (seeThroughBox),
@@ -114,7 +120,7 @@ function HeroCar({ src, desk, alt, fallback, area }) {
   const ar = (box.w * box.ar) / box.h;
   // CAR-SIZE (2026-12-08): same AREA, not same width (src/utils/carSize.js), so a long low car is not small.
   // On desktop the size comes from one fixed width, not this car's area (CAR-SIZE 2).
-  const base = desk ? Math.min(a.w, DESK_CAR_W) : a.w;
+  const base = desk ? Math.min(a.w, a.base) : a.w;
   const w = Math.min(base * carSizeK(ar), a.h * ar);
   const h = w / ar;
   return (
@@ -129,26 +135,26 @@ export default function LiveStudio(p) {
   const s = STUDIO_COPY[p.lang] || STUDIO_COPY.en;
   // ONE flow, the Classic presenter's (owner, 2026-11-29: "make the flow just like our previous
   // live presentation, but keep the look"). The screen is p.mode (Car | Budget | Docs, the same
-  // switch as Classic's top bar); a scene (specs, comparison, promotion) sits over the car with
+  // switch as Classic's top bar); a scene (specs, comparison) sits over the car with
   // its own close button; Back / Next / the car list sit in the bottom bar. On a phone the
   // controls are a panel that slides up UNDER the stage (the stage shrinks above it, so every
   // tap shows its result at once), never a separate screen.
-  const [scene, setScene] = useState(null); // null | 'specs' | 'compare' | 'promo'
+  const [scene, setScene] = useState(null); // null | 'specs' | 'compare'
   const [sheet, setSheet] = useState(false); // phone: the controls panel
-  const [fold, setFold] = useState(null); // controls: which figure box is open (ins | rate | reb | gift)
+  const [fold, setFold] = useState(null); // controls: which figure's pop-up is open (ins | rate | reb | gift)
   const [why, setWhy] = useState(false); // stage: the (i) that shows interest + insurance
-  useEffect(() => { setWhy(false); }, [p.n]); // the (i) closes when the car changes
-  // A box's editor opens under the boxes, below the fold on a phone: bring it up above the pinned buttons.
-  const figRef = useRef(null);
-  useEffect(() => {
-    const el = figRef.current; const box = el?.closest('.ls-mbody, .ls-pbody');
-    if (!box) return;
-    const b = box.getBoundingClientRect(), r = el.getBoundingClientRect(), z = b.height / box.offsetHeight || 1; // z: the desktop board is scaled
-    const over = r.bottom - (b.bottom - (box.querySelector('.ls-ctlfoot')?.offsetHeight || 0) * z);
-    if (over > 0) box.scrollTop += Math.min(over, r.top - b.top) / z;
-  }, [fold]);
+  const popRef = useRef(null);
+  // Leave the field before the pop-up goes, so its on-blur checks (big rebate, flat rate) still run.
+  const closePop = () => {
+    const at = document.activeElement;
+    if (at && popRef.current?.contains(at)) at.blur();
+    setFold(null);
+  };
+  useEffect(() => { setWhy(false); setFold(null); }, [p.n]); // both close when the car changes
+  useEffect(() => { setFold(null); }, [p.mode, sheet]);
   const wrapRef = useRef(null);
   const [scale, setScale] = useState(1);
+  const [bw, setBw] = useState(1080); // desktop board width in board pixels
   const [optH, setOptH] = useState(0); // phone: height of the variants + colours block under the car
   const optRef = useRef(null);
   const [pw, setPw] = useState(390); // phone stage width in stage units: wider than 390 when the screen is
@@ -162,7 +168,7 @@ export default function LiveStudio(p) {
     if (!el) return undefined;
     const fit = () => {
       const w = el.clientWidth; const h = el.clientHeight;
-      if (desk) { setScale(Math.min(w / 1080, h / 718)); return; }
+      if (desk) { const next = deskBoard(w, h); setBw(next); setScale(Math.min(w / next, h / DESK_H)); return; }
       // Phone: the height sets the size; the stage then grows SIDEWAYS to fill the width (owner, 2026-12-07: empty strips each side).
       const sc = Math.min(w / 390, h / 844);
       setScale(sc);
@@ -223,7 +229,12 @@ export default function LiveStudio(p) {
   // Two lines push the variant line, its red underline and the rebate sticker down by the extra height.
   const tDrop = dTitle && dTitle.lines.length > 1 ? Math.max(0, Math.round(100 + 2 * tSize + 12 - 175)) : 0;
   const showReb = p.rebate > 0 && !p.ansMsg;
-  const badgeStyle = desk ? { left: 37, top: 198 + tDrop } : { left: 20, top: 170 };
+  const hasContact = !!(p.showContact && p.contact);
+  const cw = cardWidth(bw);
+  // The contact card sits under the variant's red line (owner, 2026-12-31: it covered the brand). On a
+  // computer the rebate moves below it; a phone has room for the two side by side.
+  const badgeStyle = desk ? { left: 37, top: (hasContact ? 264 : 198) + tDrop }
+    : hasContact ? { right: 18, top: 166 } : { left: 20, top: 170 };
   const rebBadge = showReb && (
     <div key={p.rebate} className="ls-rbadge" style={badgeStyle}>
       <small>{s.rebateWord}</small><b><s>RM</s>{fmt(p.rebate)}</b>
@@ -271,7 +282,8 @@ export default function LiveStudio(p) {
   ));
   const tagW = variantLine ? String(variantLine).length * 14 * (0.62 + 0.42) : 0;
   const hasGifts = !!p.gifts?.length;
-  const carArea = desk ? deskCarArea(optH, Math.max(dTitle?.w || 0, tagW), hasGifts) : phoneCarArea(pw, optH, hasGifts, showReb ? 248 : 168);
+  const carArea = desk ? deskCarArea(optH, Math.max(dTitle?.w || 0, tagW), hasGifts, cw, hasContact ? 262 : 236)
+    : phoneCarArea(pw, optH, hasGifts, showReb ? 248 : hasContact ? 232 : 168);
   const giftRow = hasGifts && (
     <GiftRow look="studio" keys={p.gifts} lang={p.lang} t={p.t}
       style={desk ? { top: deskGiftTop(), left: 262, right: 23 } : { bottom: phoneGiftBottom(optH), left: 6, width: pw - 12 }} />
@@ -283,15 +295,19 @@ export default function LiveStudio(p) {
   ) : null;
   const hero = img && cut ? <HeroCar key={img} src={img} desk={desk} alt={carLabel(c)} fallback={heroImg} area={carArea} /> : heroImg;
   // The floor shadow follows the car: right when a long name moved it (desktop), down to its wheels (phone).
-  const floorStyle = desk
-    ? (carArea.x > 236 ? { left: carArea.x + 14, width: carArea.w - 30 } : undefined)
-    : { top: carArea.y + carArea.h - 22 };
-  const contactPill = p.showContact && p.contact ? (
-    <div className="ls-contact"><small>{p.t.contactMe}</small>{p.contact.name && <b>{p.contact.name}</b>}{p.contact.phone && <span>{p.contact.phone}</span>}</div>
+  const floorStyle = desk ? { left: carArea.x + 14, width: carArea.w - 30 } : { top: carArea.y + carArea.h - 22 };
+  const spotStyle = desk ? { left: carArea.x + carArea.w / 2 - 320 } : undefined;
+  // No box behind it: photo (squircle), name and number straight on the stage (owner, 2026-12-31).
+  const contactCard = hasContact ? (
+    <div className={`ls-contact${isB ? ' bud' : ''}`} style={isB ? (desk ? { left: 30, top: 7 } : { right: 14, top: 7 })
+      : desk ? { left: 37, top: 188 + tDrop, maxWidth: carArea.x - 45 } : { left: 20, top: 160, maxWidth: showReb ? pw - 182 : pw - 40 }}>
+      <span className="ph">{p.contact.photo ? <img src={cdnImg(p.contact.photo, 160, 80)} alt="" /> : <i>{(p.contact.name || 'D').charAt(0).toUpperCase()}</i>}</span>
+      <span className="tx"><small>{p.t.contactMe}</small>{p.contact.name && <b>{p.contact.name}</b>}{p.contact.phone && <span>{p.contact.phone}</span>}</span>
+    </div>
   ) : null;
   const ctaLine = <div className="ls-book">{p.cta}{p.bio && <small>{p.bioLine}</small>}</div>;
 
-  // Scenes over the stage: specs, promotion, payment comparison, loan documents.
+  // Scenes over the stage: specs, payment comparison, loan documents.
   // Every one has a close button (owner, 2026-11-29: "there's no clear way to close it").
   const ovKind = isDocs ? 'docs' : (!isB && scene) || null;
   const overlay = (() => {
@@ -301,17 +317,6 @@ export default function LiveStudio(p) {
       body = (<>
         <small>{s.specsH}</small><h2>{carLabel(c)}</h2>
         {specRows.map(([k, v]) => <div className="row" key={k}><span>{k}</span><span>{v}</span></div>)}
-      </>);
-    } else if (ovKind === 'promo') {
-      const gifts = [
-        p.rebate > 0 ? [`RM ${fmt(p.rebate)}`, s.rebateGift] : null,
-        p.gifts?.length ? [GIFTS.filter((g) => p.gifts.includes(g.key)).map((g) => liveGiftLabel(g, p.lang)).join(', '), s.offerGift] : null,
-        p.offer ? [p.offer, s.offerGift] : null,
-      ].filter(Boolean);
-      body = (<>
-        <small>{s.promoH}</small><h2>{s.promoTitle}</h2>
-        {gifts.length ? <div className="gift">{gifts.map(([a, b]) => <div className="g" key={a}><b>{a}</b><span>{b}</span></div>)}</div>
-          : <p className="note">{s.promoEmpty}</p>}
       </>);
     } else if (ovKind === 'compare') {
       const deps = p.depRows;
@@ -456,9 +461,11 @@ export default function LiveStudio(p) {
   const rebVal = p.rebateText;
   const sceneOn = (k) => (k === 'docs' ? isDocs : !isB && !isDocs && scene === k);
   // LIVE-LEAN (owner, 2026-12-31): what changes per viewer stays open; set-once figures are four boxes
-  // showing their value, and tapping one opens its editor underneath.
+  // showing their value. Tapping one opens a POP-UP over the controller with the field ready to type, so
+  // nothing on the controller ever moves or scrolls.
   const figBox = (key, label, value, note) => (
-    <button type="button" className={`ls-fig k-${key}${fold === key ? ' open' : ''}`} aria-expanded={fold === key} onClick={() => setFold((v) => (v === key ? null : key))}>
+    <button type="button" className={`ls-fig k-${key}${fold === key ? ' open' : ''}`} aria-haspopup="dialog" aria-expanded={fold === key}
+      onClick={() => (fold === key ? closePop() : setFold(key))}>
       <span>{label}{note && <small>{note}</small>}</span><b>{value}</b>
     </button>
   );
@@ -468,24 +475,76 @@ export default function LiveStudio(p) {
   const insNow = insRm > 0 ? `RM ${fmt(insRm)}` : '-'; // no estimate yet: a dash, as on the screen's (i)
   const showFin = p.financeable && !p.ansMsg;
   const giftCount = (p.gifts?.length || 0) + (String(p.offerText || '').trim() ? 1 : 0);
+  const enterCloses = (e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); closePop(); } };
+  const selectAll = (e) => e.target.select();
+  const popOpen = fold === 'rate' ? !!(showFin && p.fin?.rate) : fold === 'ins' ? !!(showFin && p.fin?.ins) : !!fold;
+  const popTitle = { ins: s.insH, rate: s.rateH, reb: s.rebatePromo, gift: s.fig.gift }[fold];
+  const pop = popOpen && (
+    <div ref={popRef} className={`ls-pop k-${fold}`} role="dialog" aria-label={popTitle}>
+      <div className="ls-poph"><b>{popTitle}</b><button type="button" onClick={closePop} aria-label={s.close}>{I.x}</button></div>
+      {fold === 'rate' && (<>
+        <div className="ls-ratebox">
+          <label className="ls-in ls-in-rate">
+            <input type="text" inputMode="decimal" autoFocus onFocus={selectAll} onKeyDown={enterCloses} placeholder={p.fin.rate.placeholder} aria-label={s.rateH}
+              value={p.fin.rate.text} onChange={(e) => p.fin.rate.onChange(e.target.value)} onBlur={p.fin.rate.onBlur} />
+            <span className="pc">%</span>
+          </label>
+          <div className="ls-sw2" role="group" aria-label={s.rateH}>
+            {[['eir', 'EIR'], ['flat', p.fin.rate.flat]].map(([k, l]) => (
+              <button key={k} type="button" className={p.fin.rate.basis === k ? 'on' : ''} aria-pressed={p.fin.rate.basis === k} onClick={() => p.fin.rate.setBasis(k)}>{l}</button>
+            ))}
+          </div>
+        </div>
+        {p.fin.rate.warn && <div className="ls-warn">{p.fin.rate.warn}</div>}
+      </>)}
+      {fold === 'ins' && (<>
+        <label className={`ls-in${p.fin.ins.typed ? ' on' : ''}`}>
+          <span>RM</span>
+          <input type="text" inputMode="numeric" autoFocus onFocus={selectAll} onKeyDown={enterCloses} placeholder={p.fin.ins.placeholder} aria-label={s.insH}
+            value={p.fin.ins.text} onChange={(e) => p.fin.ins.onChange(e.target.value)} />
+        </label>
+        {p.fin.ncd && (
+          <div className="ls-ncd" role="group" aria-label="NCD">
+            <span>NCD</span>
+            {p.fin.ncd.tiers.map(([v, l]) => (
+              <button key={v} type="button" className={Number(p.fin.ncd.value) === v ? 'on' : ''} aria-pressed={Number(p.fin.ncd.value) === v} onClick={() => p.fin.ncd.set(v)}>{l}</button>
+            ))}
+          </div>
+        )}
+      </>)}
+      {fold === 'reb' && (
+        <label className="ls-in">
+          <span>RM</span>
+          <input type="text" inputMode="numeric" autoFocus placeholder="0" value={rebVal} aria-label={s.rebatePromo} onKeyDown={enterCloses}
+            onFocus={(e) => { e.target.select(); p.onRebateFocus?.(); }} onChange={(e) => p.onRebate(e.target.value)} onBlur={p.onRebateBlur} />
+        </label>
+      )}
+      {fold === 'gift' && <GiftPicker look="studio" keys={p.gifts} onToggle={p.onGift} onAll={p.onGiftAll} lang={p.lang} t={p.t} other={p.offerText} onOther={p.onOffer} />}
+    </div>
+  );
+  const leadBtn = p.onLead && (
+    <button type="button" className="ls-btn out" onClick={p.onLead}>
+      <span>{p.leadLabel}{p.leadCount > 0 ? ` (${p.leadCount})` : ''}</span>
+    </button>
+  );
   const controlTab = (
     <div className="ls-sec ls-ctl">
-      <div className="ls-car">
-        {p.canNext && desk && <button type="button" className="ls-nv" aria-label={`#${p.prevN}`} onClick={() => step(-1)}>{I.chevL}<small>#{p.prevN}</small></button>}
-        <div className="ls-veh">
-          <button type="button" className="ls-veh-main" onClick={() => (p.variants.length > 1 ? p.nextVariant() : p.onList?.())}>
-            <span className="im">{thumb && <img src={thumb} alt="" />}</span>
-            <span className="tx"><b>#{p.n} {[c.brand, c.model].filter(Boolean).join(' ')}</b><span>{[c.variant, cond].filter(Boolean).join(' • ')}</span></span>
-          </button>
-          {p.onList && <button type="button" className="ls-veh-go" aria-label={p.t.jumpTitle} onClick={p.onList}>{I.chev}</button>}
+      {popOpen && <div className="ls-popbg" onPointerDown={closePop} />}
+      {!desk && pop && fold !== 'gift' && pop}
+      {desk && (
+        <div className="ls-car">
+          {p.canNext && <button type="button" className="ls-nv" aria-label={`#${p.prevN}`} onClick={() => step(-1)}>{I.chevL}<small>#{p.prevN}</small></button>}
+          <div className="ls-veh">
+            <button type="button" className="ls-veh-main" onClick={() => (p.variants.length > 1 ? p.nextVariant() : p.onList?.())}>
+              <span className="im">{thumb && <img src={thumb} alt="" />}</span>
+              <span className="tx"><b>#{p.n} {[c.brand, c.model].filter(Boolean).join(' ')}</b><span>{[c.variant, cond].filter(Boolean).join(' • ')}</span></span>
+            </button>
+            {p.onList && <button type="button" className="ls-veh-go" aria-label={p.t.jumpTitle} onClick={p.onList}>{I.chev}</button>}
+          </div>
+          {p.canNext && <button type="button" className="ls-nv red" aria-label={`#${p.nextN}`} onClick={() => step(1)}>{I.chev}<small>#{p.nextN}</small></button>}
         </div>
-        {p.canNext && desk && <button type="button" className="ls-nv red" aria-label={`#${p.nextN}`} onClick={() => step(1)}>{I.chev}<small>#{p.nextN}</small></button>}
-      </div>
-      {p.onLead && (
-        <button type="button" className="ls-btn out" onClick={p.onLead}>
-          <span>{p.leadLabel}{p.leadCount > 0 ? ` (${p.leadCount})` : ''}</span>
-        </button>
       )}
+      {desk && leadBtn}
       {!p.ansMsg && (<>
         <div className="ls-h">{s.loanTenure}</div>
         <div className="ls-g" style={{ gridTemplateColumns: `repeat(${tenures.length}, 1fr)` }}>
@@ -509,68 +568,17 @@ export default function LiveStudio(p) {
           </label>
         </div>
       </>)}
-      {p.colours && !p.ansMsg && (<>
-        <div className="ls-h ls-colh">{s.colourH}<em>{p.colours.picked}</em></div>
-        <div className="ls-swatches">
-          {p.colours.list.map((r) => (
-            <button key={r.colour} type="button" title={r.colour} aria-label={r.colour} className={r.colour === p.colours.picked ? 'on' : ''} style={{ background: r.swatch }} onClick={() => p.colours.pick(r.colour)} />
-          ))}
-        </div>
-      </>)}
       <div className="ls-figs">
         {showFin && p.fin?.ins && figBox('ins', s.fig.ins, insNow, ncdNow && `NCD ${ncdNow}`)}
         {showFin && p.fin?.rate && figBox('rate', s.fig.rate, rateNow, p.fin.rate.basis === 'eir' ? 'EIR' : p.fin.rate.flat)}
         {p.price > 0 && figBox('reb', s.fig.reb, Number(rebVal) > 0 ? `RM ${fmt(Number(rebVal))}` : s.none)}
         {p.onGift && figBox('gift', s.fig.gift, giftCount ? s.fig.picked(giftCount) : s.none)}
+        {/* the gift pop-up's bottom-right corner is the gift button's */}
+        {pop && (desk || fold === 'gift') && pop}
       </div>
-      {/* the editor of whichever box is open */}
-      {fold && (
-        <div ref={figRef} className={`ls-figbody k-${fold}`}>
-          {fold === 'rate' && showFin && p.fin?.rate && (<>
-            <div className="ls-h">{s.rateH}</div>
-            <div className="ls-ratebox">
-              <label className="ls-in ls-in-sm ls-in-rate">
-                <input type="text" inputMode="decimal" placeholder={p.fin.rate.placeholder} aria-label={s.rateH} value={p.fin.rate.text}
-                  onChange={(e) => p.fin.rate.onChange(e.target.value)} onBlur={p.fin.rate.onBlur}
-                  onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
-                <span className="pc">%</span>
-              </label>
-              <div className="ls-sw2" role="group" aria-label={s.rateH}>
-                {[['eir', 'EIR'], ['flat', p.fin.rate.flat]].map(([k, l]) => (
-                  <button key={k} type="button" className={p.fin.rate.basis === k ? 'on' : ''} aria-pressed={p.fin.rate.basis === k} onClick={() => p.fin.rate.setBasis(k)}>{l}</button>
-                ))}
-              </div>
-            </div>
-            {p.fin.rate.warn && <div className="ls-warn">{p.fin.rate.warn}</div>}
-          </>)}
-          {fold === 'ins' && showFin && p.fin?.ins && (<>
-            <div className="ls-h">{s.insH}</div>
-            <label className={`ls-in ls-in-sm${p.fin.ins.typed ? ' on' : ''}`}>
-              <span>RM</span>
-              <input type="text" inputMode="numeric" placeholder={p.fin.ins.placeholder} aria-label={s.insH} value={p.fin.ins.text} onChange={(e) => p.fin.ins.onChange(e.target.value)} />
-            </label>
-            {p.fin.ncd && (
-              <div className="ls-ncd" role="group" aria-label="NCD">
-                <span>NCD</span>
-                {p.fin.ncd.tiers.map(([v, l]) => (
-                  <button key={v} type="button" className={Number(p.fin.ncd.value) === v ? 'on' : ''} aria-pressed={Number(p.fin.ncd.value) === v} onClick={() => p.fin.ncd.set(v)}>{l}</button>
-                ))}
-              </div>
-            )}
-          </>)}
-          {fold === 'reb' && (
-            <label className="ls-in ls-in-sm">
-              <span>RM</span>
-              <input type="text" inputMode="numeric" placeholder="0" value={rebVal} aria-label={s.rebatePromo}
-                onFocus={p.onRebateFocus} onChange={(e) => p.onRebate(e.target.value)} onBlur={p.onRebateBlur} />
-            </label>
-          )}
-          {fold === 'gift' && <GiftPicker look="studio" icon={I.gift} keys={p.gifts} onToggle={p.onGift} lang={p.lang} t={p.t} other={p.offerText} onOther={p.onOffer} />}
-        </div>
-      )}
       <div className="ls-ctlfoot">
         <div className="ls-qs">
-          {[['compare', I.calc], ['specs', I.list], ['promo', I.gift], ['docs', I.photo]].map(([k, ic]) => (
+          {[['compare', I.calc], ['specs', I.list], ['docs', I.photo]].map(([k, ic]) => (
             <button key={k} type="button" className={`ls-q${sceneOn(k) ? ' on' : ''}`} onClick={() => toggleScene(k)}>
               <span className={`t t-${k}`}>{ic}</span><span>{s.sc[k][0]}</span>
             </button>
@@ -623,8 +631,7 @@ export default function LiveStudio(p) {
     );
   })();
   // Car | Budget | Docs: the same three screens as Classic's top bar.
-  const [light, setLight] = useState(() => { try { return localStorage.getItem('xd_live_studio_light') === '1'; } catch { return false; } });
-  const toggleLight = () => setLight((v) => { const n = !v; try { localStorage.setItem('xd_live_studio_light', n ? '1' : '0'); } catch { /* private mode */ } return n; });
+  const light = !!p.light;
   const seg = (cls) => (
     <div className={cls}>
       {[['cars', s.carTab], ['budget', s.budget], ['docs', s.docsTab]].map(([k, l]) => (
@@ -634,7 +641,7 @@ export default function LiveStudio(p) {
   );
   const acts = (
     <span className="acts">
-      <button type="button" className="ls-th" onClick={toggleLight} aria-label={light ? s.themeDark : s.themeLight} aria-pressed={light}>{light ? I.moon : I.sun}</button>
+      <button type="button" className="ls-th" onClick={p.onTheme} aria-label={light ? s.themeDark : s.themeLight} aria-pressed={light}>{light ? I.moon : I.sun}</button>
       <button type="button" onClick={p.onLang} aria-label={p.t.langLabel}>{p.lang === 'ms' ? 'BM' : 'EN'}</button>
       <button type="button" data-adjust-open="" onClick={p.onAdjust} aria-label={p.t.adjust}>{I.cog}</button>
       {p.onExit && <button type="button" className="ls-x" onClick={p.onExit} aria-label={p.t.exit} title={p.t.exit}>{I.x}</button>}
@@ -648,6 +655,7 @@ export default function LiveStudio(p) {
     {rebBadge}
     {variantLine && <div className="ls-sub ls-tagl" style={tDrop ? { top: 141 + tDrop } : undefined}>{variantLine}</div>}
     <div className="ls-uline" style={tDrop ? { top: 172 + tDrop } : undefined} />
+    {contactCard}
     <div className="ls-lbl">{p.ansMsg ? '' : s.commitment(p.pickYears)}</div>
     <div className="ls-big">{big2}</div>
     {(varChips || colourDots) && <div className="ls-opts" ref={optRef}>{colourDots}{varChips}</div>}
@@ -681,18 +689,17 @@ export default function LiveStudio(p) {
     return (
       <div className={`ls ls-desk keep-alpha${light ? ' ls-light' : ''}${hasGifts ? ' ls-gifts' : ''}`} ref={wrapRef}>
         <style>{CSS}{GIFT_CSS}</style>
-        <div className="ls-board" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
+        <div className="ls-board" style={{ width: bw, '--cw': `${cw}px`, transform: `translate(-50%, -50%) scale(${scale})` }}>
           <div className="ls-card">
             {!isB && (<>
-              <div className="ls-spot" /><div className="ls-floor" style={floorStyle} />
+              <div className="ls-spot" style={spotStyle} /><div className="ls-floor" style={floorStyle} />
               {hero}
             </>)}
             {p.onLook && (
               <button type="button" className="ls-look" onClick={p.onLook} aria-label={`${p.t.lookLabel}: ${p.t.lookClassic}`}>{I.layout}{p.t.lookClassic}</button>
             )}
-            {contactPill}
             {isB ? (
-              <div className="ls-bscr"><div className="ls-eyb">{s.whatFits}</div>{budgetScreen()}</div>
+              <>{contactCard}<div className="ls-bscr"><div className="ls-eyb">{s.whatFits}</div>{budgetScreen()}</div></>
             ) : (<>
               {carScreen(big)}
               {moneyLine}
@@ -704,16 +711,6 @@ export default function LiveStudio(p) {
             <div className="ls-head"><i className="mk" /><b>{s.title}</b><span className="conn">{I.conn}<em>{s.connected}</em></span>{acts}</div>
             {seg('ls-tabs')}
             <div className="ls-pbody">{isB ? budgetTab : controlTab}</div>
-          </div>
-          <div className="ls-foot">
-            {s.feet.map(([a, b], i) => (
-              <React.Fragment key={a}>
-                {i > 0 && <i className="v" />}
-                <div className="f">{[I.monitor, I.mobile, I.flash][i]}<div><b>{a}</b>{b}</div></div>
-              </React.Fragment>
-            ))}
-            <div className="ls-logo big"><b />DREVO</div>
-            <div className="tagl">{s.tagline}</div>
           </div>
         </div>
       </div>
@@ -728,9 +725,8 @@ export default function LiveStudio(p) {
       <div className="ls-parea" ref={wrapRef}>
         <div className="ls-pstage" style={{ width: pw, '--pw': `${pw}px`, transform: `translate(-50%, -50%) scale(${scale})` }}>
           {!isB && (<><div className="ls-spot" /><div className="ls-floor" style={floorStyle} />{hero}</>)}
-          {contactPill}
           {isB ? (
-            <div className="ls-bscr"><div className="ls-eyb">{s.whatFits}</div>{budgetScreen()}</div>
+            <>{contactCard}<div className="ls-bscr"><div className="ls-eyb">{s.whatFits}</div>{budgetScreen()}</div></>
           ) : (<>
             {carScreen(big)}
             {moneyLine}
@@ -741,7 +737,7 @@ export default function LiveStudio(p) {
       </div>
       {sheet && (
         <div className="ls-sheet">
-          <div className="ls-shh"><b>{isB ? s.budgetSet : s.control}</b><button type="button" className="ls-shx" onClick={() => setSheet(false)} aria-label={s.close}>{I.x}<span>{s.close}</span></button></div>
+          <div className="ls-shh"><b>{isB ? s.budgetSet : s.control}</b>{!isB && leadBtn}<button type="button" className="ls-shx" onClick={() => setSheet(false)} aria-label={s.close}>{I.x}<span>{s.close}</span></button></div>
           <div className="ls-mbody">{isB ? budgetTab : controlTab}</div>
         </div>
       )}
@@ -783,9 +779,9 @@ const CSS = `.ls { position: absolute; inset: 0; background: #05070c; color: #ff
 .ls-light .ls-hrv, .ls-light .ls-big, .ls-light .ls-bbig, .ls-light .ls-brow .nm b { color: #0f1115; }
 .ls-light .ls-big .rm, .ls-light .ls-bbig .rm { color: #3b4150; }
 .ls-light .ls-vc, .ls-light .ls-tile, .ls-light .ls-brow { background: #fff !important; border-color: rgba(15,17,21,.16) !important; color: #2a2f3a; box-shadow: 0 1px 3px rgba(15,17,21,.08); }
-.ls-light .ls-vc.on { background: linear-gradient(#e0150f, #a80e0a) !important; border-color: #ff6a63 !important; color: #fff; }
+.ls-light .ls-vc.on { background: linear-gradient(var(--lp-a), var(--lp-a2)) !important; border-color: color-mix(in srgb, var(--lp-a) 62%, #fff) !important; color: #fff; }
 .ls-light .ls-tile .y { color: #4b5160; } .ls-light .ls-tile .p { color: #0f1115; }
-.ls-light .ls-tile.hot { background: linear-gradient(#e5231b, #b3120d) !important; border-color: #b3120d !important; }
+.ls-light .ls-tile.hot { background: linear-gradient(var(--lp-a), var(--lp-a2)) !important; border-color: var(--lp-a2) !important; }
 .ls-light .ls-tile.hot .y, .ls-light .ls-tile.hot .p { color: #fff; }
 .ls-light .ls-book small { color: #4b5160; }
 .ls-light .ls-book::before, .ls-light .ls-book::after { background: linear-gradient(90deg, transparent, rgba(15,17,21,.3)); }
@@ -797,7 +793,7 @@ const CSS = `.ls { position: absolute; inset: 0; background: #05070c; color: #ff
 .ls-light .ls-ov li, .ls-light .ls-priv, .ls-light .ls-bcom { background: #eef0f4; color: #3b4150; }
 .ls-light .ls-bset b, .ls-light .ls-bsub, .ls-light .ls-lad { color: #2a2f3a; } .ls-light .ls-lad.on { color: #0f1115; }
 .ls-light .ls-ain, .ls-light .ls-bcom input { color: #0f1115; border-bottom-color: rgba(15,17,21,.35); }
-.ls-light .ls-bkind button { background: #eef0f4 !important; color: #3b4150 !important; } .ls-light .ls-bkind button.on { background: linear-gradient(#e0150f, #a80e0a) !important; color: #fff !important; }
+.ls-light .ls-bkind button { background: #eef0f4 !important; color: #3b4150 !important; } .ls-light .ls-bkind button.on { background: linear-gradient(var(--lp-a), var(--lp-a2)) !important; color: #fff !important; }
 .ls-light .ls-brow .lg, .ls-light .ls-best .lg { background: #eef0f4; } .ls-light .bn { background: #e3e6ec; color: #2a2f3a; }
 .ls-light .ls-brow .nm > span:not(.ls-dsr), .ls-light .ls-brow .mo > span { color: #4b5160; }
 .ls-light .ls-cols .ls-cx, .ls-light .ls-cx { color: #2a2f3a; }
@@ -813,15 +809,12 @@ const CSS = `.ls { position: absolute; inset: 0; background: #05070c; color: #ff
 .ls-light .ls-veh .tx span, .ls-light .ls-in > span, .ls-light .ls-ncd span, .ls-light .ls-sc b { color: #5a6070; }
 .ls-light .ls-in input { color: #0f1115; } .ls-light .ls-in input::placeholder { color: #8a909e; }
 .ls-light .ls-box, .ls-light .ls-chip { background: #fff !important; border-color: rgba(15,17,21,.16) !important; color: #2a2f3a; box-shadow: 0 1px 3px rgba(15,17,21,.08); }
-.ls-light .ls-box.on, .ls-light .ls-chip.on { background: linear-gradient(#e0150f, #a80e0a) !important; color: #fff; }
-.ls-light .ls-sw2 button, .ls-light .ls-ncd button { color: #3b4150; } .ls-light .ls-sw2 button.on, .ls-light .ls-ncd button.on { background: #e11b14; color: #fff; }
+.ls-light .ls-box.on, .ls-light .ls-chip.on { background: linear-gradient(var(--lp-a), var(--lp-a2)) !important; color: #fff; }
+.ls-light .ls-sw2 button, .ls-light .ls-ncd button { color: #3b4150; } .ls-light .ls-sw2 button.on, .ls-light .ls-ncd button.on { background: var(--lp-a); color: #fff; }
 .ls-light .ls-btn.out { border-color: rgba(15,17,21,.4) !important; color: #0f1115; }
 .ls-light .ls-q { color: #2a2f3a; } .ls-light .ls-q .t { border-color: rgba(15,17,21,.14); }
 .ls-light .ls-warn { color: #9a6700; }
 .ls-light .sw.off { background: #b8bdc9; }
-.ls-light .ls-foot { background: linear-gradient(#ffffff, #eceef3); border-top-color: rgba(15,17,21,.1); }
-.ls-light .ls-foot .f { color: #3b4150; } .ls-light .ls-foot .f b { color: #0f1115; } .ls-light .ls-foot .tagl { color: #2a2f3a; } .ls-light .ls-foot .v { background: rgba(15,17,21,.16); }
-.ls-light .ls-foot svg { color: #0f1115; }
 /* phone chrome */
 .ls-light.ls-mctl, .ls-light .ls-ptop { background: #eef0f4; border-bottom-color: rgba(15,17,21,.1); }
 .ls-light .ls-nav { background: linear-gradient(#ffffff, #eceef3); border-top-color: rgba(15,17,21,.1); }
@@ -830,8 +823,9 @@ const CSS = `.ls { position: absolute; inset: 0; background: #05070c; color: #ff
 .ls-light .ls-nav button.go { color: #fff !important; }
 .ls-light .ls-sheet { background: #fff; border-top-color: rgba(15,17,21,.14); box-shadow: 0 -10px 30px rgba(15,17,21,.18); }
 .ls-light .ls-shx, .ls-light .ls-ovx { background: #e3e6ec !important; }
-.ls-light .acts svg, .ls-light .ls-foot .f svg, .ls-light .ls-look svg, .ls-light .ls-th svg { filter: invert(1) brightness(.2); }
-.ls-light .ls-ncd button.on { background: #e11b14 !important; color: #fff; }
+.ls-light .ls-shx svg, .ls-light .ls-ovx svg, .ls-light .ls-poph svg { stroke: #0f1115; }
+.ls-light .acts svg, .ls-light .ls-look svg { filter: invert(1) brightness(.2); }
+.ls-light .ls-ncd button.on { background: var(--lp-a) !important; color: #fff; }
 .ls-light .ls-tile.hot .y { color: #fff; }
 .ls-light .ls-head > b { color: #0f1115; }
 .ls-light .ls-hrv, .ls-light .ls-big, .ls-light .ls-bbig, .ls-light .ls-big *, .ls-light .ls-bbig * { text-shadow: none !important; }
@@ -841,12 +835,12 @@ const CSS = `.ls { position: absolute; inset: 0; background: #05070c; color: #ff
 .ls-look { position: absolute; right: 16px; top: 14px; z-index: 2; height: 30px; padding: 0 12px 0 10px; border-radius: 15px; display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: #e8eaf0; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); cursor: pointer; }
 .ls-look:hover { background: rgba(255,255,255,.16); }
 .ls-logo { position: absolute; display: flex; align-items: center; gap: 5px; font-weight: 900; letter-spacing: .02em; }
-.ls-logo b { display: block; width: 10px; height: 18px; background: #e11b14; transform: skew(-20deg); flex: none; }
+.ls-logo b { display: block; width: 10px; height: 18px; background: var(--lp-a); transform: skew(-20deg); flex: none; }
 .ls-sub { position: absolute; font-weight: 600; letter-spacing: .5em; font-size: 15px; color: #e8eaf0; white-space: nowrap; }
 .ls-brand { display: flex; align-items: center; gap: 12px; }
-.ls-n { letter-spacing: .02em; font-weight: 800; font-size: 14px; background: #e11b14; color: #fff; border-radius: 7px; padding: 2px 8px; }
+.ls-n { letter-spacing: .02em; font-weight: 800; font-size: 14px; background: var(--lp-a); color: #fff; border-radius: 7px; padding: 2px 8px; }
 .ls-hrv { position: absolute; font-weight: 900; letter-spacing: -.01em; line-height: 1; transform: scaleX(1.3); transform-origin: left; text-shadow: 0 4px 18px rgba(0,0,0,.5); white-space: nowrap; }
-.ls-uline { position: absolute; height: 2px; background: linear-gradient(90deg, #e11b14, transparent); }
+.ls-uline { position: absolute; height: 2px; background: linear-gradient(90deg, var(--lp-a), transparent); }
 .ls-lbl { position: absolute; font-weight: 800; color: #aeb4c2; white-space: nowrap; }
 .ls-big { position: absolute; display: flex; align-items: baseline; gap: 6px; font-weight: 800; letter-spacing: -.02em; text-shadow: 0 3px 14px rgba(0,0,0,.55); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ls-big .n { line-height: 1; letter-spacing: .01em; display: inline-block; }
@@ -855,19 +849,31 @@ const CSS = `.ls { position: absolute; inset: 0; background: #05070c; color: #ff
 .ls-tiles { position: absolute; display: flex; gap: 12px; }
 .ls-vars { position: absolute; display: flex; flex-wrap: wrap; gap: 7px; z-index: 3; }
 .ls-vc { flex: none; height: 32px; padding: 0 14px !important; border-radius: 16px; background: linear-gradient(#1c212c, #141821) !important; border: 1.5px solid rgba(255,255,255,.12) !important; color: #d5d9e3; font-size: 13px; font-weight: 800; white-space: nowrap; }
-.ls-vc.on { background: linear-gradient(#e0150f, #a80e0a) !important; border-color: #ff6a63 !important; color: #fff; box-shadow: 0 0 10px rgba(255,60,50,.75), 0 0 26px rgba(255,50,40,.45), inset 0 0 8px rgba(255,255,255,.12); }
+.ls-vc.on { background: linear-gradient(var(--lp-a), var(--lp-a2)) !important; border-color: color-mix(in srgb, var(--lp-a) 62%, #fff) !important; color: #fff; box-shadow: 0 0 10px rgba(var(--lp-rgb),.75), 0 0 26px rgba(var(--lp-rgb),.45), inset 0 0 8px rgba(255,255,255,.12); }
 .ls-tile { position: relative; flex: 1; padding-top: 7px !important; border-radius: 12px; background: linear-gradient(#1a1f2b, #12161f); border: 1.5px solid rgba(255,255,255,.12) !important; text-align: center; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: background .25s, box-shadow .25s; }
 .ls-tile .y { font-size: 13px; letter-spacing: .06em; color: #c9cdd8; }
 .ls-tile .p { font-size: 20px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
 .ls-tile .p s { font-size: 14px; text-decoration: none; font-weight: 700; margin-right: 3px; }
-.ls-tile.hot { background: linear-gradient(#7c0e0d, #4a0808); border-color: #ff4a43 !important; box-shadow: 0 0 16px rgba(255,50,40,.45), inset 0 0 14px rgba(255,60,50,.18); }
+.ls-tile.hot { background: linear-gradient(color-mix(in srgb, var(--lp-a) 70%, #000), color-mix(in srgb, var(--lp-a) 42%, #000)); border-color: color-mix(in srgb, var(--lp-a) 62%, #fff) !important; box-shadow: 0 0 16px rgba(var(--lp-rgb),.45), inset 0 0 14px rgba(var(--lp-rgb),.18); }
 .ls-tile.hot .y { color: #fff; }
 .ls-book { position: absolute; left: 0; right: 0; text-align: center; font-weight: 800; font-size: 15px; letter-spacing: .01em; text-transform: uppercase; }
 .ls-book::before, .ls-book::after { content: ""; position: absolute; top: 10px; height: 1px; width: 170px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35)); }
 .ls-book::before { left: 30px; } .ls-book::after { right: 30px; transform: scaleX(-1); }
 .ls-book small { display: block; margin-top: 2px; font-size: 10px; font-weight: 700; letter-spacing: .06em; color: #aab0be; }
-.ls-contact { position: absolute; z-index: 3; display: flex; align-items: center; gap: 10px; height: 30px; padding: 0 14px; border-radius: 15px; background: #e11b14; font-size: 13px; font-weight: 800; white-space: nowrap; }
-.ls-contact small { font-size: 9px; letter-spacing: .1em; opacity: .85; text-transform: uppercase; }
+.ls-contact { position: absolute; z-index: 4; display: flex; align-items: center; gap: 11px; min-width: 0; }
+.ls-contact .ph { flex: none; width: 58px; height: 58px; border-radius: 34%; overflow: hidden; border: 2px solid var(--lp-a); display: grid; place-items: center; }
+.ls-contact .ph img { width: 100%; height: 100%; object-fit: cover; }
+.ls-contact .ph i { font-style: normal; font-size: 24px; font-weight: 800; }
+.ls-contact .tx { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; white-space: nowrap; }
+.ls-contact .tx > * { overflow: hidden; text-overflow: ellipsis; }
+.ls-contact small { font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #aab0be; }
+.ls-contact b { font-size: 14px; font-weight: 700; }
+.ls-contact .tx > span { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ls-light .ls-contact small { color: #4b5160; }
+/* on the Budget screen it sits small in the strip above the list */
+.ls-contact.bud .ph { width: 40px; height: 40px; }
+.ls-contact.bud small { display: none; }
+.ls-contact.bud .tx > span { font-size: 15px; }
 /* scene overlay */
 .ls-ov { position: absolute; z-index: 5; border-radius: 18px; background: rgba(8,10,16,.97); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(10px); padding: 22px 28px; overflow: hidden; animation: ls-ov .3s ease-out both; }
 @keyframes ls-ov { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
@@ -879,19 +885,19 @@ const CSS = `.ls { position: absolute; inset: 0; background: #05070c; color: #ff
 .ls-ov table { border-collapse: collapse; width: 100%; margin-top: 12px; font-size: 17px; }
 .ls-ov td, .ls-ov th { padding: 12px 6px; text-align: center; border-bottom: 1px solid rgba(255,255,255,.08); font-weight: 700; font-variant-numeric: tabular-nums; }
 .ls-ov th { color: #aab0be; font-size: 12px; letter-spacing: .08em; }
-.ls-ov td.sel { background: rgba(224,23,15,.28); color: #fff; border-radius: 6px; }
+.ls-ov td.sel { background: rgba(var(--lp-rgb),.28); color: #fff; border-radius: 6px; }
 .ls-ov .gift { display: flex; gap: 14px; margin-top: 18px; }
 .ls-ov .g { flex: 1; border-radius: 14px; padding: 18px; background: linear-gradient(#1c212c, #12161f); border: 1px solid rgba(255,255,255,.1); }
-.ls-ov .g b { display: block; font-size: 30px; font-weight: 900; color: #ff5a52; margin-bottom: 6px; overflow-wrap: anywhere; }
+.ls-ov .g b { display: block; font-size: 30px; font-weight: 900; color: color-mix(in srgb, var(--lp-a) 62%, #fff); margin-bottom: 6px; overflow-wrap: anywhere; }
 .ls-ov .g span { font-size: 13px; color: #cfd3de; }
 .ls-ov .note { margin: 14px 0 0; font-size: 11px; color: #8b92a1; line-height: 1.4; }
 .ls-dk { display: flex; gap: 8px; margin: 6px 0 10px; }
 .ls-dk button { flex: 1; height: 34px; border-radius: 10px !important; background: #1a1f2b !important; font-weight: 700; font-size: 13px; }
-.ls-dk button[aria-pressed="true"] { background: linear-gradient(#e0150f, #a80e0a) !important; }
+.ls-dk button[aria-pressed="true"] { background: linear-gradient(var(--lp-a), var(--lp-a2)) !important; }
 .ls-priv { margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,.08); font-size: 13px; font-weight: 700; }
 .ls-ov ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
 .ls-ov li { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 10px; background: #171b24; font-size: 15px; font-weight: 700; }
-.ls-ov li i { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #e11b14; display: grid; place-items: center; font-style: normal; font-size: 12px; }
+.ls-ov li i { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--lp-a); display: grid; place-items: center; font-style: normal; font-size: 12px; }
 /* budget audience */
 .ls-bscr { position: absolute; z-index: 2; background: linear-gradient(180deg, #141824 0, #0d1018 38%, #0a0d14 100%); overflow: hidden; display: flex; flex-direction: column; }
 .ls-bscr > * { flex: none; }
@@ -900,9 +906,9 @@ const CSS = `.ls { position: absolute; inset: 0; background: #05070c; color: #ff
 .ls-bk { margin-top: 10px; font-size: 13px; font-weight: 800; letter-spacing: .22em; color: #9aa1b0; }
 .ls-bkind { display: flex; gap: 6px; margin: 10px 0 2px; }
 .ls-bkind button { height: 28px; padding: 0 12px !important; border-radius: 14px; background: #1a1f2b !important; font-size: 12px; font-weight: 700; color: #aab0be !important; }
-.ls-bkind button.on { background: linear-gradient(#e0150f, #a80e0a) !important; color: #fff !important; }
+.ls-bkind button.on { background: linear-gradient(var(--lp-a), var(--lp-a2)) !important; color: #fff !important; }
 .ls-ain { min-width: 2ch; max-width: 100%; padding: 0 4px; border: 0; border-bottom: 2px dashed rgba(255,255,255,.35); outline: 0; background: transparent; color: #fff; font: inherit; font-size: 1em !important; font-weight: 800; }
-.ls-ain:focus { border-bottom-color: #e2160f; }
+.ls-ain:focus { border-bottom-color: var(--lp-a); }
 .ls-ain::placeholder { color: rgba(255,255,255,.35); }
 .ls-bcom { display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 4px; padding: 0 10px; height: 34px; border-radius: 10px; background: #171b24; font-size: 12px; color: #aab0be; font-weight: 700; }
 .ls-bcom b { color: #8e95a5; font-size: 11px; }
@@ -941,7 +947,7 @@ const CSS = `.ls { position: absolute; inset: 0; background: #05070c; color: #ff
 .ls-vh { margin-top: 12px; font-size: 22px; font-weight: 800; line-height: 1.2; }
 .ls-rv { display: grid; grid-template-columns: 340px 1fr; gap: 24px; margin-top: 14px; }
 .ls-eh { font-size: 11px; letter-spacing: .2em; font-weight: 800; color: #9aa1b0; margin: 4px 0 8px; }
-.ls-best { width: 100%; display: grid !important; grid-template-columns: 84px 1fr; gap: 6px 12px; align-items: center; padding: 14px 16px !important; margin-bottom: 14px; border-radius: 16px; background: linear-gradient(#7c0e0d, #4a0808) !important; border: 1.5px solid #ff4a43 !important; box-shadow: 0 0 18px rgba(255,50,40,.4); text-align: left; }
+.ls-best { width: 100%; display: grid !important; grid-template-columns: 84px 1fr; gap: 6px 12px; align-items: center; padding: 14px 16px !important; margin-bottom: 14px; border-radius: 16px; background: linear-gradient(color-mix(in srgb, var(--lp-a) 70%, #000), color-mix(in srgb, var(--lp-a) 42%, #000)) !important; border: 1.5px solid color-mix(in srgb, var(--lp-a) 62%, #fff) !important; box-shadow: 0 0 18px rgba(var(--lp-rgb),.4); text-align: left; }
 .ls-best .lg { width: 84px; height: 60px; background: rgba(0,0,0,.28); }
 .ls-best .t { font-size: 14px; font-weight: 700; line-height: 1.25; } .ls-best .t small { font-size: 11px; color: #f0c9c6; font-weight: 500; }
 .ls-best .m { grid-column: 1 / -1; font-size: 34px; font-weight: 800; } .ls-best .m small { font-size: 12px; color: #f0c9c6; font-weight: 600; font-style: normal; }
@@ -950,14 +956,13 @@ const CSS = `.ls { position: absolute; inset: 0; background: #05070c; color: #ff
 .ls-lad.on { color: #fff; font-weight: 800; }
 .ls-lad .bn { margin: 0; } .ls-lad .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ls-lad > span:last-child { font-variant-numeric: tabular-nums; }
 /* ---------- desktop board ---------- */
-.ls-board { position: absolute; left: 50%; top: 50%; width: 1080px; height: 718px; background: #0a0d14; transform-origin: center; }
-.ls-desk .ls-card { position: absolute; left: 9px; top: 10px; width: 749px; height: 610px; border-radius: 22px; overflow: hidden; border: 1.5px solid rgba(255,255,255,.14); background: linear-gradient(180deg, #1b2030 0%, #12161f 40%, #0b0e15 100%); }
+.ls-board { position: absolute; left: 50%; top: 50%; width: 1080px; height: 628px; background: #0a0d14; transform-origin: center; }
+.ls-desk .ls-card { position: absolute; left: 9px; top: 10px; width: var(--cw); height: 610px; border-radius: 22px; overflow: hidden; border: 1.5px solid rgba(255,255,255,.14); background: linear-gradient(180deg, #1b2030 0%, #12161f 40%, #0b0e15 100%); }
 .ls-desk .ls-spot { left: 150px; top: -40px; width: 640px; height: 420px; }
 .ls-desk .ls-floor { left: 250px; top: 298px; width: 470px; height: 40px; }
 .ls-desk .ls-hero { left: 168px; top: -20px; width: 600px; height: 450px; }
 .ls-desk .ls-hero.ls-photo { left: 250px; top: 46px; width: 470px; height: 280px; }
 .ls-desk.ls-gifts .ls-hero.ls-photo { height: 190px; }
-.ls-desk .ls-contact { left: 116px; top: 16px; height: 28px; }
 .ls-desk .ls-brand { left: 37px; }
 .ls-desk .ls-hrv { left: 37px; }
 .ls-hrv2 { display: inline-block; } .ls-hrv2 > span { display: block; }
@@ -983,27 +988,27 @@ wraps inside its pill. The block reaches further left (it was 440..725) so three
 .ls-ratebox .ls-in { flex: 1; margin-top: 0; } .ls-in-rate input { padding: 0 30px 0 12px; } .ls-in-rate .pc { left: auto; right: 12px; }
 .ls-sw2 { display: flex; border-radius: 10px; background: #171b24; padding: 3px; gap: 3px; }
 .ls-sw2 button { height: 28px; padding: 0 12px; border-radius: 8px; font-size: 12px; font-weight: 800; color: #aeb4c2; }
-.ls-sw2 button.on { background: #e11b14; color: #fff; }
+.ls-sw2 button.on { background: var(--lp-a); color: #fff; }
 .ls-warn { margin-top: 5px; font-size: 11px; line-height: 1.3; color: #fcd34d; }
 .ls-ncd { display: flex; gap: 4px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
 .ls-ncd span { font-size: 11px; font-weight: 800; color: #8e95a5; margin-right: 2px; }
 .ls-ncd button { height: 28px; padding: 0 9px; border-radius: 8px; background: #171b24; font-size: 12px; font-weight: 700; color: #cfd3de; }
-.ls-ncd button.on { background: #e11b14; color: #fff; }
+.ls-ncd button.on { background: var(--lp-a); color: #fff; }
 .ls-desk .ls-tiles { height: 52px; }
 .ls-desk .ls-book { top: 570px; }
-.ls-desk .ls-ov { left: 12px; top: 64px; width: 725px; height: 470px; }
-.ls-desk .ls-bscr { left: 0; top: 56px; width: 749px; height: 554px; padding: 8px 30px; }
-.ls-panel { position: absolute; left: 773px; top: 10px; width: 296px; height: 618px; border-radius: 20px; border: 1.5px solid rgba(255,255,255,.14); background: linear-gradient(#10141c, #0b0e15); overflow: hidden; display: flex; flex-direction: column; }
+.ls-desk .ls-ov { left: 12px; top: 64px; width: calc(var(--cw) - 24px); height: 470px; }
+.ls-desk .ls-bscr { left: 0; top: 56px; width: var(--cw); height: 554px; padding: 8px 30px; }
+.ls-panel { position: absolute; right: 9px; top: 10px; width: 340px; height: 610px; border-radius: 20px; border: 1.5px solid rgba(255,255,255,.14); background: linear-gradient(#10141c, #0b0e15); overflow: hidden; display: flex; flex-direction: column; }
 .ls-head { display: flex; align-items: center; gap: 8px; padding: 14px 14px 0 16px; font-size: 13px; flex: none; }
-.ls-head .mk { width: 11px; height: 19px; background: #e11b14; transform: skew(-20deg); flex: none; }
+.ls-head .mk { width: 11px; height: 19px; background: var(--lp-a); transform: skew(-20deg); flex: none; }
 .ls-head > b { font-weight: 600; white-space: nowrap; }
 .ls-head .conn { height: 23px; padding: 0 8px; border-radius: 12px; background: #0e3a1d; border: 1px solid #1d6b36; color: #6ee08b; font-size: 9.5px; font-weight: 700; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 .ls-head .acts { margin-left: auto; display: flex; gap: 4px; }
 .ls-head .acts button { height: 26px; min-width: 26px; padding: 0 4px; border-radius: 8px; display: grid; place-items: center; font-size: 11px; font-weight: 800; }
 .ls-head .acts button:hover { background: rgba(255,255,255,.08); }
 /* Close: its own 44px red key, apart from the other icons (iPad: a 26px bare icon was missed, owner 2026-12-10) */
-.ls .acts .ls-x { width: 44px; height: 44px; min-width: 44px; margin-left: 8px; border-radius: 12px; background: rgba(225,27,20,.2); border: 1px solid rgba(225,27,20,.65); touch-action: manipulation; }
-.ls .acts .ls-x:hover, .ls .acts .ls-x:active { background: #e11b14; }
+.ls .acts .ls-x { width: 44px; height: 44px; min-width: 44px; margin-left: 8px; border-radius: 12px; background: rgba(var(--lp-rgb),.2); border: 1px solid rgba(var(--lp-rgb),.65); touch-action: manipulation; }
+.ls .acts .ls-x:hover, .ls .acts .ls-x:active { background: var(--lp-a); }
 .ls .acts .ls-x svg { width: 20px; height: 20px; }
 .ls-head .conn em { display: none; font-style: normal; }
 .ls-head { padding-top: 8px; }
@@ -1030,11 +1035,11 @@ wraps inside its pill. The block reaches further left (it was 440..725) so three
 .ls-box { min-height: 46px; border-radius: 10px; background: linear-gradient(#1c212c, #161a23) !important; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-weight: 700; line-height: 1.15; font-size: 13px; padding: 4px !important; }
 .ls-box b { font-size: 15.5px; font-weight: 800; font-variant-numeric: tabular-nums; } .ls-box b small { font-size: 11px; }
 .ls-box.row { min-height: 34px; flex-direction: row; font-size: 12.5px; }
-.ls-box.on, .ls-chip.on { background: linear-gradient(#e0150f, #a80e0a) !important; border: 1.5px solid #ff6a63 !important; box-shadow: 0 0 10px rgba(255,60,50,.6), 0 0 22px rgba(255,50,40,.32), inset 0 0 0 1px rgba(255,255,255,.1); }
+.ls-box.on, .ls-chip.on { background: linear-gradient(var(--lp-a), var(--lp-a2)) !important; border: 1.5px solid color-mix(in srgb, var(--lp-a) 62%, #fff) !important; box-shadow: 0 0 10px rgba(var(--lp-rgb),.6), 0 0 22px rgba(var(--lp-rgb),.32), inset 0 0 0 1px rgba(255,255,255,.1); }
 .ls-chip { height: 34px; border-radius: 9px; background: linear-gradient(#1c212c, #161a23) !important; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; }
 .ls-chip.sm { font-size: 13px; height: 32px; }
 .ls-in { position: relative; display: flex; align-items: center; height: 40px; margin-top: 5px; border-radius: 10px; background: #171b24; border: 1.5px solid transparent; }
-.ls-in.on, .ls-in:focus-within { border-color: #e2160f; box-shadow: 0 0 0 3px rgba(226,22,15,.18); }
+.ls-in.on, .ls-in:focus-within { border-color: var(--lp-a); box-shadow: 0 0 0 3px rgba(var(--lp-rgb),.18); }
 .ls-in > span { position: absolute; left: 12px; font-size: 12px; font-weight: 800; color: #8e95a5; pointer-events: none; }
 .ls-in input { width: 100%; height: 100%; padding: 0 12px 0 42px; border: 0; outline: 0; background: transparent; color: #fff; font-family: inherit; font-weight: 800; font-variant-numeric: tabular-nums; }
 .ls-in input::placeholder { color: #6b7280; font-weight: 600; }
@@ -1043,17 +1048,17 @@ wraps inside its pill. The block reaches further left (it was 440..725) so three
 .ls-in-sm input { font-size: max(16px, 14px); }
 .ls-cols { position: absolute; z-index: 3; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .ls-cd { width: 24px; height: 24px; padding: 0 !important; border-radius: 50%; border: 2px solid rgba(255,255,255,.28) !important; flex: none; }
-.ls-cd.on { border-color: #fff !important; box-shadow: 0 0 0 2px rgba(255,60,50,.9), 0 0 12px rgba(255,60,50,.6); }
+.ls-cd.on { border-color: #fff !important; box-shadow: 0 0 0 2px rgba(var(--lp-rgb),.9), 0 0 12px rgba(var(--lp-rgb),.6); }
 .ls-cx { font-size: 12.5px; color: #d5d9e3; display: inline-flex; gap: 6px; align-items: center; }
 .ls-cx em { font-style: normal; font-weight: 800; color: #ffd24a; }
 .ls-tg { width: 100%; height: 38px; display: flex !important; align-items: center; gap: 12px; padding: 0 10px !important; border-radius: 10px; background: #171b24 !important; font-size: 12.5px; font-weight: 500; text-align: left; }
 .ls-tg.card { height: 46px; margin-top: 8px; }
 .ls-tg > span { flex: 1; }
-.sw { width: 31px; height: 17px; border-radius: 9px; background: #e2160f; position: relative; transition: .2s; flex: none; }
+.sw { width: 31px; height: 17px; border-radius: 9px; background: var(--lp-a); position: relative; transition: .2s; flex: none; }
 .sw > i { position: absolute; top: 2px; left: 16px; width: 13px; height: 13px; border-radius: 50%; background: #fff; transition: .2s; }
 .sw.off { background: #3a4050; } .sw.off > i { left: 2px; }
 .ls-btn { display: flex !important; align-items: center; justify-content: center; gap: 10px; width: 100%; font-weight: 700; font-size: 13.5px; margin-top: 7px; }
-.ls-btn.red { height: 35px; border-radius: 18px; margin-top: 10px; background: linear-gradient(#e8180f, #bd0f0b) !important; box-shadow: 0 3px 14px rgba(225,25,15,.4); }
+.ls-btn.red { height: 35px; border-radius: 18px; margin-top: 10px; background: linear-gradient(var(--lp-a), var(--lp-a2)) !important; box-shadow: 0 3px 14px rgba(var(--lp-rgb),.4); }
 .ls-btn.out { height: 33px; border-radius: 17px; border: 1.5px solid rgba(255,255,255,.55) !important; }
 .ls-btn.sm { width: auto; flex: none; margin: 0; padding: 0 14px !important; height: 34px; font-size: 12px; }
 .ls-qs { display: flex; gap: 3px; align-items: flex-start; }
@@ -1061,23 +1066,13 @@ wraps inside its pill. The block reaches further left (it was 440..725) so three
 .ls-q .t { height: 37px; margin-bottom: 4px; border-radius: 9px; overflow: hidden; border: 1px solid rgba(255,255,255,.1); background: #141925; display: flex; align-items: center; justify-content: center; }
 .ls-q .t img { width: 100%; height: 100%; object-fit: cover; }
 .ls-q .t-compare { background: linear-gradient(135deg, #2a3a5a, #141925); }
-.ls-q .t-promo { background: radial-gradient(circle at 60% 70%, #5a2a10, #141925); }
-.ls-q.on .t { border: 1.5px solid #ff3a30; box-shadow: 0 0 10px rgba(255,50,40,.5); }
+.ls-q.on .t { border: 1.5px solid color-mix(in srgb, var(--lp-a) 62%, #fff); box-shadow: 0 0 10px rgba(var(--lp-rgb),.5); }
 .ls-sc { width: 100%; height: 62px; margin-top: 10px; border-radius: 12px; background: #171b24 !important; display: flex !important; align-items: center; gap: 12px; padding: 0 12px !important; text-align: left; }
-.ls-sc.on { outline: 1.5px solid #ff3a30; background: #201317 !important; }
+.ls-sc.on { outline: 1.5px solid color-mix(in srgb, var(--lp-a) 62%, #fff); background: #201317 !important; }
 .ls-sc .ic { width: 44px; height: 38px; border-radius: 8px; background: #232938; display: grid; place-items: center; flex: none; }
 .ls-sc b { display: block; font-size: 13px; font-weight: 700; } .ls-sc em { display: block; font-style: normal; font-size: 10px; color: #9aa1b0; font-weight: 500; margin-top: 2px; }
 .ls-who { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
 .ls-who .ls-in { flex: 1; margin: 0; } .ls-who .ls-in input { padding-left: 12px; }
-.ls-foot { position: absolute; left: 0; top: 628px; width: 1080px; height: 90px; background: linear-gradient(#0d1018, #090b11); border-top: 1px solid rgba(255,255,255,.06); }
-.ls-foot .f { position: absolute; top: 24px; display: flex; gap: 11px; align-items: center; font-size: 10.5px; line-height: 1.3; color: #cfd3de; }
-.ls-foot .f:nth-of-type(1) { left: 34px; } .ls-foot .f:nth-of-type(2) { left: 276px; } .ls-foot .f:nth-of-type(3) { left: 513px; }
-.ls-foot .f b { display: block; font-size: 11px; font-weight: 700; color: #fff; }
-.ls-foot .v { position: absolute; top: 22px; width: 1px; height: 30px; background: rgba(255,255,255,.16); }
-.ls-foot .v:nth-of-type(1) { left: 240px; } .ls-foot .v:nth-of-type(2) { left: 477px; }
-.ls-foot .ls-logo.big { left: 866px; top: 18px; font-size: 27px; gap: 9px; }
-.ls-foot .ls-logo.big b { width: 15px; height: 28px; }
-.ls-foot .tagl { position: absolute; left: 902px; top: 51px; font-size: 12px; color: #e8eaf0; font-weight: 500; }
 /* ---------- phone ---------- */
 .ls-pstage { --pw: 390px; position: absolute; left: 50%; top: 50%; width: 390px; height: 844px; overflow: hidden; background: linear-gradient(180deg, #1b2030 0, #10141d 45%, #0a0d14 100%); }
 .ls-pstage .ls-spot { left: calc((var(--pw) - 470px) / 2); top: 130px; width: 470px; height: 420px; }
@@ -1086,7 +1081,6 @@ wraps inside its pill. The block reaches further left (it was 440..725) so three
 .ls-pstage .ls-hero.ls-photo { left: 20px; top: 220px; width: calc(var(--pw) - 40px); height: 250px; }
 .ls-gifts .ls-pstage .ls-hero { height: 240px; }
 .ls-gifts .ls-pstage .ls-hero.ls-photo { height: 180px; }
-.ls-pstage .ls-contact { left: 16px; top: 52px; }
 .ls-pstage .ls-brand { font-size: 13px; }
 .ls-pstage .ls-hrv { left: 20px; }
 .ls-pstage .ls-tagl { font-size: 12px; letter-spacing: .42em; }
@@ -1116,9 +1110,6 @@ wraps inside its pill. The block reaches further left (it was 440..725) so three
 .ls-pstage .ls-bcols { grid-template-columns: 1fr; gap: 4px; }
 .ls-pstage .ls-rv { grid-template-columns: 1fr; }
 .ls-parea { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-/* Contact on the phone stage: a small two-line card top right, clear of the title. */
-.ls-pstage .ls-contact { left: auto; right: 14px; top: 12px; height: auto; padding: 6px 12px; border-radius: 12px; flex-direction: column; align-items: flex-end; gap: 1px; font-size: 12px; line-height: 1.2; }
-.ls-pstage .ls-contact small { font-size: 8px; }
 .ls-mctl { display: flex; flex-direction: column; background: #0a0d14; }
 .ls-mctl .ls-head { padding: 12px 12px 0 16px; height: 54px; }
 .ls-mbody { flex: 1; min-height: 0; overflow-y: auto; padding: 0 14px 16px; scrollbar-width: none; }
@@ -1142,16 +1133,16 @@ wraps inside its pill. The block reaches further left (it was 440..725) so three
 .ls-nav { flex: none; height: calc(70px + env(safe-area-inset-bottom)); padding-bottom: calc(10px + env(safe-area-inset-bottom)); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: linear-gradient(#0d1018, #090b11); border-top: 1px solid rgba(255,255,255,.08); }
 .ls-nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 10px; font-weight: 600; color: #8e95a5 !important; position: relative; }
 .ls-nav button.on { color: #fff !important; }
-.ls-nav button.on::before { content: ""; position: absolute; top: 0; width: 34px; height: 3px; border-radius: 2px; background: #e2160f; }
-.ls-nav button.go { color: #fff !important; flex-direction: row; gap: 6px; font-size: 15px; font-weight: 800; margin: 10px 10px 4px; border-radius: 14px; background: linear-gradient(#e8180f, #bd0f0b) !important; box-shadow: 0 3px 14px rgba(225,25,15,.4); }
+.ls-nav button.on::before { content: ""; position: absolute; top: 0; width: 34px; height: 3px; border-radius: 2px; background: var(--lp-a); }
+.ls-nav button.go { color: #fff !important; flex-direction: row; gap: 6px; font-size: 15px; font-weight: 800; margin: 10px 10px 4px; border-radius: 14px; background: linear-gradient(var(--lp-a), var(--lp-a2)) !important; box-shadow: 0 3px 14px rgba(var(--lp-rgb),.4); }
 .ls-nav button:first-child { flex-direction: row; gap: 6px; font-size: 15px; font-weight: 800; color: #fff !important; margin: 10px 10px 4px; border-radius: 14px; background: #1a1f2b !important; }
 .ls-nav button:disabled { opacity: .35; pointer-events: none; }
 /* Phone top bar: Car | Budget | Docs (Classic's three screens) + language, settings, end. */
 .ls-ptop { flex: none; display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 8px 0 14px; background: #0a0d14; border-bottom: 1px solid rgba(255,255,255,.06); }
-.ls-ptop .mk { width: 10px; height: 18px; background: #e11b14; transform: skew(-20deg); flex: none; }
+.ls-ptop .mk { width: 10px; height: 18px; background: var(--lp-a); transform: skew(-20deg); flex: none; }
 .ls-seg { display: flex; flex: 1; min-width: 0; padding: 3px; border-radius: 12px; background: #191d27; }
 .ls-seg button { flex: 1; min-width: 0; height: 32px; border-radius: 9px; font-size: 13px; font-weight: 700; color: #a9afbd !important; white-space: nowrap; }
-.ls-seg button.on { background: linear-gradient(#e0150f, #a80e0a) !important; color: #fff !important; }
+.ls-seg button.on { background: linear-gradient(var(--lp-a), var(--lp-a2)) !important; color: #fff !important; }
 .ls-ptop .acts { display: flex; gap: 2px; flex: none; }
 .ls-ptop .acts .ls-x { height: 40px; min-width: 40px; width: 40px; margin-left: 4px; }
 .ls-ptop .acts button { height: 36px; min-width: 34px; border-radius: 9px; display: grid; place-items: center; font-size: 12px; font-weight: 800; }
@@ -1188,16 +1179,16 @@ wraps inside its pill. The block reaches further left (it was 440..725) so three
 .ls-pstage .ls-opts .ls-vc { flex: 0 0 30%; white-space: nowrap; }
 .ls-pstage .ls-rbadge small { font-size: 11px; } .ls-pstage .ls-rbadge b { font-size: 34px; } .ls-pstage .ls-rbadge b s { font-size: 17px; }
 .ls-desk .ls-brand { top: 37px; } .ls-desk .ls-hrv { top: 66px; } .ls-desk .ls-tagl { top: 141px; } .ls-desk .ls-uline { top: 172px; }
-.ls-desk .ls-opts { left: 367px; top: 458px; }
-.ls-desk .ls-opts .ls-vars { display: flex; flex-wrap: nowrap; justify-content: flex-start; overflow: hidden; width: 345px; }
+.ls-desk .ls-opts { left: 367px; top: 458px; width: calc(var(--cw) - 404px); align-items: flex-end; }
+.ls-desk .ls-opts .ls-vars { display: flex; flex-wrap: nowrap; justify-content: flex-start; overflow: hidden; width: calc(var(--cw) - 404px); }
 .ls-desk .ls-opts .ls-vc { flex: 0 0 auto; white-space: nowrap; padding: 4px 14px !important; }
 .ls-desk .ls-lbl { left: 37px; top: 379px; } .ls-desk .ls-big { left: 37px; top: 402px; }
-.ls-desk .ls-tiles { left: 37px; width: 675px; top: 470px; }
+.ls-desk .ls-tiles { left: 37px; width: calc(var(--cw) - 74px); top: 470px; }
 /* price · deposit · total on one line, then the (i) */
 .ls-line { position: absolute; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 8px; white-space: nowrap; font-size: 12px; font-weight: 500; color: #9aa1b0; font-variant-numeric: tabular-nums; }
 .ls-line b { color: #fff; font-weight: 800; font-size: 13.5px; margin-left: 3px; }
 .ls-pstage .ls-line { left: 20px; width: calc(var(--pw) - 40px); top: 773px; height: 20px; }
-.ls-desk .ls-line { left: 37px; width: 675px; top: 534px; height: 22px; font-size: 13px; }
+.ls-desk .ls-line { left: 37px; width: calc(var(--cw) - 74px); top: 534px; height: 22px; font-size: 13px; }
 .ls-desk .ls-line b { font-size: 15px; }
 .ls-why { position: relative; flex: none; display: flex; }
 .ls-why > button { width: 19px; height: 19px; padding: 0; border-radius: 50%; border: 1px solid #9aa1b0; background: transparent; color: inherit; font-size: 11px; font-weight: 700; display: grid; place-items: center; cursor: pointer; }
@@ -1218,7 +1209,7 @@ wraps inside its pill. The block reaches further left (it was 440..725) so three
 .ls-car .ls-veh .ls-veh-main { gap: 8px; padding-left: 8px !important; }
 .ls-car .ls-veh .ls-veh-go { padding: 0 6px !important; }
 .ls-nv { flex: none; width: 36px; height: 54px; border-radius: 10px; background: #171b24; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 800; }
-.ls-nv.red { background: #e11b14; }
+.ls-nv.red { background: var(--lp-a); }
 .ls-deprow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 2fr); gap: 4px; align-items: center; }
 .ls-deprow .ls-chip { font-size: 13px; }
 .ls-deprow .ls-in { margin: 0; }
@@ -1228,33 +1219,79 @@ wraps inside its pill. The block reaches further left (it was 440..725) so three
 .ls-colh em { font-style: normal; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ls-swatches { display: flex; gap: 10px; flex-wrap: wrap; padding: 2px; }
 .ls-swatches button { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.3) !important; }
-.ls-swatches button.on { outline: 2px solid #ff483a; outline-offset: 2px; }
-.ls-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 11px; }
+.ls-swatches button.on { outline: 2px solid color-mix(in srgb, var(--lp-a) 62%, #fff); outline-offset: 2px; }
+.ls-figs { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 11px; }
 .ls-fig { min-width: 0; min-height: 66px; padding: 8px !important; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,.12) !important; background: linear-gradient(#1a1f2b, #12161f) !important; text-align: center; }
 .ls-fig span { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #c9cdd8; white-space: nowrap; display: flex; align-items: baseline; gap: 5px; }
 .ls-fig span small { font-size: 9.5px; font-weight: 700; color: #8e95a5; letter-spacing: .03em; }
 .ls-fig b { font-size: 21px; font-weight: 800; color: #fff; white-space: nowrap; line-height: 1; font-variant-numeric: tabular-nums; }
 .ls-ctl .ls-fig.k-reb { border-color: #ffc400 !important; } .ls-fig.k-reb b { color: #ffd24a; }
-.ls-ctl .ls-fig.k-gift { border-color: #e11b14 !important; } .ls-fig.k-gift b { color: #ff4a43; }
-.ls-ctl .ls-fig.open { background: linear-gradient(#7c0e0d, #4a0808) !important; border-color: #ff4a43 !important; box-shadow: 0 0 16px rgba(255,50,40,.45), inset 0 0 14px rgba(255,60,50,.18); }
+.ls-ctl .ls-fig.k-gift { border-color: var(--lp-a) !important; } .ls-fig.k-gift b { color: color-mix(in srgb, var(--lp-a) 62%, #fff); }
+.ls-ctl .ls-fig.open { background: linear-gradient(color-mix(in srgb, var(--lp-a) 70%, #000), color-mix(in srgb, var(--lp-a) 42%, #000)) !important; border-color: color-mix(in srgb, var(--lp-a) 62%, #fff) !important; box-shadow: 0 0 16px rgba(var(--lp-rgb),.45), inset 0 0 14px rgba(var(--lp-rgb),.18); }
 .ls-ctl .ls-fig.open span, .ls-ctl .ls-fig.open b, .ls-ctl .ls-fig.open small { color: #fff; }
 .ls-light .ls-fig { background: #fff !important; border-color: rgba(15,17,21,.2) !important; } .ls-light .ls-fig b { color: #0f1115; } .ls-light .ls-fig span { color: #4b5160; }
 .ls-light .ls-ctl .ls-fig.k-reb { border-color: #c98a06 !important; } .ls-light .ls-fig.k-reb b { color: #9a6700; }
-.ls-light .ls-ctl .ls-fig.k-gift { border-color: #e11b14 !important; } .ls-light .ls-fig.k-gift b { color: #d3150f; }
-.ls-light .ls-ctl .ls-fig.open { background: #fff !important; border-color: #e11b14 !important; }
+.ls-light .ls-ctl .ls-fig.k-gift { border-color: var(--lp-a) !important; } .ls-light .ls-fig.k-gift b { color: var(--lp-a2); }
+.ls-light .ls-ctl .ls-fig.open { background: #fff !important; border-color: var(--lp-a) !important; }
 .ls-ctlfoot .ls-q .t { background: linear-gradient(#1a1f2b, #12161f); border: 1.5px solid rgba(255,255,255,.12); }
 .ls-ctlfoot .ls-q .t svg { stroke: #fff; }
-.ls-ctlfoot .ls-q.on .t { background: linear-gradient(#7c0e0d, #4a0808); border-color: #ff4a43; }
+.ls-ctlfoot .ls-q.on .t { background: linear-gradient(color-mix(in srgb, var(--lp-a) 70%, #000), color-mix(in srgb, var(--lp-a) 42%, #000)); border-color: color-mix(in srgb, var(--lp-a) 62%, #fff); }
 .ls-light .ls-ctlfoot .ls-q .t { background: #fff; border-color: rgba(15,17,21,.2); } .ls-light .ls-ctlfoot .ls-q .t svg { stroke: #0f1115; }
-.ls-figbody { padding: 2px 0 10px; }
-.ls-figbody .xgp-h { display: none; }
 .ls-ctlfoot { position: sticky; bottom: 0; margin-top: auto; padding: 8px 0 8px; background: #0b0e15; }
 .ls-ctlfoot .ls-q .t svg { width: 17px; height: 17px; }
-.ls-sheet:has(.ls-ctl) { height: 60%; }
 .ls-sheet .ls-ctlfoot .ls-q .t { height: 36px; }
 .ls-sheet .ls-ctl .ls-veh { height: 56px; }
 .ls-sheet .ls-ctlfoot { background: #0d1018; }
 .ls-light .ls-ctlfoot, .ls-light .ls-sheet .ls-ctlfoot { background: #fff; }
-.ls-light .ls-nv { background: #eef0f4; color: #0f1115; } .ls-light .ls-nv.red { background: #e11b14; color: #fff; }
+.ls-light .ls-nv { background: #eef0f4; color: #0f1115; } .ls-light .ls-nv.red { background: var(--lp-a); color: #fff; }
 .ls-light .ls-colh em { color: #0f1115; }
+/* ── the controller's pop-ups: nothing under them moves ── */
+.ls-popbg { position: absolute; inset: 0; z-index: 6; }
+.ls-ctl { position: relative; }
+.ls-pop { position: absolute; z-index: 8; left: 0; right: 0; bottom: 0; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; text-align: left; border-radius: 14px; background: #171b24; border: 1.5px solid var(--lp-a); box-shadow: 0 14px 36px rgba(0,0,0,.6); animation: ls-ov .18s ease-out both; }
+.ls-poph { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ls-poph b { font-size: 14px; font-weight: 800; }
+.ls-poph button { width: 32px; height: 32px; border-radius: 9px; background: #262b38; display: grid; place-items: center; }
+.ls-pop .ls-in { height: 52px; margin: 0; background: #0f1219; }
+.ls-pop .ls-in input { font-size: 24px; }
+.ls-pop .xgp-h { display: none; }
+.ls-pop .xgp-studio .xgp-t, .ls-pop .xgp-studio .xgp-o input { background: #222734; }
+.ls-pop .xgp-studio .xgp-t { min-height: 38px; }
+.ls-ratebox { display: flex; gap: 8px; align-items: center; }
+.ls-in-rate { flex: 1; min-width: 0; }
+.ls-in-rate input { padding: 0 34px 0 14px; }
+.ls-in .pc { position: absolute; right: 14px; left: auto; font-size: 18px; font-weight: 800; color: #8e95a5; }
+.ls-sw2 { display: flex; gap: 3px; padding: 3px; border-radius: 10px; background: #0f1219; }
+.ls-sw2 button { height: 44px; min-width: 52px; padding: 0 10px; border-radius: 8px; font-weight: 800; font-size: 13px; color: #c9cdd8; }
+.ls-sw2 button.on { background: var(--lp-a); color: #fff; }
+.ls-warn { font-size: 12px; font-weight: 700; color: #ffd24a; line-height: 1.35; }
+.ls-ncd { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.ls-ncd span { grid-column: 1 / -1; font-size: 11px; font-weight: 800; letter-spacing: .08em; color: #aab0be; }
+.ls-ncd button { height: 38px; border-radius: 9px; background: #222734; font-weight: 800; font-size: 14px; }
+.ls-ncd button.on { background: var(--lp-a); color: #fff; }
+.ls-pbody:has(.ls-pop), .ls-mbody:has(.ls-pop) { overflow: visible; }
+.ls-light .ls-pop { background: #fff; border-color: var(--lp-a); box-shadow: 0 14px 36px rgba(15,17,21,.22); color: #0f1115; }
+.ls-light .ls-poph button, .ls-light .ls-ncd button:not(.on), .ls-light .ls-pop .xgp-studio .xgp-t, .ls-light .ls-pop .xgp-studio .xgp-o input { background: #eef0f4; color: #0f1115; }
+.ls-light .ls-pop .ls-in, .ls-light .ls-sw2 { background: #eef0f4; }
+.ls-light .ls-warn { color: #9a6700; }
+/* Save lead takes the theme: the Live colour on the border, never a white key. */
+.ls .ls-btn.out { border-color: var(--lp-a) !important; color: #fff; }
+.ls.ls-light .ls-btn.out { color: var(--lp-a2); }
+.ls-desk .ls-ctl .ls-btn.out { height: 38px; border-radius: 10px; }
+.ls-ctl .ls-h { margin-top: 12px; }
+.ls-desk .ls-figs { margin-top: 14px; }
+.ls-desk .ls-q { font-size: 9.5px; }
+/* Phone sheet: only as tall as its content, so nothing in it scrolls and the screen above keeps the room. */
+.ls-sheet { position: relative; z-index: 9; height: auto; max-height: 62%; }
+.ls-sheet:has(.ls-ctl) { max-height: 76%; }
+.ls-sheet:has(.ls-ctl) .ls-shh { padding-bottom: 4px; }
+.ls-shh .ls-btn.out { width: auto; flex: none; height: 34px; margin: 0 8px 0 auto; padding: 0 14px !important; border-radius: 10px; font-size: 13px; }
+.ls-mbody .ls-ctl .ls-h { margin: 6px 0 6px; }
+.ls-mbody .ls-fig { min-height: 58px; gap: 4px; }
+.ls-mbody .ls-figs { margin-top: 10px; }
+.ls-mbody .ls-fig b { font-size: 19px; }
+.ls-mbody .ls-qs { gap: 8px; overflow: visible; }
+.ls-mbody .ls-q { flex: 1; width: auto; }
+.ls-mbody .ls-q .t { height: 38px; }
+.ls-sheet .ls-ctlfoot { padding-bottom: 6px; }
 `;
