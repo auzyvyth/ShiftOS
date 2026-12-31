@@ -10,6 +10,17 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- Release to drevo.my of everything on staging (owner: "push everything from today to prod"): the new /showroom and
+  header, Listings search and card numbers, Public Profile steps, the Live variant comparison, range pickers, tap
+  counting and Apex posting fixes, the Apex platform list, the home header fix, and releases now waiting for a Live
+  to close. No database change ran: `20270119a` and `20270120a` are still waiting and the app works without them.
+  Known on the S70 comparison: the three sedan turbo variants are switched off in the price list and show brochure-era
+  prices, marked to confirm only behind the (i). (live)
+- Live presentation update released to drevo.my on its own (owner asked for it): free gifts on Live (both looks),
+  the cleaner Drevo Live screen and controller, the Live and Classic calculator fixes, and typing insurance,
+  deposit and rebate on the phone stage. Staging PRs #826, #828 and #832; nothing else on staging went with it.
+  No database change and no function to deploy. Gifts are saved on the seller's device only. A page left open
+  from before a release reloads itself, so a Live open at release time closes and has to be started again. (live)
 - Staging sweep before the next release (owner: nothing finished may be left behind). Every remote branch was compared
   with staging by the lines it adds. One finished piece was waiting, #837, now merged. Left out on purpose, all still
   on GitHub: the Google reviews draft (#779, owner dropped it); #704 (replaced by #705); ad, mockup, preview and
@@ -84,9 +95,9 @@ the chat notes and not checked against code.
   Now on every cover and Story of the original look, the five white designs and the Showroom, Story and Card
   posters; a dealer's car names the broker and the dealer, a dealer's own car the dealership. The Showroom and Story
   posters draw the seller's profile photo. The app's loan and moving posters do the same for dealer stock. The
-  2-photo slides are unchanged. No database change. Branch `fix/post-image-seller-dealer`, PR into staging, not
-  merged, not on drevo.my. Posted pictures change only after a release; `zernio-seller` needs a redeploy for the
-  original look to name the broker.
+  2-photo slides are unchanged. No database change. PR #830 merged to staging, then released to drevo.my on its own
+  (owner: "Put the fix live"); nothing else on staging went with it. `zernio-seller` was not redeployed, so the
+  original look names a broker only after its next redeploy. (live)
 - Live calculator, both looks, after the owner tested staging. Drevo Live: the contact card (photo, name,
   number) sits under the car name; the seller's insurance, interest, rebate and gifts are four boxes that open a
   pop-up with the box already focused, so nothing on the controller moves; the colour picker and promo screen
