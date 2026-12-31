@@ -15,6 +15,15 @@ the chat notes and not checked against code.
   effect for pages that have already loaded this change: the release that ships it still reloads open pages. No
   database change. `npm run test:livehold` and the older reload test pass; lint and build were not run (project
   packages not installed), and it was not tried in a browser. PR into staging, not merged when written.
+- Variant comparison on Live (owner: a seller's viewers ask what the lowest variant does not have against the
+  highest). Rebuilt from the owner's approved mockup: every variant of a model side by side in words, laid out like
+  the marketplace compare page, only what differs first, features and engine tabs, white and soft dark screens.
+  Equipment is typed from Proton's official brochures into `src/data/protonEquipment.js` (nine Proton models), not
+  taken from the database; other brands have no button. Premium Live only. No database change. Branch
+  `claude/live-variant-compare`, PR into staging, not merged when written, not on drevo.my. Before release: check the
+  lists against the brochures, confirm the prices of the S70 turbo variants (switched off in the price list but in
+  the brochure) and that S70 1.5TD Premium has no CarPlay. Checked: unit tests for the comparison rules and the Live
+  tests, a parse of the changed files. Not checked: lint, the full test run and screenshots (packages not installed).
 - Settings > Public Profile (Drive) rebuilt as six numbered steps from a mockup the owner approved ("build it into
   staging"): about you, ID check, photos and link picture, page look, delivered cars (Handover day), page sections.
   The page layout and Showroom brand can now be picked with no seller photo (saved in `page_site`); the real page
