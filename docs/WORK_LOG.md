@@ -8,6 +8,17 @@ Newest day first. Times are Malaysia time (MYT). "staging" means merged to the s
 released to drevo.my through a PR into `main`. A line marked *(not in git)* was work outside the repo, taken from
 the chat notes and not checked against code.
 
+## 31 Dec 2026
+
+- Seller post pictures now name "seller • dealership" (owner: a post of a dealer's car showed no name). Cause: the
+  picture was made before the broker signing fix reached drevo.my, so a dealer's car found no seller and drew "?".
+  Now on every cover and Story of the original look, the five white designs and the Showroom, Story and Card
+  posters; a dealer's car names the broker and the dealer, a dealer's own car the dealership. The Showroom and Story
+  posters draw the seller's profile photo. The app's loan and moving posters do the same for dealer stock. The
+  2-photo slides are unchanged. No database change. PR #830 merged to staging, then released to drevo.my on its own
+  (owner: "Put the fix live"); nothing else on staging went with it. `zernio-seller` was not redeployed, so the
+  original look names a broker only after its next redeploy. (live)
+
 ## 30 Dec 2026
 
 - Release prep: sellers can pick Wagon (goes live only after its migration); privacy policy now covers public buyer
