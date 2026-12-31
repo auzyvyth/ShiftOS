@@ -22,6 +22,7 @@ import { hiddenPriceShort } from '../utils/hiddenPrice';
 import useNewCarCompare from '../hooks/useNewCarCompare';
 import { useLiveOffers } from '../hooks/useLiveOffers';
 import AdvisorSheet from '../components/offers/AdvisorSheet';
+import OfferNote from '../components/offers/OfferNote';
 import { specFacts, rebateRange, newCarFacts, warrantyMonths } from '../utils/newCarCompare';
 import { zoneForState, readBuyerState, newModelPath, modelDisplayName } from '../utils/newCars';
 import { MY_STATES } from '../utils/locations';
@@ -793,6 +794,11 @@ export default function ComparePage() {
                   </span>
                 </button>
               );
+              // OFFER-NOTE: a rebate on screen says it may have expired, right under the rebate row.
+              const ends = allNew ? cars.flatMap(c => c.nc.advisors.map(a => offerOf(a)).filter(Boolean).map(o => o.until || '')) : [];
+              if (ends.length && top.some(x => x.rank === 3)) {
+                top.push({ rank: 3.5, row: <div key="offer-note" style={{ display: 'flex', justifyContent: 'center', padding: '0 0 10px' }}><OfferNote until={ends.filter(Boolean).sort()[0]} lang={i18n.language} many /></div> });
+              }
               return (
                 <>
                   <Sec label={t('cmp.sec.key')} right={diffToggle} />
