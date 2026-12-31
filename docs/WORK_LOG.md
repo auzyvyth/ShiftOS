@@ -10,6 +10,14 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- Variant comparison on Live (owner: a seller's viewers ask what the lowest variant does not have against the
+  highest). On a new-car model with two or more variants, both looks can open one screen: two variants (lowest and
+  highest to start, any two can be picked), price and monthly, the difference, the spec figures that differ and what
+  the dearer one also gets. Only what the price list's spec data states is shown; Honda, Toyota and Jaecoo have no
+  equipment lists there, so they show price and spec figures only. Premium Live only, like the existing "what this
+  variant adds" note. No database change. Branch `claude/live-variant-compare`, PR into staging, not merged when
+  written, not on drevo.my. Checked: unit tests for the comparison rules and the other Live maths tests, a parse of
+  the changed files. Not checked: build, lint, the full test run and screenshots (packages not installed).
 - Tap counting fixes (PR #824) merged into staging, with a second fix (owner: "Do both"): the Apex visits chart and
   "by platform" missed visits to the seller's own cars when the link carried no page name (marketplace, Google,
   plain links). `get_seller_pro_traffic()` now counts them too, past ones included. Both database changes are in

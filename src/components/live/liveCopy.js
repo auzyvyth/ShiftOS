@@ -850,7 +850,7 @@ export const STUDIO_COPY = {
     rebatePromo: 'Rebate / Promotion', nextVehicle: 'Switch to Next Vehicle',
     showSpecs: 'Show Specifications', hideSpecs: 'Hide Specifications', showPromo: 'Show Promotion', hidePromo: 'Hide Promotion',
     quickScenes: 'Quick Scenes',
-    sc: { showcase: ['Vehicle Showcase', 'The big price screen'], budget: ['Budget', 'What fits a budget or a salary'], compare: ['Payment Comparison', 'Monthly by deposit'], specs: ['Specifications', 'What the car has'], promo: ['Promotion', "This month's offer"], docs: ['Loan Documents', 'What the bank asks for'] },
+    sc: { showcase: ['Vehicle Showcase', 'The big price screen'], budget: ['Budget', 'What fits a budget or a salary'], compare: ['Payment Comparison', 'Monthly by deposit'], variants: ['Compare Variants', 'Lowest against highest'], specs: ['Specifications', 'What the car has'], promo: ['Promotion', "This month's offer"], docs: ['Loan Documents', 'What the bank asks for'] },
     showContact: 'Show my contact', fullScreen: 'Full screen',
     commitment: (y) => `MONTHLY COMMITMENT • ${y} YEARS`, yearsUp: (y) => `${y} YEARS`, years: (y) => `${y} Years`,
     selected: 'SELECTED', rateH: 'Interest rate', insH: 'Insurance (this car)', wk: { price: 'Price', ins: 'Insurance (est.)', insTyped: 'Insurance', interest: 'Interest', total: 'Total you pay' }, estDeposit: 'ESTIMATED DEPOSIT', none: 'None', perMonth: '/ month',
@@ -885,7 +885,7 @@ export const STUDIO_COPY = {
     rebatePromo: 'Rebat / Promosi', nextVehicle: 'Tukar ke Kereta Seterusnya',
     showSpecs: 'Tunjuk Spesifikasi', hideSpecs: 'Tutup Spesifikasi', showPromo: 'Tunjuk Promosi', hidePromo: 'Tutup Promosi',
     quickScenes: 'Babak Pantas',
-    sc: { showcase: ['Paparan Kereta', 'Skrin harga besar'], budget: ['Bajet', 'Apa yang muat bajet atau gaji'], compare: ['Perbandingan Bayaran', 'Bulanan ikut deposit'], specs: ['Spesifikasi', 'Apa yang kereta ada'], promo: ['Promosi', 'Tawaran bulan ini'], docs: ['Dokumen Pinjaman', 'Apa yang bank minta'] },
+    sc: { showcase: ['Paparan Kereta', 'Skrin harga besar'], budget: ['Bajet', 'Apa yang muat bajet atau gaji'], compare: ['Perbandingan Bayaran', 'Bulanan ikut deposit'], variants: ['Banding Varian', 'Terendah lawan tertinggi'], specs: ['Spesifikasi', 'Apa yang kereta ada'], promo: ['Promosi', 'Tawaran bulan ini'], docs: ['Dokumen Pinjaman', 'Apa yang bank minta'] },
     showContact: 'Tunjuk contact saya', fullScreen: 'Skrin penuh',
     commitment: (y) => `KOMITMEN BULANAN • ${y} TAHUN`, yearsUp: (y) => `${y} TAHUN`, years: (y) => `${y} Tahun`,
     selected: 'PILIHAN', rateH: 'Kadar faedah', insH: 'Insurans (kereta ini)', wk: { price: 'Harga', ins: 'Insurans (angg.)', insTyped: 'Insurans', interest: 'Faedah', total: 'Jumlah bayar' }, estDeposit: 'ANGGARAN DEPOSIT', none: 'Tiada', perMonth: '/ bulan',
@@ -937,5 +937,31 @@ export const LOOK_INTRO = {
     doneHead: 'Anda kini di Drevo Live',
     doneDesk: 'Tukar balik bila-bila masa dengan butang Klasik, penjuru kanan atas skrin besar.',
     donePhone: 'Tukar balik bila-bila masa: tekan ikon gear di penjuru kanan atas, kemudian Klasik.',
+  },
+};
+
+// Variant comparison (LiveCompare.jsx).
+export const COMPARE_COPY = {
+  en: {
+    open: 'Compare variants', title: 'Variant comparison', close: 'Close', pick: (n) => `Variant ${n}`,
+    perMonth: '/ month', gap: 'Difference', afterRebate: (x) => `after RM ${x} rebate`,
+    basis: (y, dep) => `Monthly estimate: ${y} years, ${dep}`, noDeposit: 'no deposit', deposit: (x) => `${x} deposit`,
+    adds: (v) => `${v} also gets`,
+    noList: 'No equipment list for this model yet.',
+    noDiff: 'The spec sheets show no other difference.',
+    sourceLabel: 'Where this comes from',
+    source: 'From published spec sheets. Only what a sheet states is shown, so check the brochure before promising anything.',
+    row: { engine: 'Engine', power: 'Power', torque: 'Torque', gearbox: 'Gearbox', fuel: 'Fuel', drive: 'Drive', zero100: '0-100 km/h', economy: 'Economy', battery: 'Battery', range: 'Range', seats: 'Seats', airbags: 'Airbags', wheels: 'Wheels', boot: 'Boot', cruise: 'Cruise control', psensor: 'Parking sensors', screen: 'Screen', cluster: 'Instruments', audio: 'Audio', aircon: 'Air-con', passseat: 'Passenger seat', powerseat: 'Seat adjustment', seatmat: 'Upholstery', headlamps: 'Headlamps', tailgate: 'Tailgate', roof: 'Roof' },
+  },
+  ms: {
+    open: 'Banding varian', title: 'Perbandingan varian', close: 'Tutup', pick: (n) => `Varian ${n}`,
+    perMonth: '/ bulan', gap: 'Beza', afterRebate: (x) => `selepas rebat RM ${x}`,
+    basis: (y, dep) => `Anggaran bulanan: ${y} tahun, ${dep}`, noDeposit: 'tanpa deposit', deposit: (x) => `deposit ${x}`,
+    adds: (v) => `Tambahan pada ${v}`,
+    noList: 'Senarai kelengkapan model ini belum ada.',
+    noDiff: 'Helaian spesifikasi tidak menunjukkan perbezaan lain.',
+    sourceLabel: 'Sumber maklumat',
+    source: 'Daripada helaian spesifikasi yang diterbitkan. Hanya yang tertulis dipaparkan, jadi semak brosur sebelum membuat janji.',
+    row: { engine: 'Enjin', power: 'Kuasa', torque: 'Tork', gearbox: 'Kotak gear', fuel: 'Bahan api', drive: 'Pacuan', zero100: '0-100 km/j', economy: 'Penjimatan minyak', battery: 'Bateri', range: 'Jarak', seats: 'Tempat duduk', airbags: 'Beg udara', wheels: 'Roda', boot: 'But', cruise: 'Cruise control', psensor: 'Sensor parkir', screen: 'Skrin', cluster: 'Panel meter', audio: 'Audio', aircon: 'Penyaman udara', passseat: 'Tempat duduk penumpang', powerseat: 'Pelarasan tempat duduk', seatmat: 'Balutan tempat duduk', headlamps: 'Lampu depan', tailgate: 'Pintu but', roof: 'Bumbung' },
   },
 };
