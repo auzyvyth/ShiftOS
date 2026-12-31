@@ -9318,7 +9318,7 @@
     "from": "From"
   },
   "listingSearch": {
-    "placeholder": "Search brand, model, year or plate",
+    "placeholder": "Search car or plate",
     "filters": "Filters",
     "clear": "Clear search",
     "clearAll": "Clear filters",
@@ -9329,6 +9329,6 @@
     "priceMax": "Max price",
     "transmission": "Transmission",
     "all": "All",
-    "noMatch": "No {{status}} cars match."
+    "noMatch": "No cars match under this status."
   }
 }

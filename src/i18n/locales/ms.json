@@ -9296,7 +9296,7 @@
     "from": "Dari"
   },
   "listingSearch": {
-    "placeholder": "Cari jenama, model, tahun atau plat",
+    "placeholder": "Cari kereta atau plat",
     "filters": "Tapis",
     "clear": "Kosongkan carian",
     "clearAll": "Kosongkan tapisan",
@@ -9307,6 +9307,6 @@
     "priceMax": "Harga maksimum",
     "transmission": "Transmisi",
     "all": "Semua",
-    "noMatch": "Tiada kereta yang sepadan dalam senarai {{status}}."
+    "noMatch": "Tiada kereta yang sepadan di bawah status ini."
   }
 }

@@ -13,9 +13,8 @@ the chat notes and not checked against code.
 - Search and filters on the seller Listings tab (Spark, Drive, Apex): one search field (brand, model, year, plate,
   colour) and a Filters panel (brand, year from, price range, transmission). Drive and Apex sellers who work a
   dealer's stock also get "Dealer cars only". The status tabs count what matched. Filtered on the device, no
-  database change. Branch `feat/listings-search-filters`, PR into staging, not merged when written. Checked with
-  `npm run test:listingsearch` and an undefined-name lint; the app was not built or screenshotted here (project
-  packages not installed).
+  database change. Branch `feat/listings-search-filters`, #829 into staging, not merged when written. Build and
+  `npm test` passed (the spreadsheet library was stubbed, its download host is blocked); screenshots on sample data.
 - Live calculator, both looks, after the owner tested staging. Drevo Live: the contact card (photo, name,
   number) sits under the car name; the seller's insurance, interest, rebate and gifts are four boxes that open a
   pop-up with the box already focused, so nothing on the controller moves; the colour picker and promo screen

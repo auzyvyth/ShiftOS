@@ -173,7 +173,7 @@ export default function ListingsTab({
         <div style={{ textAlign: "center", padding: "36px 16px", background: P.card, borderRadius: P.radius.card, color: P.textSec, fontSize: 13 }}>
           {filtering ? (
             <>
-              {t("listingSearch.noMatch", { status: String(statusLabel(filterStatus)).toLowerCase() })}
+              {t("listingSearch.noMatch")}
               <button type="button" onClick={search.clear} style={{ display: "block", margin: "10px auto 0", height: 36, padding: "0 16px", borderRadius: P.radius.row, border: `1px solid ${P.line}`, background: "none", color: P.text, fontFamily: "inherit", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>{t("listingSearch.clearAll")}</button>
             </>
           ) : t("salesmanLite.lt.noneInFilter", { status: STATUS_TABS.find((x) => x.key === filterStatus)?.label || filterStatus })}
