@@ -165,6 +165,8 @@ your branch ──PR──▶ staging ──(Vercel preview at the fixed staging
   `public_car_listings` if you added a public column to `car_listings`.
 - Edge functions: before you redeploy one, download the deployed version and compare it with the repo.
 - Every PR adds a dated line to `docs/WORK_LOG.md`.
+- Dependabot opens its PRs against `main`. Do not merge them there: bring a security update into `staging`
+  (`npm audit fix --package-lock-only` updates the lockfile without installing) and let it go out with a release.
 - **Release from a `temp/release-...` branch, never a PR whose head is `staging`.** The repo deletes a PR's
   branch after merge, so merging `staging` into `main` deletes `staging` and moves its open PRs to `main`.
 

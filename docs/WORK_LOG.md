@@ -10,6 +10,19 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- Staging sweep before the next release (owner: nothing finished may be left behind). Every remote branch was compared
+  with staging by the lines it adds. One finished piece was waiting, #837, now merged. Left out on purpose, all still
+  on GitHub: the Google reviews draft (#779, owner dropped it); #704 (replaced by #705); ad, mockup, preview and
+  screenshot branches; the tint shop client app (`claude/tinted-*`, a separate project); old work from before
+  December that was never merged and would need a fresh look (two-sided invite reward `ccr-0a0a4e5a-qec5cl`, loan
+  desk prices per variant `ccr-461aacc1-mjpsvv`, Lite wording proofread #481, Lite starter card phase two #458); the
+  29-package update (#815), which needs its own round.
+- Build-tool libraries updated in the lockfile only (`npm audit fix --package-lock-only`); no library the site ships
+  to buyers changed.
+- Checked: 119 of the 132 unit test files pass without installed packages (the other 13 need them), a check for
+  undefined names and repeated keys, and every database function and table the code calls exists on the live
+  database. Not checked: the project's lint, a local build, the screens. Still not run: migrations `20270119a` and
+  `20270120a`; `zernio-seller` redeploy (so a broker car's original post design names the broker).
 - A release no longer closes a running Live screen (owner: "Do something about it"). The app's own reload after a
   release now waits until the seller closes Live, its end report included (`src/utils/reloadAfterLive.js`). Takes
   effect for pages that have already loaded this change: the release that ships it still reloads open pages. No
