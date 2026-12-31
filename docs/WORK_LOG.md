@@ -10,6 +10,13 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- Settings > Public Profile (Drive) rebuilt as six numbered steps from a mockup the owner approved ("build it into
+  staging"): about you, ID check, photos and link picture, page look, delivered cars (Handover day), page sections.
+  The page layout and Showroom brand can now be picked with no seller photo (saved in `page_site`); the real page
+  preview is always shown, with a labelled sample car in the preview only while the seller has no car; the real link
+  picture and its text show under the cover photo; controls that do nothing on the Profile and Recon styles are
+  hidden; "Open my page" sits at the top. No database change. Branch `claude/public-profile-steps`, PR into staging.
+  Checked by a syntax pass and the pure tests that run without installed packages; the screens were not looked at.
 - Tap counting fixes (PR #824) merged into staging, with a second fix (owner: "Do both"): the Apex visits chart and
   "by platform" missed visits to the seller's own cars when the link carried no page name (marketplace, Google,
   plain links). `get_seller_pro_traffic()` now counts them too, past ones included. Both database changes are in

@@ -13,7 +13,7 @@ const VIEWS = {
   desktop: { w: 1366, h: 768, maxW: 10000 },
 };
 
-export default function PagePreviewFrame({ slug, view = 'phone', url, cut, frame, passive = false, reloadKey = '' }) {
+export default function PagePreviewFrame({ slug, view = 'phone', url, cut, frame, passive = false, sample = false, reloadKey = '' }) {
   const { t } = useTranslation();
   const v = VIEWS[view] || VIEWS.phone;
   const boxRef = useRef(null);
@@ -42,8 +42,8 @@ export default function PagePreviewFrame({ slug, view = 'phone', url, cut, frame
 
   useEffect(() => {
     if (!ready || passive) return;
-    frameRef.current?.contentWindow?.postMessage({ type: 'xd-hero-preview', url: url || null, cut: !!cut, frame }, window.location.origin);
-  }, [ready, url, cut, frame, passive]);
+    frameRef.current?.contentWindow?.postMessage({ type: 'xd-hero-preview', url: url || null, cut: !!cut, frame, sample: !!sample }, window.location.origin);
+  }, [ready, url, cut, frame, passive, sample]);
 
   const w = Math.min(boxW || v.maxW, v.maxW);
   const scale = w / v.w;

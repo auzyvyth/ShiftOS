@@ -9324,5 +9324,64 @@
     "infoSaves": "Simpanan dikira sepanjang masa.",
     "infoPosts": "Angka post: post Facebook, Instagram dan TikTok untuk 30 hari lepas. Angka mungkin lewat beberapa jam.",
     "infoGrant": "Ada akaun belum benarkan statistik: benarkan di Analitik."
+  },
+  "profileSteps": {
+    "info": "Maklumat lanjut",
+    "done": "Selesai",
+    "stepsLabel": "Langkah pada skrin ini",
+    "openPage": "Buka halaman saya",
+    "path": {
+      "you": "Anda",
+      "id": "Pengenalan",
+      "link": "Pautan",
+      "look": "Rupa",
+      "delivered": "Serahan",
+      "sections": "Bahagian"
+    },
+    "next": "Seterusnya: {{name}}",
+    "checkPage": "Semak halaman anda",
+    "s1": {
+      "title": "Tentang anda",
+      "sub": "Dipaparkan pada halaman dan pautan anda",
+      "tip": "Nama dan jawatan anda dipaparkan pada halaman dan gambar pautan. Bio anda ialah teks di bawah gambar pautan."
+    },
+    "s2": {
+      "title": "Semakan pengenalan",
+      "sub": "Menambah tanda disahkan pada halaman dan pautan anda"
+    },
+    "s3": {
+      "title": "Foto dan gambar pautan",
+      "sub": "Paparan apabila anda kongsi pautan"
+    },
+    "coverHead": "Foto muka depan, untuk gambar pautan anda",
+    "coverTip": "Ini bahagian atas gambar yang orang lihat apabila anda kongsi pautan halaman. Susun atur Foto besar turut memaparkannya di belakang anda, begitu juga Kad perniagaan dan Recon dalam keadaan tertentu.",
+    "linkWith": "Gambar pautan anda dengan foto muka depan",
+    "linkWithout": "Gambar pautan anda tanpa foto muka depan",
+    "linkTip": "Tanpa foto muka depan, kereta yang latar belakangnya telah dibuang mengisi bahagian atas. Jika tiada, bahagian itu kosong. Paparan ini mengikut apa yang telah disimpan.",
+    "linkAlt": "Gambar yang dipaparkan apabila pautan halaman anda dikongsi",
+    "linkFailed": "Gambar pautan tidak dapat dimuatkan di sini.",
+    "lookSub": "Mengubah halaman anda, dipaparkan di bawah",
+    "addPhoto": "Tambah foto anda (pilihan)",
+    "ownTopProfile": "Gaya Profil mempunyai bahagian atas sendiri",
+    "ownTopRecon": "Recon meletakkan foto kereta anda di bahagian atas",
+    "ownTopTip": "Pilihan susun atur dan foto besar anda tidak memberi kesan di sini. Ia muncul semula apabila anda pilih Standard.",
+    "previewHead": "Halaman anda sekarang",
+    "previewTip": "Jika belum ada kereta disenaraikan, pratonton menunjukkan kereta contoh yang hanya anda nampak. Pembeli tidak akan melihatnya.",
+    "sampleCar": "Kereta contoh · hanya anda nampak",
+    "s5": {
+      "title": "Kereta diserahkan",
+      "sub": "Dipaparkan pada halaman anda sebagai Hari serahan",
+      "tip": "Tunjukkan kepada pembeli kereta yang telah anda serahkan. Muat naik hanya foto yang dipersetujui pembeli. Ia memaparkan kereta dan bulan sahaja, bukan nama atau nombor plat."
+    },
+    "saveList": "Simpan senarai",
+    "listSaved": "Disimpan. Halaman anda sudah memaparkannya.",
+    "howLooks": "Paparannya pada halaman anda",
+    "sample": "Contoh, hanya anda nampak",
+    "handoverOff": "Hari serahan dimatikan dalam Bahagian halaman.",
+    "s6": {
+      "title": "Bahagian halaman",
+      "sub": "Di bawah bahagian atas halaman anda"
+    },
+    "reconHidden": "Gaya Recon tidak memaparkan Pilih model, Penghantaran, Cara membeli atau Tempah lawatan, jadi ia disembunyikan di sini."
   }
 }

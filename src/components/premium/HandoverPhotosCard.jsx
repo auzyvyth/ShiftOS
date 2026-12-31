@@ -30,7 +30,7 @@ const pathOf = (url, uid) => {
   return i < 0 ? null : decodeURIComponent(String(url).slice(i + '/car-images/'.length).split('?')[0]);
 };
 
-export default function HandoverPhotosCard({ userId, accent = 'var(--sp-accent,#DC2626)', onAccent = '#fff' }) {
+export default function HandoverPhotosCard({ userId, accent = 'var(--sp-accent,#DC2626)', onAccent = '#fff', onRows }) {
   const { t } = useTranslation();
   const [rows, setRows] = useState(undefined);
   const [notReady, setNotReady] = useState(false);
@@ -53,6 +53,7 @@ export default function HandoverPhotosCard({ userId, accent = 'var(--sp-accent,#
     setRows(data || []);
   }, [userId]);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { if (rows) onRows?.(rows); }, [rows]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
   const carErr = textProblem(carName, { max: CAR_NAME_MAX, required: false });
