@@ -10,6 +10,12 @@ the chat notes and not checked against code.
 
 ## 1 Jan 2027
 
+- The car on a social lead (owner: "let's fix it"): a Facebook or Instagram private message, or a comment on the
+  seller's own post, now fills in the car when the words name exactly one of the seller's cars for sale (model, a
+  matching year, or a Drevo car link). Otherwise the lead stays blank for "Link a car". New
+  `_shared/carFromText.js` (`npm run test:carfromtext`). No database change. Staging only, and it does nothing
+  until `zernio-webhook` is deployed; that deploy should add only this change to the deployed files, whose other
+  shared files are older than the repo.
 - "This week" messages in Malay (owner: fill the gaps): the dashboard card and the Seller Pro week list now open
   WhatsApp with Malay text, from the same file as the Assistant (`assistantDrafts.js`), including past-buyer
   renewals, visits and trade-ups. A lead with no car no longer says "kereta tersebut". A seller's own reminder
