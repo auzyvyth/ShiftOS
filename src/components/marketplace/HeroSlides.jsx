@@ -5,6 +5,8 @@
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import OfferNote from '../offers/OfferNote';
+import { hasEnded } from '../../utils/offerNote';
 import { ArrowRight } from 'lucide-react';
 import SectionBoundary from '../SectionBoundary';
 import { FittedCar } from './BrandFeature';
@@ -14,7 +16,7 @@ import { GIFTS, giftLabel } from '../offers/offerIcons';
 import { seeThroughBox } from '../../utils/seeThrough';
 import { SUPABASE_URL } from '../../supabaseClient';
 import { STAGING_HOST } from '../../config/site';
-import { buildSlides, normalizeHero, previewHero, slideHref, termsIn, topVersions } from '../../utils/heroSlides';
+import { buildSlides, normalizeHero, previewHero, slideHref, termsIn, todayMY, topVersions } from '../../utils/heroSlides';
 import './heroSlides.css';
 
 const HOLD_MS = 2000; // owner, 2026-12-26: "revolving every 2 seconds" (still pauses under the mouse)
@@ -137,7 +139,7 @@ function OfferSlide({ slide, deals }) {
   const models = isBrand ? slide.rows.slice(0, 3) : [];
   const more = isBrand ? slide.rows.length - models.length : 0;
   const title = isBrand ? slide.brand : `${slide.brand} ${top.model}`;
-  const endLine = slide.until ? t('mkt.slide.ends', { date: day(slide.until) }) : null;
+  const endLine = !slide.until ? null : hasEnded(slide.until, todayMY()) ? `${lang === 'ms' ? 'Tamat' : 'Ended'} ${day(slide.until)}` : t('mkt.slide.ends', { date: day(slide.until) });
   const seller = top.full_name || top.slug;
 
   return (
@@ -192,6 +194,7 @@ function OfferSlide({ slide, deals }) {
             <p className="hhx-fine">
               {slide.rebate ? '*' : ''}{t('mkt.slide.subject', { brand: slide.brand })}
             </p>
+            <OfferNote until={slide.until} lang={lang} />
           </div>
         </div>
       </div>

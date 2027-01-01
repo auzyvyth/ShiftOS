@@ -713,7 +713,8 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
           {/* ── Footer: freshness + grade | WA ── */}
           <div className="cc-footer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 'auto', minHeight: 28 }}>
 
-            <div style={{ minWidth: 0, overflow: 'hidden', flex: 1 }}>
+            {/* The grade tip opens above this box, so it must not clip when a grade shows. */}
+            <div style={{ minWidth: 0, overflow: hasGrade ? 'visible' : 'hidden', flex: 1 }}>
               {hasGrade ? (
                 <GradeBadge auctionGrade={auctionGrade} interiorGrade={interiorGrade} size="sm" />
               ) : ageLabel ? (

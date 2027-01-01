@@ -1,10 +1,15 @@
 // Run: npm run test:assistant
 //
-// Guards the Assistant feed's rules (src/components/assistant/assistantRules.js): what lands in
-// "Needs you" vs "Worth a look" vs "Done", and that Keep / Snooze are remembered, expire, and undo.
+// Guards the Assistant's rules (src/components/assistant/assistantRules.js): what lands in
+// "Waiting for you" vs "Follow up" vs "Worth a look" vs "Done", that Keep / Snooze are remembered,
+// expire, and undo, and (CONCIERGE-1) the Malay drafts, the loan file lines and the last-Live card.
 import {
   buildAssistantCards, pickPeek, hasQuietDot, readPeekSeen, markPeekSeen, readPeekGate, canPeekNow, markPeekShown, markPeekClosed, quietCar, unquietCar, cleanStore, readStore, writeStore, isQuiet, KEEP_DAYS, SNOOZE_DAYS, NEEDS_MAX,
+  buildFollowUps,
 } from '../src/components/assistant/assistantRules.js';
+import { followDraft, bookingAsk, bookingConfirmed, malayTime, joinMalay } from '../src/components/assistant/assistantDrafts.js';
+import { loanInfo, docNamesMs } from '../src/components/assistant/assistantLoan.js';
+import { saveLastLive, readLastLive, LAST_LIVE_DAYS } from '../src/utils/lastLive.js';
 
 let pass = 0;
 const fails = [];
@@ -113,6 +118,60 @@ eq(canPeekNow(readPeekGate('g3', gs), new Date(late.getTime() + 2 * H)), false, 
 eq(canPeekNow(readPeekGate('g3', gs), new Date(late.getTime() + 11.9 * H)), false, 'still away just under 12 h');
 eq(canPeekNow(readPeekGate('g3', gs), new Date(late.getTime() + 12 * H)), true, 'back after 12 h');
 eq(canPeekNow({}, now), true, 'nothing stored (private mode) = shows as before');
+
+// ── CONCIERGE-1: follow up, Malay drafts, loan file, last Live ──────────────────────────────────
+const car = { brand: 'Proton', model: 'X50' };
+const lead = (o = {}) => ({ id: 'L1', buyer_name: 'Hafiz Ali', phone: '0123456789', stage: 'negotiating', car_listing_id: 'c9', car_listings: car, ...o });
+const week = (o = {}) => ({ id: 'lead-quiet-L1', kind: 'going_quiet', leadId: 'L1', phone: '0123456789', why: 'No contact for 6d', ...o });
+const fu = (o) => buildFollowUps({ leads: [lead()], now, ...o });
+
+eq(fu({}), [], 'nothing to follow up');
+eq(fu({ weekItems: [week()] }).map((r) => [r.kind, r.name, r.carName]), [['going_quiet', 'Hafiz Ali', 'Proton X50']], 'a This week lead row becomes a follow up');
+eq(fu({ weekItems: [week({ id: 'c1', leadId: undefined, customerId: 'x' })] }), [], 'past-customer rows stay under Sold');
+eq(fu({ weekItems: [week()], needs: [{ leadId: 'L1' }] }), [], 'a buyer already waiting is not listed twice');
+eq(fu({ weekItems: [week()], needs: [{ notif: { type: 'social_lead', ref_id: 'L1' } }] }), [], 'same for a social message');
+const viewing = { id: 'v1', status: 'confirmed', lead_id: 'L1', buyer_name: 'Aina', buyer_phone: '0111111111', appointment_date: at(4), car_listings: car };
+eq(fu({ weekItems: [week()], appointments: [viewing] }).map((r) => r.kind), ['viewing'], 'today\'s viewing comes first, once per buyer');
+eq(fu({ appointments: [{ ...viewing, status: 'pending' }] }), [], 'a pending booking is not a viewing row');
+eq(fu({ appointments: [{ ...viewing, appointment_date: at(30) }] }), [], 'tomorrow is not today');
+
+const appRow = { lead_id: 'L1', created_at: at(-48), status: 'Pending', buyer_employment_type: 'Salaried', banks: [{ name: 'Maybank', status: 'Pending' }],
+  doc_ic_front: true, doc_ic_back: true, doc_payslip_1: false, doc_payslip_2: true, doc_payslip_3: true, doc_epf: false, doc_bank_statement: true };
+const info = loanInfo('L1', { applications: [appRow] });
+eq([info.have, info.total, info.missing, info.open], [5, 7, ['payslip_1', 'epf'], true], 'missing documents from the bank file');
+eq(info.banks, [{ name: 'Maybank', status: 'Pending' }], 'bank status is shown as held');
+eq(loanInfo('L2', { applications: [appRow] }), null, 'no file = no loan block');
+eq(loanInfo('L1', { checks: [{ lead_id: 'L1', outcome: 'ready', docs: ['ic', 'epf'], docs_received: ['ic'] }] }).missing, ['epf'], 'before a bank file, the loan check ticks');
+const docRows = fu({ applications: [appRow] });
+eq(docRows.map((r) => [r.kind, r.asksDocs]), [['docs', true]], 'an open file short of documents is a follow up on its own');
+eq(docRows[0].message, 'Hi Hafiz, untuk meneruskan permohonan pinjaman Proton X50, boleh hantar slip gaji terkini dan penyata KWSP?', 'asks for exactly what is missing');
+eq(fu({ applications: [{ ...appRow, status: 'Declined' }] }), [], 'a closed file asks for nothing');
+eq(fu({ applications: [appRow], leads: [lead({ stage: 'lost' })] }), [], 'a lost lead asks for nothing');
+
+// Drafts: Malay, no short forms, nothing invented
+eq(joinMalay(['a']), 'a', 'one item');
+eq(joinMalay(['a', 'b', 'c']), 'a, b dan c', 'three items');
+eq(malayTime('2026-11-28T07:00:00Z'), 'pukul 3:00 petang', '15:00 in Malaysia');
+eq(malayTime('2026-11-28T01:30:00Z'), 'pukul 9:30 pagi', '9:30 in Malaysia');
+const bk = { name: 'Daniel', car: { brand: 'Perodua', model: 'Myvi' }, when: '2026-11-28T07:00:00Z' };
+eq(bookingConfirmed(bk, now), 'Hi Daniel, tempahan untuk melihat Perodua Myvi pada pukul 3:00 petang hari ini sudah disahkan. Jumpa nanti.', 'confirmation');
+eq(bookingAsk(bk, now).includes('disahkan'), false, 'a pending booking is never called confirmed');
+const kinds = ['never_replied', 'follow_up', 'going_quiet', 'car_sold', 'reminder', 'loan_done', 'loan_stopped', 'loan_ready_idle', 'docs'];
+const drafts = kinds.map((k) => followDraft(k, { name: 'Mei Ling', car, seller: 'Airy V', docs: [] }, now));
+eq(drafts.filter((d) => /\b(nak|tak|dah|kat|je|korang|anda|awak)\b/i.test(d)), [], 'no short forms or pronouns in any draft');
+eq(drafts.filter((d) => /RM|%/.test(d)), [], 'no price or rate in any draft');
+eq(followDraft('reminder', { name: 'Ali', own: 'Teks sendiri' }, now), 'Teks sendiri', 'the seller\'s own reminder text wins');
+eq(followDraft('follow_up', {}, now).startsWith('Hi, '), true, 'no name = plain greeting');
+eq(docNamesMs(['ic', 'bank3']), ['salinan IC (depan dan belakang)', 'penyata bank 3 bulan terkini'], 'loan check document names in Malay');
+
+// Last Live, on this device only
+const ll = (() => { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = v; } }; })();
+saveLastLive('u1', { id: 'c9', minutes: 14, variantPicks: 6, colourPicks: 3 }, now, ll);
+eq(readLastLive('u1', now, ll), { at: now.getTime(), carId: 'c9', minutes: 14, variants: 6, colours: 3 }, 'saved and read back');
+eq(readLastLive('u2', now, ll), null, 'per account');
+eq(readLastLive('u1', new Date(now.getTime() + (LAST_LIVE_DAYS + 1) * DAY), ll), null, 'forgotten after a week');
+saveLastLive('u3', null, now, ll);
+eq(readLastLive('u3', now, ll), null, 'a Live with no clear top car saves nothing');
 
 if (fails.length) { console.error(`FAIL ${fails.length}\n` + fails.join('\n')); process.exit(1); }
 console.log(`assistant rules: ${pass} checks passed`);

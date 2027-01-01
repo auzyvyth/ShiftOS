@@ -2,7 +2,7 @@
 -- showed "0 taps". get_salesman_analytics joined taps ONTO views, so a car with no counted view had
 -- no row at all. Now either one gives the car its row. Nothing else in the function changes (same
 -- columns, same who-may-read check, same 30 days, one per visit).
--- NOT APPLIED: needs the owner's yes, 00:00-09:00 MYT. The app works with or without it.
+-- APPLIED 2026-12-31 ~17:45 MYT on the owner's order ("Run all migrations now"), nobody live.
 
 create or replace function public.get_salesman_analytics(p_dealer_id uuid, p_cutoff timestamp with time zone default (now() - '30 days'::interval))
 returns table(car_id uuid, views bigint, enquiries bigint, d0 integer, d1 integer, d2 integer, d3 integer, d4 integer, d5 integer, d6 integer, w0 integer, w1 integer, w2 integer, w3 integer, w4 integer, w5 integer, w6 integer)

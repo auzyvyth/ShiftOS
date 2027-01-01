@@ -33,7 +33,7 @@ import PageNav from '../components/agent/PageNav';
 import ArrangeCars from '../components/agent/ArrangeCars';
 import PromoBoard, { PromoTicker } from '../components/agent/site/PromoBoard';
 import { heroFrame, heroFrameFor, withStartLayout, HERO_DESK_MIN_W, withHeroFrame, heroImageUrl, heroPersonStyle, heroCarCandidates, heroCarStyle } from '../utils/heroFrame';
-import { cleanSite, visibleSections, activePromos, flowRows, SECTION_SPAN, rankMonth } from '../utils/pageSite';
+import { cleanSite, visibleSections, publicPromos, flowRows, SECTION_SPAN, rankMonth } from '../utils/pageSite';
 import { hasStoredSession } from '../utils/panelCache';
 import ErrorScreen from '../components/ErrorScreen';
 import { usePushNotifications } from '../hooks/usePushNotifications';
@@ -1649,7 +1649,7 @@ export default function SalesmanProfilePage() {
       ))}
     </>
   );
-  const hasPromos = pro && activePromos(site).length > 0;
+  const hasPromos = pro && publicPromos(site).length > 0;
 
   return (
     <>

@@ -24,6 +24,9 @@ import AnnouncementBar from './AnnouncementBar';
 import HeaderAccountButton from './HeaderAccountButton';
 import useMarketplaceSettings from '../hooks/useMarketplaceSettings';
 import useMarketplaceStats from '../hooks/useMarketplaceStats';
+// FESTIVE: while a look is ticked (config/seasons.js) the offers link takes the season's name.
+import { useSeason } from '../hooks/useSeason';
+import { COPY as SEASON_COPY } from './season/seasonCopy';
 import { useHideOnScroll } from '../hooks/useHideOnScroll';
 
 // Loaded the first time it opens, then kept mounted (close animation and
@@ -87,14 +90,15 @@ export default function MarketplaceHeader({ hideAnnouncement = false, glass = fa
   const { search, pathname } = useLocation();
   // /showroom has its own search in its top block: one search icon per screen, not two.
   const pageHasSearch = /^\/showroom\/?$/.test(pathname);
-  const isHotDeals = new URLSearchParams(search).get('hot_deals') === 'true';
+  const isDeals = pathname.startsWith('/deals');
+  const season = useSeason();
 
   const partnerWa = `https://wa.me/${settings.support_whatsapp}?text=${encodeURIComponent("Hi! I'm interested in partnering with Drevo / DrevoOS for my dealership. Can we discuss?")}`;
 
   const BROWSE = [
     { to: '/showroom',                  Icon: LayoutGrid, label: t('shell.allCars'),       desc: t('shell.allCarsDesc') },
     { to: '/showroom?condition=used',   Icon: Car,        label: t('shell.usedCars'),      desc: t('shell.usedCarsDesc') },
-    { to: '/showroom',                  Icon: Sparkles,   label: t('shell.newCars'),       desc: t('shell.newCarsDesc') },
+    { to: '/deals',                     Icon: Sparkles,   label: t('shell.newOffers'),     desc: t('shell.newOffersDesc') },
     { to: '/showroom?condition=recon',  Icon: RefreshCw,  label: t('shell.reconImport'), desc: t('shell.reconImportDesc') },
     // Not a filtered view (it holds the post form), so it is never a dead end
     // and needs no has-rows gate.
@@ -496,6 +500,11 @@ export default function MarketplaceHeader({ hideAnnouncement = false, glass = fa
           @media (max-width:1240px) { .mh-root[data-ondark] .mh-signin { background:rgba(255,255,255,.08); } }
         }
 
+        /* The offers row at the top of the phone menu; red for CNY, green for Raya while they run. */
+        .mh-m-offers { display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; margin:4px 0 8px; border:1.5px solid #0f1115; border-radius:12px; background:#fff; color:#0f1115; font-size:15px; font-weight:800; text-decoration:none; }
+        .mh-m-offers--cny { border-color:#d9a441; background:#ab001f; color:#ffe293; }
+        .mh-m-offers--raya { border-color:#d9a441; background:#07684a; color:#ffe293; }
+
         /* Off-screen until focused, then a normal visible button. Not
            display:none — that would remove it from the tab order entirely,
            which defeats the point. */
@@ -522,11 +531,9 @@ export default function MarketplaceHeader({ hideAnnouncement = false, glass = fa
           {/* LEFT — links + mega dropdowns */}
           <nav className="mh-nav">
             <MegaNav id="browse" label={t('shell.browseCars')} items={BROWSE} accent={{ eyebrow:'Drevo', title: stats.listings ? t('shell.carsOnePlace', { count: stats.listings.toLocaleString() }) : t('shell.everyCarOnePlace'), sub:t('shell.browseSub'), to:'/showroom', cta:t('shell.browseAll') }} />
-            {hasHotDeals && (
-              /* <Link>, not <a href>: an <a> to an in-app route reloads the
-                 whole SPA. */
-              <Link to="/showroom?hot_deals=true" className={`mh-nav-link hot${isHotDeals ? ' active' : ''}`}><Flame size={15} /> {t('shell.hotDeals')}</Link>
-            )}
+            {/* New-car offers, always in the bar (owner, 2026-12-31). <Link>, not <a href>: an <a> to an
+                in-app route reloads the whole SPA. The used-car "Hot Deals" list stays in the phone menu. */}
+            <Link to="/deals" className={`mh-nav-link hot${isDeals ? ' active' : ''}`}><Tag size={15} /> {season ? SEASON_COPY[season].nav : t('shell.newOffers')}</Link>
             <Link to="/compare" className="mh-nav-link"><GitCompare size={15} /> {t('shell.compare')}</Link>
             <Link to="/for-salesmen" className="mh-nav-link">{t('shell.forSalesmen')}</Link>
             <MegaNav id="dealers" label={t('shell.forDealers')} align="right" items={DEALERS} accent={{ eyebrow:t('shell.dealerSoftware'), title:t('shell.runDealership'), sub:t('shell.dealersSub'), to:'/shiftos', cta:t('shell.startTrial') }} />
@@ -603,6 +610,9 @@ export default function MarketplaceHeader({ hideAnnouncement = false, glass = fa
             (mh-icon-btn isn't hidden at the mobile breakpoint), so repeating
             them inside the sheet was two ways to do the same thing. */}
         <div className={`mh-mobile${menuOpen ? ' open' : ''}`}>
+          <Link to="/deals" className={`mh-m-offers${season ? ` mh-m-offers--${season}` : ''}`} onClick={() => setMenuOpen(false)}>
+            <Tag size={17} /> {season ? SEASON_COPY[season].menu : t('shell.newOffers')}
+          </Link>
           {[
             { id:'browse',  label:t('shell.browseCars'), Icon:Car,             items:BROWSE_MOBILE },
             { id:'dealers', label:t('shell.forDealers'), Icon:LayoutDashboard, items:DEALERS },

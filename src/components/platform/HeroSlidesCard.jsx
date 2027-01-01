@@ -1,12 +1,12 @@
 // HERO-SLIDES (owner, 2026-12-26): console > Marketplace > Settings, "Home page hero". The owner picks which
 // live offers show as slides on drevo.my's home page: one car, or all of one seller's offers on a brand.
-// Saves only marketplace_settings.home_hero (its own Save; superadmin only by RLS). Figures, gifts and end
+// Saves only its own keys of marketplace_settings.home_hero (lib/saveHomeHero; superadmin only by RLS). Figures, gifts and end
 // dates are never typed here: the slide reads them from get_deals. Rules: utils/heroSlides.js.
 import React, { useCallback, useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
 import { platformClient as supabase } from "../../lib/platformClient";
 import { loadLiveOffers } from "../../hooks/useLiveOffers";
-import { invalidateMarketplaceSettingsCache } from "../../hooks/useMarketplaceSettings";
+import { saveHomeHero } from "../../lib/saveHomeHero";
 import { rebateTerms } from "../../pages/deals/useDeals";
 import { STAGING_HOST } from "../../config/site";
 import {
@@ -70,15 +70,10 @@ export default function HeroSlidesCard() {
   const save = async () => {
     setSaving(true);
     setMessage("");
-    const { data: { user } } = await supabase.auth.getUser();
     const value = { headline: hero.headline, slides: normalizeHero(hero).slides };
-    const { data, error } = await supabase.from("marketplace_settings")
-      .update({ home_hero: value, updated_at: new Date().toISOString(), updated_by: user?.id || null })
-      .eq("id", MKT_ID)
-      .select("id");
+    const res = await saveHomeHero(value);
     setSaving(false);
-    if (error || !data?.length) { setMessage(error?.message || "Not saved. Only a superadmin can change this."); return; }
-    invalidateMarketplaceSettingsCache();
+    if (res.error) { setMessage(res.error); return; }
     setDirty(false);
     setMessage("Saved. The home page shows it from the next visit.");
   };

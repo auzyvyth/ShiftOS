@@ -101,6 +101,7 @@ const UnsubscribePage    = lazy(() => import("./pages/UnsubscribePage"));
 const SalesmanSetup      = lazy(() => import("./pages/SalesmanSetup"));
 const ImportStockPage    = lazy(() => import("./pages/ImportStockPage"));
 const ComparePage        = lazy(() => import("./pages/ComparePage"));
+const ComparePairPage    = lazy(() => import("./pages/ComparePairPage"));
 const ComingSoonPage     = lazy(() => import("./pages/ComingSoonPage"));
 const AccountPage        = lazy(() => import("./pages/AccountPage"));
 const AccountMessagesPage = lazy(() => import("./pages/AccountMessagesPage"));
@@ -158,7 +159,10 @@ const COMPARE_PATHS = ["/", "/cars", "/showroom", "/compare"];
 
 function CompareBarGate() {
   const { pathname } = useLocation();
+  // NEWCAR-CMP: the new-car brand, model and deals pages add models to the same tray.
   const show = COMPARE_PATHS.includes(pathname) ||
+    /^\/(en\/)?(new-cars|deals)(\/|$)/.test(pathname) ||
+    pathname.startsWith("/compare/") ||
     pathname.startsWith("/cars/") ||
     pathname.startsWith("/showroom/");
   return show ? <Suspense fallback={null}><CompareBar /></Suspense> : null;
@@ -275,6 +279,8 @@ function App() {
           <Route path="/calculator" element={<CalculatorPage />} />
           <Route path="/kalkulator-loan/:brand" element={<BrandLoanPage />} />
           <Route path="/compare" element={<ComparePage />} />
+          {/* CMP-PAIRS: one popular comparison per address, for search (config/comparePairs.js) */}
+          <Route path="/compare/:pair" element={<ComparePairPage />} />
           {/* Sub-nav frame only (MarketplaceSubNav) — no functionality yet */}
           <Route path="/vehicle-services" element={<ComingSoonPage title="Vehicle Services" description="Servicing, inspections and maintenance booked straight from Drevo. We're building it — check back soon." />} />
           <Route path="/automotive-products" element={<ComingSoonPage title="Automotive Products" description="Parts, accessories and add-ons from trusted sellers. We're building it — check back soon." />} />

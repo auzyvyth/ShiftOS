@@ -9,8 +9,8 @@ import FindMeActive from "./FindMeActive";
 
 // FINDME-2 (2026-12-20): "Buyers looking for your cars".
 // FINDME-8 (owner, 21 Dec 2026): on PREMIUM it left the dashboard and is now the first section of
-// the Assistant (src/components/assistant/AssistantFeed.jsx, fed by SalesmanPremium.jsx through
-// useFindMeMatches + FindMeMatchesList below). LITE has no Assistant, so Lite's dashboard keeps
+// the Assistant (src/components/assistant/Concierge.jsx, fed by SalesmanPremium.jsx through
+// useFindMeMatches below). LITE has no Assistant, so Lite's dashboard keeps
 // this card (salesmanLite/DashboardTab.jsx). Every row is an active request (the RPC returns only
 // open, unexpired ones), so every row carries the active icon (FindMeActive.jsx).
 // Open Find me posts this seller matches: "buying this month" first,
@@ -23,7 +23,7 @@ import FindMeActive from "./FindMeActive";
 //     `find_me_my_matches()` feeds this card and `trg_find_me_alert_sellers` sends the
 //     bell + push when a post goes up. Never re-implement the rule here.
 //   - The push opens the seller's home (push_home_path): on Lite this card is what they
-//     land on; on Premium the Assistant icon beside the bell carries a dot while a request
+//     land on; on Premium the Assistant's floating square carries a dot while a request
 //     is listed (hasQuietDot in assistantRules.js). Tapping a row opens /find-me/<id> (src/pages/FindMePage.jsx), where
 //     "I have it" -> find_me_reply opens the chat.
 //   - Renders nothing when there is no match, or when the RPC is missing (before
@@ -43,14 +43,13 @@ export function useFindMeMatches(enabled = true) {
   return rows;
 }
 
-// The rows alone, so the Assistant can draw them under its own section title.
-// onOpen (optional) runs before the link navigates, e.g. to close the Assistant.
-export function FindMeMatchesList({ rows, onOpen }) {
+// The rows.
+function FindMeMatchesList({ rows }) {
   const { t } = useTranslation();
   return (
     <div style={{ display: "grid", gap: 8 }}>
       {rows.map((r) => (
-        <Link key={r.id} to={`/find-me/${r.id}`} className="pd-press ld-press" onClick={onOpen}
+        <Link key={r.id} to={`/find-me/${r.id}`} className="pd-press ld-press"
           style={{ display: "flex", alignItems: "center", gap: 12, background: P.raised, borderRadius: P.radius.row, padding: "12px 14px", textDecoration: "none", color: P.text, minWidth: 0 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>

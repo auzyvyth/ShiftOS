@@ -2,6 +2,7 @@
 // long text; hide it in a circle that opens on hover or tap). No data.
 import React, { useEffect, useRef, useState } from 'react';
 import { W } from './proTheme';
+import { keepOnScreen } from '../../../utils/keepOnScreen';
 
 export default function InfoDot({ text, label }) {
   const [open, setOpen] = useState(false);
@@ -23,7 +24,7 @@ export default function InfoDot({ text, label }) {
         i
       </button>
       {open && (
-        <span role="tooltip" style={{ position: 'absolute', top: 24, left: -60, zIndex: 30, width: 210, padding: '10px 12px', borderRadius: 12, background: W.tip, border: `1px solid ${W.line}`, boxShadow: '0 10px 30px rgba(0,0,0,0.5)', color: W.text, fontSize: 12, fontWeight: 400, lineHeight: 1.5, textAlign: 'left' }}>
+        <span ref={keepOnScreen} role="tooltip" style={{ position: 'absolute', top: 24, left: -60, zIndex: 30, width: 210, padding: '10px 12px', borderRadius: 12, background: W.tip, border: `1px solid ${W.line}`, boxShadow: '0 10px 30px rgba(0,0,0,0.5)', color: W.text, fontSize: 12, fontWeight: 400, lineHeight: 1.5, textAlign: 'left' }}>
           {text}
         </span>
       )}
