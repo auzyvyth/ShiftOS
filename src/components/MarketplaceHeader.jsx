@@ -24,8 +24,8 @@ import AnnouncementBar from './AnnouncementBar';
 import HeaderAccountButton from './HeaderAccountButton';
 import useMarketplaceSettings from '../hooks/useMarketplaceSettings';
 import useMarketplaceStats from '../hooks/useMarketplaceStats';
-// FESTIVE: during a season (config/seasons.js) the offers link takes the season's name.
-import { activeSeason } from '../config/seasons';
+// FESTIVE: while a look is ticked (config/seasons.js) the offers link takes the season's name.
+import { useSeason } from '../hooks/useSeason';
 import { COPY as SEASON_COPY } from './season/seasonCopy';
 import { useHideOnScroll } from '../hooks/useHideOnScroll';
 
@@ -91,7 +91,7 @@ export default function MarketplaceHeader({ hideAnnouncement = false, glass = fa
   // /showroom has its own search in its top block: one search icon per screen, not two.
   const pageHasSearch = /^\/showroom\/?$/.test(pathname);
   const isDeals = pathname.startsWith('/deals');
-  const season = activeSeason();
+  const season = useSeason();
 
   const partnerWa = `https://wa.me/${settings.support_whatsapp}?text=${encodeURIComponent("Hi! I'm interested in partnering with Drevo / DrevoOS for my dealership. Can we discuss?")}`;
 

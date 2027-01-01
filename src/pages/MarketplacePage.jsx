@@ -28,11 +28,11 @@ import { clearCarProgress } from '../utils/viewProgress';
 import BrandFeature from '../components/marketplace/BrandFeature';
 import SectionBoundary from '../components/SectionBoundary';
 import { useHasDeals } from '../components/marketplace/HeroDealsTab';
-// FESTIVE: the CNY / Hari Raya hero, on only between the dates in config/seasons.js.
+// FESTIVE: the CNY / Hari Raya hero, on only while ticked in the console (config/seasons.js).
 import FestiveHomeHero from '../components/season/FestiveHomeHero';
 import { useFestiveDark } from '../components/season/festiveParts';
 import { WaveBottom } from '../components/season/motifs';
-import { activeSeason } from '../config/seasons';
+import { useSeason } from '../hooks/useSeason';
 import { hubPath } from '../utils/brandHub';
 import HeroSlides from '../components/marketplace/HeroSlides';
 import { brandFeatureCards } from '../utils/brandFeature';
@@ -218,7 +218,7 @@ export default function MarketplacePage() {
   const [newBrands, setNewBrands] = useState([]);
   const hasDeals = useHasDeals();
   // The festive hero talks about offers, so it only runs while there is at least one.
-  const season = activeSeason();
+  const season = useSeason();
   const festive = hasDeals !== false ? season : null;
   const festiveDark = useFestiveDark();
   // "Explore your favourite brand" cards (BRAND-FEATURE), counted from the SAME read.
