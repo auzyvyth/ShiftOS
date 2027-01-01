@@ -575,7 +575,7 @@ export default function ListingsTab({
  <Megaphone size={13} /> {t("salesmanPremium.carActions.broadcast")}
  </button>
  {canPostSocial && canPromote && normStatus(car.status) === "available" && (
- <button onClick={() => { setPostCar(car); setActionMenuCarId(null); }} style={{ ...menuItem, whiteSpace: "nowrap" }}>
+ <button data-usage="post_social" onClick={() => { setPostCar(car); setActionMenuCarId(null); }} style={{ ...menuItem, whiteSpace: "nowrap" }}>
  <Share2 size={13} /> {t("sellerSocial.menu")}
  </button>
  )}
@@ -590,13 +590,13 @@ export default function ListingsTab({
  </button>
  )}
  {canPromote && openLoanPoster && (
- <button data-tour-id="lst-poster" onClick={() => { openLoanPoster(car); setActionMenuCarId(null); }} style={menuItem}>
+ <button data-usage="poster" data-tour-id="lst-poster" onClick={() => { openLoanPoster(car); setActionMenuCarId(null); }} style={menuItem}>
  <Calculator size={13} /> {t("salesmanPremium.lst.loanPoster")}
  </button>
  )}
  {/* Moving poster (IDEA-29): five animated designs from this car's photos. */}
  {canPromote && openMotionPoster && (
- <button data-tour-id="lst-motion" onClick={() => { openMotionPoster(car); setActionMenuCarId(null); }} style={menuItem}>
+ <button data-usage="poster" data-tour-id="lst-motion" onClick={() => { openMotionPoster(car); setActionMenuCarId(null); }} style={menuItem}>
  <Play size={13} /> {t("salesmanPremium.lst.motionPoster")}
  </button>
  )}

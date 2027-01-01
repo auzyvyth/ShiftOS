@@ -30,6 +30,7 @@ import { isSubdomain } from "./hooks/useTenant";
 import { useIdleLogout } from "./hooks/useIdleLogout";
 import { usePushHeal } from "./hooks/usePushHeal";
 import { useInternalDeviceMark } from "./hooks/useInternalDeviceMark";
+import UsageRecorder from "./hooks/useUsageRecorder";
 import { useHomeScreenMark } from "./hooks/useHomeScreenMark";
 import { useLanguageAccountSync } from "./hooks/useLanguageAccountSync";
 import OnlineBeacon from "./components/OnlineBeacon";
@@ -209,6 +210,8 @@ function App() {
   return (
     <Router>
       <ScrollToTop />
+      {/* USAGE-PAGE: counts page opens and tagged buttons for Console > Usage */}
+      <UsageRecorder />
       {/* Installed app: our own pages open in the app, not Chrome's black-bar browser */}
       <StayInApp />
       {/* HARDEN: each pop-up below has its own boundary, so one that crashes disappears alone

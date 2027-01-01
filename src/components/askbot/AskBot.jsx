@@ -101,7 +101,7 @@ export default function AskBot() {
             aria-hidden={!nudgeOn || open} tabIndex={nudgeOn && !open ? 0 : -1}>
             {nudges[nudgeIdx]}
           </button>
-          <button type="button" className="ab-btn xd-crimson-fill"
+          <button type="button" data-usage={open ? undefined : "ask_open"} className="ab-btn xd-crimson-fill"
             onClick={() => (open ? setOpen(false) : openChat())}
             onPointerEnter={preloadPanel} onTouchStart={preloadPanel} onFocus={preloadPanel}
             aria-label={open ? t('askbot.close') : t('askbot.open')} aria-expanded={open}>

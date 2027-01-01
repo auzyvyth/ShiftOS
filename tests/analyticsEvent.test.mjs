@@ -110,6 +110,6 @@ import { readFileSync } from 'node:fs';
 import { EVENT_TYPES } from '../lib/analyticsEvent.js';
 t('the /for-salesmen WhatsApp tap is accepted, and the CHECK lists every type the API takes', () => {
   assert.equal(cleanEvent({ event_type: 'landing_whatsapp_click', session_id: SID }).event_type, 'landing_whatsapp_click');
-  const sql = readFileSync(new URL('../supabase/migrations/20270119a_tap_and_visit_counts.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../supabase/migrations/20270123a_usage_metrics.sql', import.meta.url), 'utf8');
   for (const type of EVENT_TYPES) assert.ok(sql.includes(`'${type}'`), `${type} is missing from the CHECK`);
 });
