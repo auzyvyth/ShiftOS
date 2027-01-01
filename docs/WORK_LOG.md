@@ -10,6 +10,11 @@ the chat notes and not checked against code.
 
 ## 1 Jan 2027
 
+- New Assistant (CONCIERGE-1, owner: "Good, build it in, the buyer is looking should be on top"; mockup approved).
+  Drive sellers get a draggable square instead of the button beside the bell; it opens a full dark screen: Find me
+  requests, bookings and unread buyers, follow-ups with Malay WhatsApp drafts and loan file status (ticks only), the
+  last Live's most shown car (this device only), the quiet car, and changing posters of the seller's own cars. No
+  database change. Staging only. Tests, lint of the new files and a syntax check; not seen on screen.
 - Live variant comparison now covers the other brands (owner: reuse the saved car data). Perodua, BYD, Hyundai
   and Jetour show their saved features and safety as ticks or "—" (not listed), never a cross; Toyota, Honda and
   Jaecoo show technical figures only. A row a cheaper variant lists and a dearer one does not is left out.

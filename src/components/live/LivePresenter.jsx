@@ -55,6 +55,7 @@ import { usePlanAllowances } from '../../hooks/usePlanAllowances';
 import { opensFullLive } from '../../utils/liteFullLive';
 import { LiteQuoteSheet, LiteQuoteHint, LITE_QUOTE_HINT_MS, liteQuoteHintSeen, markLiteQuoteHintSeen } from './LiteLiveQuote';
 import { liveLeadRow, upsertSaved, sameViewer, quoteArgsFor } from '../../utils/liveLeads';
+import { saveLastLive } from '../../utils/lastLive';
 import { quoteFigures, quoteMessage, saveQuoteToken } from '../../utils/quoteMaths';
 import ColorField from '../popups/ColorField';
 
@@ -748,7 +749,8 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
 
   // IDEA-62: what the live was really about, for the report. Time each car is
   // on the Cars screen, and the variant / colour chips tapped while it is up.
-  // In memory only, for this live; never saved, never sent anywhere.
+  // Never sent anywhere. Only the top car is kept, on this device, for the
+  // concierge's last-Live card (utils/lastLive.js).
   const screenMs = useRef(new Map());
   const chipPicks = useRef(new Map());
   const onScreen = useRef({ id: null, since: 0 });
@@ -758,17 +760,25 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     onScreen.current = { id: cur.id, since: Date.now() };
   }, []);
   const screenCarId = !embedded && !report && mode === 'cars' && !document.hidden ? (car?.id || null) : null;
+  // Kept as the live goes, not only at the end: a closed tab never shows a report.
+  const listingsRef = useRef(listings);
+  listingsRef.current = listings;
+  const keepLastLive = useCallback(() => {
+    if (embedded || basic) return;
+    saveLastLive(sellerId, liveFocus({ screenMs: screenMs.current, picks: chipPicks.current, events: [], listings: listingsRef.current }), startedAt.current);
+  }, [embedded, basic, sellerId]);
   useEffect(() => {
     flushScreen();
+    keepLastLive();
     onScreen.current = { id: screenCarId, since: Date.now() };
-  }, [screenCarId, flushScreen]);
+  }, [screenCarId, flushScreen, keepLastLive]);
   useEffect(() => {
     if (embedded) return undefined;
     // A hidden tab is not on stream: stop the clock while it is away.
-    const onVis = () => { flushScreen(); if (document.hidden) onScreen.current = { id: null, since: Date.now() }; else if (screenCarId) onScreen.current = { id: screenCarId, since: Date.now() }; };
+    const onVis = () => { flushScreen(); keepLastLive(); if (document.hidden) onScreen.current = { id: null, since: Date.now() }; else if (screenCarId) onScreen.current = { id: screenCarId, since: Date.now() }; };
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
-  }, [embedded, screenCarId, flushScreen]);
+  }, [embedded, screenCarId, flushScreen, keepLastLive]);
   const countPick = (id, key) => {
     const row = chipPicks.current.get(id) || { variants: 0, colours: 0 };
     chipPicks.current.set(id, { ...row, [key]: row[key] + 1 });
@@ -951,6 +961,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     ]).catch(() => [{ error: true }, { error: true }, { error: true }]);
     const events = ev.error ? [] : ev.data;
     const focus = liveFocus({ screenMs: screenMs.current, picks: chipPicks.current, events, listings });
+    keepLastLive();
     setReport({
       ...liveReport({
         events,
@@ -962,7 +973,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       focus,
       focusStep: focus ? focusNextStep({ postersThisMonth: pq && !pq.error && pq.data ? Number(pq.data.used) : null, canPoster: !!panelPath }) : null,
     });
-  }, [slug, sellerId, listings, onClose, flushScreen, panelPath]);
+  }, [slug, sellerId, listings, onClose, flushScreen, keepLastLive, panelPath]);
 
   // Overlay rules 1+2: portalled, body scroll locked while open.
   useEffect(() => {
