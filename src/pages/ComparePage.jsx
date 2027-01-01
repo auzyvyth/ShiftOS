@@ -312,7 +312,7 @@ export default function ComparePage() {
           <link rel="canonical" href="https://drevo.my/compare" />
         </Helmet>
         <HeaderC />
-        <div style={{ minHeight: '100vh', background: pageBg, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18, fontFamily: 'var(--xd-font-body)', padding: '72px 20px 48px', textAlign: 'center', ...cpVars }}>
+        <div style={{ minHeight: sub ? '100vh' : 0, background: pageBg, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18, fontFamily: 'var(--xd-font-body)', padding: sub ? '72px 20px 48px' : '72px 20px 8px', textAlign: 'center', ...cpVars }}>
           <ArrowLeftRight size={32} color="#dc2626" />
           <div>
             <p style={{ fontSize: 11, color: '#dc2626', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', margin: '0 0 6px' }}>{t('cmp.eyebrow')}</p>
