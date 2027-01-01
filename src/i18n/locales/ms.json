@@ -3871,7 +3871,9 @@
     "payMsg": "Imbas QR untuk bayar{{forPlan}}. Kami akan aktifkan dashboard anda sebaik bayaran disahkan.",
     "forPlan": " untuk {{label}}",
     "month": "bulan",
-    "whatsappToActivate": "WhatsApp kami untuk pengaktifan"
+    "whatsappToActivate": "WhatsApp kami untuk pengaktifan",
+    "deposit": "deposit",
+    "depositMsg": "Imbas QR untuk bayar deposit 50%{{forPlan}}. Ia ditolak daripada bayaran bulan pertama. Dashboard anda akan dibuka sebaik bayaran disahkan."
   },
   "motionNews": {
     "couldnTStartYourFree": "Tak dapat mulakan percubaan percuma anda. Cuba lagi.",
@@ -6466,7 +6468,7 @@
     "forDealers": "Untuk Dealer",
     "runDealership": "Urus dealership anda",
     "dealersSub": "Iklan, CRM lead, F&I dan analitik hasil dalam satu sistem.",
-    "startTrial": "Mulakan percubaan percuma",
+    "startTrial": "Lihat pelan",
     "guidesHeading": "Panduan & Artikel",
     "savedAria": "Kereta disimpan",
     "menu": "Menu",

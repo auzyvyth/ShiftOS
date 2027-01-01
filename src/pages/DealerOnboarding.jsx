@@ -113,7 +113,7 @@ const TIERS = {
   starter: {
     label: 'Dealer Starter',
     price: 'RM 299 / mo',
-    trial: '14-day free trial',
+    trial: '50% deposit to start',
     features: [
       'Up to 100 active listings',
       'Full dealer dashboard',
@@ -126,7 +126,7 @@ const TIERS = {
   growth: {
     label: 'Dealer Growth',
     price: 'RM 599 / mo',
-    trial: '14-day free trial',
+    trial: '50% deposit to start',
     features: [
       'Up to 300 active listings',
       'Everything in Starter',
@@ -138,7 +138,7 @@ const TIERS = {
   pro: {
     label: 'Dealer Pro',
     price: 'RM 1,199 / mo',
-    trial: '14-day free trial',
+    trial: '50% deposit to start',
     features: [
       'Up to 800 active listings',
       'Everything in Growth',
@@ -150,6 +150,9 @@ const TIERS = {
   },
 };
 
+
+// Dealer accounts opened from this day on get no free trial (owner, 2027-01-02).
+const TRIAL_STOPPED_AT = new Date('2027-01-02T00:00:00+08:00');
 
 function validateIC(ic) {
   return /^\d{12}$/.test(ic.replace(/-/g, ''));
@@ -518,6 +521,12 @@ export default function DealerOnboarding() {
     setLoading(true);
     try {
       const planMap = { starter: 'dealer_starter', growth: 'dealer_growth', pro: 'dealer_pro' };
+      // Someone who opened a dealer account while the trial was still offered keeps it to its end.
+      const { data: had, error: hadErr } = await supabase.from('profiles')
+        .select('subscription_status, trial_ends_at, created_at').eq('id', userId).maybeSingle();
+      if (hadErr) throw hadErr;
+      const keepsTrial = had?.subscription_status === 'trial' && new Date(had.trial_ends_at) > new Date()
+        && new Date(had.created_at) < TRIAL_STOPPED_AT;
       const { error } = await supabase.from('profiles').upsert({
         id: userId,
         email: userEmail,
@@ -535,10 +544,11 @@ export default function DealerOnboarding() {
         is_active: true,
         onboarding_complete: true,
         plan: planMap[tier] || 'dealer_starter',
-        // No payment gate at signup — the DB defaults grant a real 14-day
-        // trial (subscription_status='trial', trial_ends_at=now()+14d) to
-        // match the "free trial, no card" promise. Payment is collected at
-        // trial end via the DealerPendingApproval expired gate.
+        // No free trial (owner, 2027-01-02): a dealer starts with a 50% deposit.
+        // 'pending' puts the DealerPendingApproval payment screen over the dashboard
+        // until the console marks the payment received. The database sets the same
+        // thing itself once migration 20270125a has run.
+        ...(keepsTrial ? {} : { payment_status: 'pending' }),
         pdpa_consent: true,
         pdpa_consent_at: new Date().toISOString(),
         ic_deadline: null,
@@ -619,7 +629,7 @@ export default function DealerOnboarding() {
     <>
       <div className="eo-heading">
         Application sent
-        <InfoHint light text="We check every dealership. You can already use your dashboard while you wait." />
+        <InfoHint light text="We check every dealership. Your dashboard opens once your deposit is in." />
       </div>
       <p className="eo-email">{form.dealerName}</p>
       <a className="eo-btn" target="_blank" rel="noopener noreferrer"
@@ -627,7 +637,7 @@ export default function DealerOnboarding() {
         WhatsApp us to activate
       </a>
       {/* Full load, so the dashboard reads the new dealer profile from scratch. */}
-      <button className="eo-ghost" onClick={() => { window.location.href = '/dashboard'; }}>Open dashboard</button>
+      <button className="eo-ghost" onClick={() => { window.location.href = '/dashboard'; }}>Pay deposit</button>
     </>
   );
 
@@ -692,7 +702,7 @@ export default function DealerOnboarding() {
               <>
                 <div className="eo-heading">
                   Create account
-                  <InfoHint light text="Use your work email or Google. 14-day free trial, no credit card." />
+                  <InfoHint light text="Use your work email or Google." />
                 </div>
                 <button className="eo-ghost" style={{ marginTop: 0 }} onClick={signInWithGoogle} disabled={loading}>
                   <svg width="17" height="17" viewBox="0 0 24 24">

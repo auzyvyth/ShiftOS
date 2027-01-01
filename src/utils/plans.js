@@ -79,7 +79,7 @@ const PRESENTATION = {
     features: SALESMAN_PREMIUM_FEATURES,
   },
   dealer_starter: {
-    tier: 'starter', route: '/dealer-onboarding/starter', trial: '14-day free trial',
+    tier: 'starter', route: '/dealer-onboarding/starter', trial: '50% deposit to start',
     features: [
       'Full dealer dashboard',
       'Lead CRM + pipeline',
@@ -88,7 +88,7 @@ const PRESENTATION = {
     ],
   },
   dealer_growth: {
-    tier: 'growth', route: '/dealer-onboarding/growth', trial: '14-day free trial',
+    tier: 'growth', route: '/dealer-onboarding/growth', trial: '50% deposit to start',
     popular: true,
     features: [
       'Everything in Starter',
@@ -97,7 +97,7 @@ const PRESENTATION = {
     ],
   },
   dealer_pro: {
-    tier: 'pro', route: '/dealer-onboarding/pro', trial: '14-day free trial',
+    tier: 'pro', route: '/dealer-onboarding/pro', trial: '50% deposit to start',
     features: [
       'Everything in Growth',
       'AI Sales Manager chat',
@@ -132,9 +132,9 @@ export const DEALER_PLANS = ['dealer_starter', 'dealer_growth', 'dealer_pro'].ma
 // come from PLAN_CONFIG; only the words around them live here. DEALER_PLANS above
 // stays English for the onboarding picker.
 const DEALER_CARD_MS = {
-  starter: { trial: 'Percubaan percuma 14 hari', features: ['Dashboard dealer penuh', 'CRM lead + pipeline', 'Analitik & laporan', 'Subdomain sendiri'] },
-  growth: { trial: 'Percubaan percuma 14 hari', features: ['Semua dalam Starter', 'Sokongan WhatsApp keutamaan', 'Bantuan onboarding & import stok'] },
-  pro: { trial: 'Percubaan percuma 14 hari', features: ['Semua dalam Growth', 'Chat AI Sales Manager', 'Pengurus akaun khas', 'Uptime dijamin SLA'] },
+  starter: { trial: 'Mula dengan deposit 50%', features: ['Dashboard dealer penuh', 'CRM lead + pipeline', 'Analitik & laporan', 'Subdomain sendiri'] },
+  growth: { trial: 'Mula dengan deposit 50%', features: ['Semua dalam Starter', 'Sokongan WhatsApp keutamaan', 'Bantuan onboarding & import stok'] },
+  pro: { trial: 'Mula dengan deposit 50%', features: ['Semua dalam Growth', 'Chat AI Sales Manager', 'Pengurus akaun khas', 'Uptime dijamin SLA'] },
 };
 export function dealerPricingCards(lang = 'en') {
   const ms = lang === 'ms';

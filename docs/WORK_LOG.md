@@ -8,6 +8,15 @@ Newest day first. Times are Malaysia time (MYT). "staging" means merged to the s
 released to drevo.my through a PR into `main`. A line marked *(not in git)* was work outside the repo, taken from
 the chat notes and not checked against code.
 
+## 2 Jan 2027
+
+- No free trial for dealer plans (owner: "Yes, remove it"). A new dealer sign-up now ends on the payment screen
+  for a deposit of half the monthly fee; the console's "Mark payment received" opens the dashboard. Wording changed
+  on the plan cards, header menu, feature pages, two articles and the Terms. Accounts opened while the trial was
+  offered keep it to its end; Drive's 7-day trial is unchanged. Migration `20270125a_dealer_deposit_no_trial.sql`
+  (the database stops giving new dealers a trial) is written and NOT run: run it in the same release. Open: whether
+  the deposit is refundable. Staging only.
+
 ## 1 Jan 2027
 
 - Drevo DMS page (owner: "build it into staging... make sure the styling are all matching the existing one"; mockup

@@ -11,7 +11,7 @@ const ARTICLE = {
   description:
     'Senarai app terbaik dan software dealer kereta Malaysia untuk dealer kereta terpakai 2026. Bandingkan ciri, harga dan kelebihan setiap pilihan — termasuk used car dealer software Malaysia yang dibina khas tempatan.',
   datePublished: '2026-06-22',
-  dateModified: '2026-12-22',
+  dateModified: '2027-01-02',
   readMins: 8,
 };
 
@@ -221,7 +221,7 @@ export default function AppTerbaikDealerArticle() {
             <div style={{ background: 'rgba(220,38,38,0.05)', border: '1px solid rgba(220,38,38,0.15)', borderRadius: 14, padding: 28, textAlign: 'center' }}>
               <p style={{ fontWeight: 700, fontSize: 18, color: '#111827', marginBottom: 8 }}>Cuba App Dealer Terbaik Untuk Malaysia</p>
               <p style={{ color: '#6b7280', fontSize: 14, marginBottom: 20 }}>
-                ShiftOS — software dealer kereta Malaysia yang lengkap. Cuba percuma 14 hari, atau mula dengan Drevo Spark percuma.
+                ShiftOS — software dealer kereta Malaysia yang lengkap. Pelan dealer bermula dengan deposit 50%, dan salesman individu boleh mula dengan Drevo Spark percuma.
               </p>
               <Link to="/shiftos" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#dc2626', color: '#fff', fontWeight: 700, fontSize: 14, padding: '10px 22px', borderRadius: 10, textDecoration: 'none' }}>
                 Lihat ShiftOS

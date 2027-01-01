@@ -104,6 +104,7 @@ export function billingState(a, now = Date.now()) {
   }
 
   // Dealer
+  if (a.payment_status === "pending") return { id: "unpaid", text: "Awaiting deposit", color: TONE.bad, paying: false };
   if (a.subscription_status === "trial") {
     const end = ms(a.trial_ends_at);
     if (end === null) return { id: "trial", text: "Trial", color: TONE.info, paying: false };

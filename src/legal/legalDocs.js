@@ -14,7 +14,7 @@ export const LEGAL_META = {
   brand: "ShiftOS / drevo.my",
   website: "https://drevo.my",
   email: "legal@drevo.my",
-  effectiveDate: "1 January 2027",
+  effectiveDate: "2 January 2027",
   // Privacy Policy last changed (saved-car sold emails, SAVED-SOLD).
   privacyUpdated: "1 January 2027",
 };
@@ -31,7 +31,7 @@ export const TERMS = {
       "To access the dealer dashboard you must register and provide accurate, complete information. You agree to: provide truthful registration information including your name, IC number, and business details; maintain the security of your login credentials and not share them with unauthorised persons; notify us immediately of any unauthorised access; ensure your use complies with all applicable Malaysian laws and regulations. We reserve the right to suspend or terminate accounts that provide false information or violate these Terms.",
     ] },
     { h: "3. SUBSCRIPTION PLANS AND PAYMENT", p: [
-      "Drevo Spark: Free (limited features, subject to fair use). Drevo Drive: RM 35/month. Drevo Apex: RM 129/month (section 3A). Dealer Starter: RM 299/month. Dealer Growth: RM 599/month. Dealer Pro: RM 1,199/month. Dealer Group: RM 2,999/month. All prices are in MYR and exclusive of applicable taxes. New dealer accounts receive a 14-day free trial with full platform access. No payment information is required during the trial. Subscriptions are billed monthly in advance. You may cancel at any time by contacting legal@drevo.my. Cancellation takes effect at the end of the current billing period. No refunds for partial months. If you pay twice or pay by mistake, we refund the extra payment in full: email legal@drevo.my within 30 days of paying. Data remains accessible for 30 days after cancellation before deletion.",
+      "Drevo Spark: Free (limited features, subject to fair use). Drevo Drive: RM 35/month. Drevo Apex: RM 129/month (section 3A). Dealer Starter: RM 299/month. Dealer Growth: RM 599/month. Dealer Pro: RM 1,199/month. Dealer Group: RM 2,999/month. All prices are in MYR and exclusive of applicable taxes. There is no free trial for dealer plans. A new dealer account starts once we receive a deposit of 50% of the monthly fee of the chosen plan, which is taken off the first month's fee. Subscriptions are billed monthly in advance. You may cancel at any time by contacting legal@drevo.my. Cancellation takes effect at the end of the current billing period. No refunds for partial months. If you pay twice or pay by mistake, we refund the extra payment in full: email legal@drevo.my within 30 days of paying. Data remains accessible for 30 days after cancellation before deletion.",
     ] },
     { h: "3A. DREVO APEX (SOCIAL MEDIA POSTING)", p: [
       "What you get. Drevo Apex is a plan for individual sellers at RM 129 a month. It includes everything in Drevo Drive and up to 3 of your own social accounts: one Facebook Page, one Instagram business or creator account and one TikTok account. Dealership accounts cannot buy it.",
