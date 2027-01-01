@@ -229,6 +229,7 @@ export default function DealerOnboarding() {
   const [agreePdpa, setAgreePdpa] = useState(false);
   const [showResumeChoice, setShowResumeChoice] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [trialKept, setTrialKept] = useState(false);
   const [subTaken, setSubTaken] = useState(false);
   const [subReserved, setSubReserved] = useState(false);
   const [subChecking, setSubChecking] = useState(false);
@@ -557,6 +558,7 @@ export default function DealerOnboarding() {
       sessionStorage.removeItem('ob_agreed');
       sessionStorage.removeItem('ob_plan_slug');
       sessionStorage.removeItem('ob_account_type');
+      setTrialKept(keepsTrial);
       setSubmitted(true);
     } catch (e) {
       setErr(e.message);
@@ -629,7 +631,7 @@ export default function DealerOnboarding() {
     <>
       <div className="eo-heading">
         Application sent
-        <InfoHint light text="We check every dealership. Your dashboard opens once your deposit is in." />
+        <InfoHint light text={trialKept ? "We check every dealership. You can already use your dashboard while you wait." : "We check every dealership. Your dashboard opens once your deposit is in."} />
       </div>
       <p className="eo-email">{form.dealerName}</p>
       <a className="eo-btn" target="_blank" rel="noopener noreferrer"
@@ -637,7 +639,7 @@ export default function DealerOnboarding() {
         WhatsApp us to activate
       </a>
       {/* Full load, so the dashboard reads the new dealer profile from scratch. */}
-      <button className="eo-ghost" onClick={() => { window.location.href = '/dashboard'; }}>Pay deposit</button>
+      <button className="eo-ghost" onClick={() => { window.location.href = '/dashboard'; }}>{trialKept ? 'Open dashboard' : 'Pay deposit'}</button>
     </>
   );
 
