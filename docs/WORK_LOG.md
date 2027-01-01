@@ -8,6 +8,12 @@ Newest day first. Times are Malaysia time (MYT). "staging" means merged to the s
 released to drevo.my through a PR into `main`. A line marked *(not in git)* was work outside the repo, taken from
 the chat notes and not checked against code.
 
+## 1 Jan 2027
+
+- `/compare` scrolling (owner, from a screen recording): the car cards no longer stick to the top and collapse, which
+  hid "Keputusan Kami" and then jumped past it. The cards now scroll away and the small names-and-prices bar shows
+  once they are gone, without moving the page. Used cars too. Staging only.
+
 ## 31 Dec 2026
 
 - Live, Classic look on a computer: new layout (owner; mockup approved). A viewer card (car, monthly, tenures, one line
@@ -29,7 +35,7 @@ the chat notes and not checked against code.
   page can add a model to the compare tray; `/compare` shows new models as models (variant picker, official price,
   warranty, safety and size rows from `new_car_models`; no score or "best value"). Model page and compare open a list
   of advisors with each one's own rebate, then the same offer pop-up as Deals; its WhatsApp button now asks name and
-  phone first. Also fixes new cars showing "no warranty" on compare. No migration. Not viewed on a screen. Staging only.
+  phone first. Also fixes new cars showing "no warranty" on compare. No migration. Checked on staging at phone width after the build (nothing sent). Staging only.
 - Showroom has one alert bell (owner). The second bell and its saved-search drop-down are removed; saved searches are
   listed on the buyer account page. The first bell still saves a search and removes it. Staging only.
 - Pop-ups running off a phone screen: the saved-search list on the showroom opened past the left edge. New shared
