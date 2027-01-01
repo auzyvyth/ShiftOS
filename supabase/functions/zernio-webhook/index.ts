@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { zernio, ownerTag, platformsOf } from "../_shared/zernio.ts";
 import { alertPostFailed, postOutcome, outcomeError } from "../_shared/postFailures.js";
 import { INBOX_EVENTS, readInboxEvent, safeLink } from "../_shared/socialInbox.js";
+import { carFromText } from "../_shared/carFromText.js";
 import { sellerAccess } from "../zernio-seller/context.ts";
 
 // Zernio webhook: the one door for everything Zernio tells us about a seller's own accounts.
@@ -29,6 +30,9 @@ import { sellerAccess } from "../zernio-seller/context.ts";
 // externalId, so its events do nothing.
 // A new lead is saved only if ALL hold: a buying word (_shared/socialInbox.js, checked first),
 // the seller may use Pro (zernio-seller/context.ts sellerAccess), and their switch is on.
+// The lead's car (LEAD-CAR, 2027-01-01): from the Drevo post a comment sits on (carOfPost), else from
+// the buyer's words against the seller's own cars for sale (_shared/carFromText.js, reads
+// car_listings). Only when exactly one car fits; otherwise blank. Never blocks saving the lead.
 // NEVER log a message, a name or a handle here.
 
 const enc = new TextEncoder();
@@ -71,6 +75,14 @@ async function carOfPost(admin: any, sellerId: string, postId: string, platform:
   return { carId: car?.id || null, link };
 }
 
+// A private message, or a comment on the seller's own post, names its car only in words.
+async function carOfWords(admin: any, sellerId: string, message: string) {
+  const { data, error } = await admin.from("car_listings").select("id, brand, model, year, slug")
+    .eq("dealer_id", sellerId).in("status", ["available", "reserved"]).limit(500);
+  if (error) console.error("social inbox car match failed", error.code);
+  return carFromText(message, data || []);
+}
+
 async function handleInbox(type: string, ev: any): Promise<Response> {
   const e: any = readInboxEvent(type, ev); // words are checked here, before anything else
   if (!e || !UUID.test(e.sellerId)) return reply("ok");
@@ -105,6 +117,7 @@ async function handleInbox(type: string, ev: any): Promise<Response> {
     try { car = await carOfPost(admin, e.sellerId, e.zernioPostId, e.platform); }
     catch { return reply("retry", 503); }
   }
+  if (!car.carId) car.carId = await carOfWords(admin, e.sellerId, e.message);
   const { data: state, error } = await admin.rpc("social_lead_ingest", {
     p_seller: e.sellerId,
     p: {
