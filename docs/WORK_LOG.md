@@ -14,6 +14,7 @@ the chat notes and not checked against code.
   and Jetour show their saved features and safety as ticks or "—" (not listed), never a cross; Toyota, Honda and
   Jaecoo show technical figures only. A row a cheaper variant lists and a dearer one does not is left out.
   Proton is unchanged (brochure lists). Tests and a syntax check only; not built locally or seen on screen.
+- Empty `/compare` (marketplace) no longer fills the whole screen, so the popular comparisons show under it. Staging only.
 - Comparison pages for search (owner; mockup approved): five popular pairs of new models now each have an address,
   `/compare/<pair>`, with price, monthly estimate, rebates and advisors, variants, near-same-price matches and
   questions. Listed on `/compare` and in the sitemap; search bots get the same words from `api/og.js`. Figures come
