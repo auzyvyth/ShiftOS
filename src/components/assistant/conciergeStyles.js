@@ -5,8 +5,8 @@ export const CONCIERGE_CSS = `
   background:radial-gradient(420px 220px at 50% -40px,rgba(225,29,42,.20),rgba(225,29,42,0) 70%),linear-gradient(#121419,#0c0d11)}
 .cg *{box-sizing:border-box}
 .cg button{font-family:inherit}
-.cg-col{max-width:480px;height:100%;margin:0 auto;display:flex;flex-direction:column}
-.cg-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(26px + env(safe-area-inset-top)) 20px 12px}
+.cg-col{position:relative;max-width:480px;height:100%;margin:0 auto;display:flex;flex-direction:column}
+.cg-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(26px + env(safe-area-inset-top)) 20px calc(122px + env(safe-area-inset-bottom))}
 .cg-brand{display:flex;align-items:center;gap:8px;font-size:10.5px;letter-spacing:.22em;font-weight:700;color:#a3a9b5}
 .cg-gem{width:18px;height:18px;border-radius:6px;background:linear-gradient(135deg,#ff3b47,#9f1019);box-shadow:0 0 14px rgba(225,29,42,.55);display:grid;place-items:center;color:#fff}
 .cg-count{margin-left:auto;font-family:'Bebas Neue',Outfit,sans-serif;font-size:15px;letter-spacing:.08em;color:#fff;background:rgba(225,29,42,.16);padding:3px 10px 1px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(225,29,42,.45)}
@@ -40,9 +40,7 @@ export const CONCIERGE_CSS = `
 .cg-bars{display:flex;gap:3px;margin-top:2px}
 .cg-bars i{width:6px;height:14px;border-radius:3px;background:#2a2d35}
 .cg-bars i.on{background:linear-gradient(#ff4a55,#b4141f)}
-.cg-foot{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:14px 18px calc(44px + env(safe-area-inset-bottom))}
-.cg-foot .cg-btn{flex:1;margin:0;min-height:54px;font-size:15.5px}
-.cg-x{width:58px;height:58px;flex:none;border:0;border-radius:999px;background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;cursor:pointer}
+.cg-x{position:absolute;right:18px;bottom:calc(44px + env(safe-area-inset-bottom));width:58px;height:58px;border:0;border-radius:999px;background:#24262d;box-shadow:0 8px 24px rgba(0,0,0,.5);color:#fff;display:grid;place-items:center;cursor:pointer}
 @keyframes cg-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 .cg-a{animation:cg-in .45s cubic-bezier(.22,.9,.24,1) .15s backwards}
 .cg-b{animation:cg-in .45s cubic-bezier(.22,.9,.24,1) .35s backwards}

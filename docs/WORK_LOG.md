@@ -10,6 +10,8 @@ the chat notes and not checked against code.
 
 ## 1 Jan 2027
 
+- Assistant, after first try on a phone (owner: no footer, only Close at the bottom): "Use this poster" now scrolls
+  with the page under the posters and opens the poster sheet on the style shown. Staging only.
 - New Assistant (CONCIERGE-1, owner: "Good, build it in, the buyer is looking should be on top"; mockup approved).
   Drive sellers get a draggable square instead of the button beside the bell; it opens a full dark screen: Find me
   requests, bookings and unread buyers, follow-ups with Malay WhatsApp drafts and loan file status (ticks only), the

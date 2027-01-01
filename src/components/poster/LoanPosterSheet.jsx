@@ -75,6 +75,7 @@ const fileName = (car, style) => `${style === 'kiraan' ? 'loan' : style}-${poste
 // model card's variants can make one.
 // initial (QUOTE-FROM-LEAD, owner 2026-12-20): opened from a lead saved on Live, the poster starts on
 // the figures that buyer asked about ({ price, deposit, rate, basis, rebate, insurance }, each optional).
+// initial.style (CONCIERGE-1): "Use this poster" opens on the style that was on screen.
 export default function LoanPosterSheet({ car, cars, seller, onClose, onUpgrade, onDownloaded, bottomInset = 0, theme, initial = null }) {
   const { t } = useTranslation();
   useModalHistory(true, onClose);
@@ -87,7 +88,7 @@ export default function LoanPosterSheet({ car, cars, seller, onClose, onUpgrade,
   const [insurance, setInsurance] = useState(() => init('insurance') ?? ''); // optional, financed in the loan
   const [basis, setBasis] = useState(() => (initial?.basis === 'flat' ? 'flat' : 'eir'));
   const [lang, setLang] = useState(readLang);
-  const [style, setStyle] = useState(readStyle);
+  const [style, setStyle] = useState(() => initial?.style || readStyle());
   const [palette, setPalette] = useState('carbon');
   const [ribbon, setRibbon] = useState('none');
   const [cut, setCut] = useState(null);          // the cut-out car (Image) once made
