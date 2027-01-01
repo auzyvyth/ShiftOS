@@ -11,6 +11,7 @@ import { slugPart, rm, fmtDate } from './newCars.js';
 import { breadcrumbLd, faqLd } from './modelHubs.js';
 
 const num = (v) => (Number(v) > 0 ? Number(v) : null);
+const capital = (s) => (s ? s[0].toUpperCase() + s.slice(1) : null);
 
 export const COMPARE_COPY = {
   ms: {
@@ -55,7 +56,7 @@ function variantFacts(cfg, row, lang) {
     blind: s.blind,
     camera: f.camera || s.camera || (has540 ? '540' : null),
     screen: screenInch ? { inch: screenInch, carplay: !!(f.carplay || s.screen?.carplay) } : null,
-    warranty: f.warranty?.[lang] ? f.warranty[lang].split(';')[0] : warrantyWords,
+    warranty: capital(f.warranty?.[lang] ? f.warranty[lang].split(';')[0] : warrantyWords),
   };
 }
 

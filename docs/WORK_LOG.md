@@ -10,6 +10,7 @@ the chat notes and not checked against code.
 
 ## 1 Jan 2027
 
+- Empty `/compare` (marketplace) no longer fills the whole screen, so the popular comparisons show under it. Staging only.
 - Comparison pages for search (owner; mockup approved): five popular pairs of new models now each have an address,
   `/compare/<pair>`, with price, monthly estimate, rebates and advisors, variants, near-same-price matches and
   questions. Listed on `/compare` and in the sitemap; search bots get the same words from `api/og.js`. Figures come
