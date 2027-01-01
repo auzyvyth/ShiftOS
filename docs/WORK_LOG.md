@@ -18,6 +18,8 @@ the chat notes and not checked against code.
   on seller pages and the home slides but not on `/deals`, car pages or model pages until it runs. Database changes
   wait for the 00:00-09:00 window. No server function deployed. PR #863. Checked after: build ready, home, `/deals`,
   a compare pair page and Terms load, no server errors. The CNY look is ticked in the console, so it shows. (live)
+- APEX-END colours (owner: match the dashboard): a lapsed Apex seller's panel keeps the Apex colours while the
+  ended screen shows, instead of turning back to the Premium ones. Staging only. Syntax check; not seen on screen.
 - Assistant, after first try on a phone (owner: no footer, only Close at the bottom): "Use this poster" now scrolls
   with the page under the posters and opens the poster sheet on the style shown. Staging only.
 - New Assistant (CONCIERGE-1, owner: "Good, build it in, the buyer is looking should be on top"; mockup approved).
