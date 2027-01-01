@@ -8717,6 +8717,18 @@
     "dismiss": "Close"
   },
   "sellerSocial": {
+    "ended": {
+      "title": "Apex has ended",
+      "goneTitle": "Accounts disconnected",
+      "line": "Auto-posting and comment replies have stopped. Accounts disconnect by themselves on {{date}}.",
+      "soonLine": "Auto-posting and comment replies have stopped. Accounts will be disconnected shortly.",
+      "goneLine": "Apex ended on {{date}}. Posts on your Page stay.",
+      "info": "Accounts stay linked for 7 days so you can start Apex again easily. You can disconnect them yourself at any time. Posts already on your Page are not deleted.",
+      "goneInfo": "Drevo disconnects accounts 7 days after Apex ends. Start Apex again, then connect them once more.",
+      "notLinked": "Not connected",
+      "renew": "Start Apex again on WhatsApp",
+      "waText": "Hi, I want to start Drevo Apex again."
+    },
     "stats": {
       "title": "Post results",
       "period": "Last 30 days",

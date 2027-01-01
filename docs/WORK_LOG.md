@@ -14,6 +14,10 @@ the chat notes and not checked against code.
   and Jetour show their saved features and safety as ticks or "—" (not listed), never a cross; Toyota, Honda and
   Jaecoo show technical figures only. A row a cheaper variant lists and a dearer one does not is left out.
   Proton is unchanged (brochure lists). Tests and a syntax check only; not built locally or seen on screen.
+- After Apex ends (APEX-END, owner: "Build it"): a lapsed seller sees only their connected accounts, Disconnect and a
+  button to start Apex again; a daily cleanup disconnects them 7 days after Apex ends or once the account is deleted;
+  Terms get a section 3A for Apex. Staging only. Not live until, together: migration `20270122a_apex_ended.sql`
+  (00:00-09:00 MYT), a `zernio-seller` deploy and a release.
 - Empty `/compare` (marketplace) no longer fills the whole screen, so the popular comparisons show under it. Staging only.
 - Comparison pages for search (owner; mockup approved): five popular pairs of new models now each have an address,
   `/compare/<pair>`, with price, monthly estimate, rebates and advisors, variants, near-same-price matches and

@@ -49,7 +49,7 @@ export default function ProPaymentRow({ account, btn }) {
     if (!error) load();
   };
   const revoke = async () => {
-    if (!await askConfirm(`Take Apex away from ${name} now? Their auto-posting stops. Drive is not changed.`, { confirmLabel: "Remove Apex", danger: true })) return;
+    if (!await askConfirm(`Take Apex away from ${name} now? Their auto-posting stops, and their social accounts are disconnected after 7 days. Drive is not changed.`, { confirmLabel: "Remove Apex", danger: true })) return;
     setBusy(true); setNote("");
     const { error } = await supabase.rpc("revoke_pro", { p_user: account.id });
     setBusy(false);
