@@ -8788,7 +8788,7 @@
     "hint": {
       "facebook": "A Facebook Page only, not a personal profile.",
       "instagram": "Needs a business or creator account (switch it in the Instagram app, free).",
-      "tiktok": "TikTok asks you to approve every post, so it is one tap each time."
+      "tiktok": "TikTok asks you to approve every post, so each one needs your OK."
     },
     "stateConnected": "Connected: {{name}}",
     "stateReconnect": "The login for {{name}} has dropped. Reconnect to keep posting.",
@@ -8907,7 +8907,7 @@
       "when": "Post when",
       "ruleNew": "A car goes live",
       "rulePrice": "A car's price goes down",
-      "limits": "Up to 10 posts a day. A car goes to each network once a day. TikTok asks for your approval on every post, so for TikTok you get an alert and post it with one tap.",
+      "limits": "Up to 10 posts a day. A car goes to each network once a day. TikTok asks for your approval on every post, so for TikTok you get an alert and post the car yourself from Listings.",
       "saved": "Saved.",
       "saveFailed": "Could not save. Try again.",
       "lately": "Latest",

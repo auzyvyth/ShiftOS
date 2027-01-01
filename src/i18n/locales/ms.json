@@ -8768,7 +8768,7 @@
     "hint": {
       "facebook": "Halaman Facebook sahaja, bukan profil peribadi.",
       "instagram": "Perlukan akaun perniagaan atau pencipta (tukar dalam aplikasi Instagram, percuma).",
-      "tiktok": "TikTok meminta kelulusan untuk setiap siaran, jadi satu ketikan setiap kali."
+      "tiktok": "TikTok meminta kelulusan untuk setiap siaran, jadi setiap siaran perlu disahkan."
     },
     "stateConnected": "Disambung: {{name}}",
     "stateReconnect": "Log masuk {{name}} telah terputus. Sambung semula untuk terus menyiarkan.",
@@ -8887,7 +8887,7 @@
       "when": "Siar apabila",
       "ruleNew": "Kereta mula aktif",
       "rulePrice": "Harga kereta diturunkan",
-      "limits": "Sehingga 10 siaran sehari. Setiap kereta disiarkan ke setiap platform sekali sehari. TikTok meminta kelulusan untuk setiap siaran, jadi untuk TikTok makluman dihantar dan siaran dibuat dengan satu ketikan.",
+      "limits": "Sehingga 10 siaran sehari. Setiap kereta disiarkan ke setiap platform sekali sehari. TikTok meminta kelulusan untuk setiap siaran, jadi untuk TikTok makluman dihantar dan kereta disiarkan sendiri daripada senarai kereta.",
       "saved": "Disimpan.",
       "saveFailed": "Tidak dapat disimpan. Cuba sekali lagi.",
       "lately": "Terkini",

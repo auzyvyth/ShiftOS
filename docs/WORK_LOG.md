@@ -10,6 +10,9 @@ the chat notes and not checked against code.
 
 ## 1 Jan 2027
 
+- TikTok wording (owner: fill the gaps): the salesman page said TikTok posts go up in one tap. A seller gets an
+  alert, then posts the car and approves it. The page and the Social media settings now say so, in both languages.
+  Text only, no database change. Staging.
 - Release to drevo.my of staging in the daytime (owner: "Push everything to prod"): the new Assistant screen, the
   other-brand Live variant comparison, the Classic computer Live layout, new-car compare with its five pair pages and
   advisor list, the festive looks (off until ticked), the offer precaution line, and the screen fixes since #841.
