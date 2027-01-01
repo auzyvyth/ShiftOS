@@ -1,10 +1,21 @@
-// The Assistant feed's rules (ASSIST-1, owner 2026-11-28). Pure: no React, no network.
+// The Assistant's rules (ASSIST-1, owner 2026-11-28; CONCIERGE-1, owner 2027-01-01). Pure: no
+// React, no network.
 //
-// The feed is a SECOND VIEW over things the Premium panel already loads (bookings, the
-// notification rows, the coach's silent car, "This week"). It writes nothing to the database:
-// "Keep it" and "Snooze" live on this device only (owner's call), so they reset on a new phone.
-// Three groups, by importance and not by time: Needs you, Worth a look, Done.
+// The assistant is a SECOND VIEW over things the Premium panel already loads (bookings, the
+// notification rows, the coach's silent car, "This week", loan files). "Keep it" and "Snooze" live
+// on this device only (owner's call), so they reset on a new phone.
+//
+// Where things connect:
+//   this file            what goes in which group, and the counts (buildAssistantCards, buildFollowUps)
+//   assistantLoan.js     a lead's banks + missing documents
+//   assistantDrafts.js   the Malay WhatsApp drafts
+//   Concierge.jsx        draws the screen, top to bottom: A buyer is looking, Waiting for you,
+//                        Follow up, Last Live, Worth a look, posters
+//   AssistantFab.jsx     the floating square that opens it
+//   SalesmanPremium.jsx  feeds the data and carries out the taps
 import { COACH } from '../../utils/carCoach.js';
+import { loanInfo, docNamesMs } from './assistantLoan.js';
+import { followDraft, plainCar } from './assistantDrafts.js';
 
 export const KEEP_DAYS = 14;
 export const SNOOZE_DAYS = 3;
@@ -84,7 +95,7 @@ export function buildAssistantCards({ appointments = [], notifications = [], sil
   const bookings = (appointments || [])
     .filter((a) => a && a.status === 'pending' && a.appointment_date && new Date(a.appointment_date).getTime() >= t - 2 * 3600000)
     .sort((a, b) => new Date(a.appointment_date) - new Date(b.appointment_date))
-    .map((a) => ({ id: `appt:${a.id}`, kind: 'booking', apptId: a.id, name: a.buyer_name || '', phone: a.buyer_phone || '', car: a.car_listings || null, when: a.appointment_date }));
+    .map((a) => ({ id: `appt:${a.id}`, kind: 'booking', apptId: a.id, leadId: a.lead_id || null, carId: a.car_listing_id || null, name: a.buyer_name || '', phone: a.buyer_phone || '', car: a.car_listings || null, when: a.appointment_date }));
 
   const buyers = (notifications || [])
     .filter((n) => n && !n.is_read && NEEDS_TYPES[n.type] && t - new Date(n.created_at).getTime() < NEW_WINDOW_DAYS * DAY)
@@ -113,6 +124,60 @@ export function buildAssistantCards({ appointments = [], notifications = [], sil
 }
 
 export { COACH };
+
+// FOLLOW UP (CONCIERGE-1). One row per buyer, in call order:
+//   1. confirmed viewings later today (a reminder to send)
+//   2. "This week" rows that belong to a lead (buildThisWeek already ranks them and keeps one per
+//      person). Renewals and trade-ups belong to past customers and stay under Sold.
+//   3. leads whose bank application is still open and short of documents
+// A buyer already under "Waiting for you" is left out, so nobody is listed twice.
+export const FOLLOW_MAX = 5;
+
+export function buildFollowUps({ weekItems = [], appointments = [], needs = [], leads = [], applications = [], checks = [], repName = '', now = new Date() } = {}) {
+  const t = now.getTime();
+  const today = mytDay(now);
+  const taken = new Set();
+  for (const n of needs) {
+    if (n.leadId) taken.add(n.leadId);
+    if (n.notif?.type === 'social_lead' && n.notif.ref_id) taken.add(n.notif.ref_id);
+  }
+  const byId = new Map((leads || []).map((l) => [l.id, l]));
+  const rows = [];
+  const add = (row) => {
+    if (row.leadId && taken.has(row.leadId)) return;
+    if (row.leadId) taken.add(row.leadId);
+    const loan = loanInfo(row.leadId, { applications, checks });
+    // Ask for papers only while a bank file is open, or where the loan check is the reason.
+    const askDocs = loan && loan.missing.length && (loan.open || row.kind === 'docs');
+    const message = followDraft(row.kind, {
+      name: row.name, car: row.car, when: row.when, seller: repName, own: row.own,
+      docs: askDocs ? docNamesMs(loan.missing) : [],
+    }, now);
+    rows.push({ ...row, loan, asksDocs: !!askDocs, message });
+  };
+
+  (appointments || [])
+    .filter((a) => a && a.status === 'confirmed' && a.appointment_date && mytDay(a.appointment_date) === today && new Date(a.appointment_date).getTime() >= t - 3600000)
+    .sort((a, b) => new Date(a.appointment_date) - new Date(b.appointment_date))
+    .forEach((a) => add({ id: `viewing:${a.id}`, kind: 'viewing', leadId: a.lead_id || null, name: a.buyer_name || '', phone: a.buyer_phone || '', car: a.car_listings || null, carId: a.car_listing_id || null, when: a.appointment_date }));
+
+  for (const it of weekItems || []) {
+    if (!it.leadId) continue;
+    const l = byId.get(it.leadId);
+    const car = l?.car_listings || null;
+    add({ id: it.id, kind: it.kind, leadId: it.leadId, name: l?.buyer_name || it.name || '', phone: it.phone, car, carId: l?.car_listing_id || null,
+      carName: plainCar(car) || it.sub || '', why: it.why, own: it.kind === 'reminder' ? it.message : null, item: it });
+  }
+
+  for (const app of applications || []) {
+    const l = app?.lead_id ? byId.get(app.lead_id) : null;
+    if (!l || ['won', 'closed_won', 'lost', 'closed_lost'].includes(l.stage)) continue;
+    const loan = loanInfo(l.id, { applications, checks });
+    if (!loan?.open || !loan.missing.length) continue;
+    add({ id: `docs:${l.id}`, kind: 'docs', leadId: l.id, name: l.buyer_name || '', phone: l.phone, car: l.car_listings || null, carId: l.car_listing_id || null });
+  }
+  return rows.map((r) => ({ ...r, carName: r.carName || plainCar(r.car) }));
+}
 
 // The PEEK (owner, 2026-12-11: "the icon just sits there empty, nobody opens it"): ONE short speech
 // bubble under the header icon with the most urgent thing in the feed, so the seller hears it without
