@@ -171,7 +171,7 @@ export default function ComparePage() {
   const [varOpen, setVarOpen] = useState(null);
   const [sheet, setSheet] = useState(null); // the car whose advisor list is open
   const [buyerState] = useState(() => readBuyerState(MY_STATES));
-  const modelOf = useNewCarCompare(listed, zoneForState(buyerState));
+  const [modelOf, modelsPending] = useNewCarCompare(listed, zoneForState(buyerState));
   const offers = useLiveOffers(listed.some(isCatalogueCard));
   const offerOf = a => (a.card_id ? offers.get(String(a.card_id)) || null : null);
   const cars = listed.map(car => {
@@ -279,7 +279,7 @@ export default function ComparePage() {
 
   // ── Loading / empty ─────────────────────────────────────────────────────────
 
-  if (loading) {
+  if (loading || modelsPending) {
     return (
       <>
         <HeaderC />

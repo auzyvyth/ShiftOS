@@ -1,6 +1,7 @@
 // NEWCAR-CMP: what /compare needs for the model cards in the tray, per "brand|model": the variants with prices
 // in the buyer's zone (new_car_models), our own photos (new_car_model_media) and the advisors who sell it
 // (get_new_model_advisors). Used by pages/ComparePage.jsx. A failed read leaves that column as its card reads.
+// Returns [modelOf, pending]: the page waits while pending, or it would first show a new car as a used listing.
 import { useEffect, useState } from 'react';
 import { publicClient, supabase } from '../supabaseClient';
 import { isCatalogueCard } from '../utils/stock';
@@ -29,14 +30,17 @@ export default function useNewCarCompare(cars, zone) {
       const [brand, model] = k.split('|');
       loadModel(brand, model)
         .then((v) => { if (alive) setData((d) => new Map(d).set(k, v)); })
-        .catch((e) => console.error('compare new model:', e?.message || e));
+        .catch((e) => {
+          console.error('compare new model:', e?.message || e);
+          if (alive) setData((d) => new Map(d).set(k, { rows: [], photos: [], advisors: [] }));
+        });
     });
     return () => { alive = false; };
   }, [wanted.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const col = PRICE_ZONES.find((z) => z.key === zone)?.col || 'price_peninsular';
   // The model for one car, or null while loading / for a car that is not a model card.
-  return (car) => {
+  const modelOf = (car) => {
     const found = isCatalogueCard(car) ? data.get(modelKey(car)) : null;
     if (!found?.rows.length) return null;
     const variants = found.rows.map((r) => ({
@@ -44,4 +48,5 @@ export default function useNewCarCompare(cars, zone) {
     })).sort((x, y) => (x.price ?? Infinity) - (y.price ?? Infinity));
     return { variants, photos: found.photos, advisors: found.advisors };
   };
+  return [modelOf, wanted.some((k) => !data.has(k))];
 }
