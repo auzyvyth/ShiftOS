@@ -22,6 +22,9 @@ import { hiddenPriceShort } from '../utils/hiddenPrice';
 import useNewCarCompare from '../hooks/useNewCarCompare';
 import { useLiveOffers } from '../hooks/useLiveOffers';
 import AdvisorSheet from '../components/offers/AdvisorSheet';
+import ComparePairLinks from '../components/ComparePairLinks';
+import { POPULAR_COMPARE } from '../config/comparePairs';
+import { carSeoLang } from '../config/carSeoCopy';
 import OfferNote from '../components/offers/OfferNote';
 import { specFacts, rebateRange, newCarFacts, warrantyMonths } from '../utils/newCarCompare';
 import { zoneForState, readBuyerState, newModelPath, modelDisplayName } from '../utils/newCars';
@@ -120,7 +123,7 @@ const CAR_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export default function ComparePage() {
   useMarketplaceTracking();
-  const { t } = useTranslation();
+  const { t, i18n: lng } = useTranslation();
   // On a dealer subdomain, keep the dealer's identity (dark theme + dealer header)
   // and route "back"/detail links to the dealer's own pages, not the marketplace.
   const sub = isSubdomain();
@@ -277,6 +280,15 @@ export default function ComparePage() {
     return elig.map(e => e ? 'win' : null);
   })();
 
+  // CMP-PAIRS: the comparison pages written out for search. Not on a dealer's own site.
+  const popular = sub ? null : (
+    <div style={{ background: pageBg, fontFamily: 'var(--xd-font-body)', ...cpVars }}>
+      <div style={{ maxWidth: 720, margin: '0 auto', padding: '0 16px 40px' }}>
+        <ComparePairLinks title={POPULAR_COMPARE[carSeoLang(lng.language) === 'ms' ? 'ms' : 'en']} />
+      </div>
+    </div>
+  );
+
   // ── Loading / empty ─────────────────────────────────────────────────────────
 
   if (loading || modelsPending) {
@@ -319,6 +331,7 @@ export default function ComparePage() {
             <Plus size={16} /> {t('cmp.addCars')}
           </button>
         </div>
+        {popular}
         {!sub && <MarketplaceFooter />}
       </>
     );
@@ -813,6 +826,7 @@ export default function ComparePage() {
           price={sheet.selling_price} source="compare" onClose={() => setSheet(null)} />
       )}
 
+      {popular}
       {!sub && <MarketplaceFooter />}
     </>
   );

@@ -30,6 +30,8 @@ import { seoConfig, seoRows, seoContent, seoJsonLd, seoAlternates, seoPath, merg
 import { hubPath as brandHubPath, hubModels as brandHubModels, hubGroups as brandHubGroups, hubFaqs as brandHubFaqs, hubCopy as brandHubCopy, hubJsonLd as brandHubJsonLd } from "../src/utils/brandHub.js";
 import { SITE_URL, ROOT_DOMAIN, storefrontSubdomain } from "../src/config/site.js";
 import { dealerSchema } from "../src/utils/dealerSchema.js";
+import { COMPARE_PAIRS, comparePair, comparePairPath, pairName } from "../src/config/comparePairs.js";
+import { COMPARE_COPY, comparePairData, comparePairJsonLd, pairRows } from "../src/utils/comparePairs.js";
 import { DEALS_BASE, DEALS_REMINDER, giftName, offersOf, resolveDealsPath, indexCopy as dealsIndexCopy, brandCopy as dealsBrandCopy, modelCopy as dealsModelCopy, fmtDate as dealsDate } from "../src/config/dealsCopy.js";
 import { OG_IMAGES } from "../src/config/ogImages.js";
 import { markedPhotoUrl } from "../src/utils/photoMark.js";
@@ -442,6 +444,55 @@ function buildSeoModelHtml(cfg, lang, rows, advisors, photo, related) {
     jsonLd: seoJsonLd(cfg, c, rows, SITE_URL, photo), body,
     extraHead: `\n  <meta property="og:locale" content="${lang === "ms" ? "ms_MY" : "en_MY"}" />${alternates}`,
   });
+}
+
+// CMP-PAIRS: /compare/<pair>. Same words and figures as ComparePairPage (utils/comparePairs.js).
+const pairLinks = (title, exclude) => `<h2>${esc(title)}</h2>
+    <ul>${COMPARE_PAIRS.filter((p) => p.slug !== exclude).map((p) => `<li><a href="${SITE_URL}${comparePairPath(p.slug)}">${esc(pairName(p))}</a></li>`).join("")}</ul>`;
+
+function buildComparePairHtml(pair, allRows) {
+  const section = (lang) => {
+    const L = COMPARE_COPY[lang];
+    const d = comparePairData(pair, allRows, lang);
+    const th = (x) => `<th>${esc(x)}</th>`;
+    const tr = (cells) => `<tr>${cells}</tr>`;
+    const main = pairRows(d.a.variants[0], d.b.variants[0], lang)
+      .map((r) => tr(`${th(r.label)}<td>${esc(r.a)}</td><td>${esc(r.b)}</td>`)).join("\n      ");
+    const prices = [d.a, d.b].map((s) => `<h3>${esc(s.full)}</h3>
+    <table>
+      ${tr([L.variant, L.price, L.monthly].map(th).join(""))}
+      ${s.variants.map((v) => tr(`${th(v.label)}<td>${esc(newRm(v.price))}</td><td>${esc(newRm(v.monthly))}</td>`)).join("\n      ")}
+    </table>
+    <p><a href="${SITE_URL}${newModelPath(s.brand, s.model)}">${esc(`${L.model}: ${s.full}`)}</a></p>`).join("\n    ");
+    const near = d.matches.map((m) => `<h3>${esc(m.heading)}</h3><ul>${m.cols.map((c) => `<li>${esc(`${c.name}: ${c.price}. ${c.has.join(", ")}`)}</li>`).join("")}</ul>`).join("");
+    return { d, L, html: `<h2>${esc(L.main)}</h2>
+    <table>
+      ${tr(`<th></th>${th(`${d.a.model} ${d.a.variants[0].label}`)}${th(`${d.b.model} ${d.b.variants[0].label}`)}`)}
+      ${main}
+    </table>
+    ${near ? `<h2>${esc(L.near)}</h2>${near}` : ""}
+    <h2>${esc(L.all)}</h2>
+    ${prices}
+    <h2>${esc(L.faq)}</h2>
+    ${d.faqs.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("\n    ")}
+    <p>${esc(L.checked(d.checked))}. ${esc(L.sourceText)}</p>` };
+  };
+  const ms = section("ms");
+  const en = section("en");
+  const body = `  <main>
+    ${crumbHtml([{ name: "Drevo", path: "/" }, { name: ms.L.crumb, path: "/compare" }, { name: ms.d.short, path: comparePairPath(pair.slug) }])}
+    <h1>${esc(ms.d.h1)}</h1>
+    <p>${esc(ms.d.lead)}</p>
+    ${ms.html}
+    ${pairLinks(ms.L.other, pair.slug)}
+    <section lang="en">
+    <h2>${esc(en.L.english)}</h2>
+    <p><strong>${esc(en.d.h1)}</strong></p>
+    <p>${esc(en.d.lead)}</p>
+    ${en.html}
+    </section>
+  </main>`;
+  return htmlShell({ lang: "ms", title: ms.d.title, description: ms.d.description, canonical: `${SITE_URL}${comparePairPath(pair.slug)}`, image: OG_IMAGES.newCars, jsonLd: comparePairJsonLd(pair, ms.d, SITE_URL, "ms"), body, extraHead: LOCALE_HEAD });
 }
 
 // OFFERS-1: /deals, /deals/:brand, /deals/:brand/:model. Same words as DealsPage (src/config/dealsCopy.js). An offer is the
@@ -1384,6 +1435,7 @@ const STATIC_PAGES = {
     <h1>Compare cars side by side</h1>
     <p>Pick up to 4 used cars and weigh them up on price, mileage, year, running costs and our value score — all on one screen.</p>
     <p><a href="${SITE_URL}/showroom">Browse cars to compare</a></p>
+    ${pairLinks("Popular comparisons")}
   </main>`,
   }),
   "/calculator": () => htmlShell({
@@ -1633,6 +1685,18 @@ async function render(req) {
     if ((bSlug && !brand) || (mSlug && !model)) return new Response("Not found", { status: 404 });
     const cars = brand && (!model || model.count) ? await getHubCars(brand, model) : [];
     return html(buildHubHtml(hubs, brand, model, cars));
+  }
+
+  // CMP-PAIRS: one popular comparison per address. Marketplace only; an unknown pair, or one with no priced
+  // variant on a side, is a 404 and never an empty page.
+  const pairMatch = pathname.match(/^\/compare\/([^/]+)$/);
+  if (pairMatch) {
+    const pair = subdomain ? null : comparePair(decodeURIComponent(pairMatch[1]));
+    if (!pair) return new Response("Not found", { status: 404 });
+    const brands = [...new Set([pair.a[0], pair.b[0]])].map(encodeURIComponent).join(",");
+    const all = await sbFetch(`new_car_models?brand=in.(${brands})&is_active=eq.true&select=id,brand,model,variant,price_peninsular,price_sabah_sarawak,effective_from,is_active,specs`);
+    if (!comparePairData(pair, all)) return new Response("Not found", { status: 404 });
+    return html(buildComparePairHtml(pair, all), 200, "public, max-age=300, s-maxage=900, stale-while-revalidate=3600");
   }
 
   // 4b2. New-car model pages (NEWCAR-1) -- marketplace only. A model with no
