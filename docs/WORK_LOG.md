@@ -10,6 +10,8 @@ the chat notes and not checked against code.
 
 ## 1 Jan 2027
 
+- `/compare` with new models no longer flashes the used-car view (a "Nilai Terbaik" score, "no warranty") while the
+  model data loads: it keeps the spinner until the data is in. Staging only.
 - Festive looks (owner): the CNY and Hari Raya looks now show only while ticked in console > Marketplace > Settings >
   Festive look, no longer by date; the `?season=` preview switch is gone. No database change. Staging only.
 - `/compare` scrolling (owner, from a screen recording): the car cards no longer stick to the top and collapse, which
