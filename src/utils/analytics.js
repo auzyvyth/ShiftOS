@@ -29,7 +29,7 @@ const lastFired = new Map();
 function isRepeat(row) {
   // dealer_id is in the key: a car page's second page_view (the one that credits
   // the dealer, CarDetailPage) differs from the first only there, and must stay.
-  const key = [row.event_type, row.page_path, row.car_id || '', row.salesman_slug || '', row.dealer_id || ''].join('|');
+  const key = [row.event_type, row.page_path, row.car_id || '', row.salesman_slug || '', row.dealer_id || '', row.metadata?.f || ''].join('|');
   const now = Date.now();
   const prev = lastFired.get(key);
   lastFired.set(key, now);

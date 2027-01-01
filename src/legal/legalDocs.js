@@ -16,7 +16,7 @@ export const LEGAL_META = {
   email: "legal@drevo.my",
   effectiveDate: "1 January 2027",
   // Privacy Policy last changed (saved-car sold emails, SAVED-SOLD).
-  privacyUpdated: "30 December 2026",
+  privacyUpdated: "1 January 2027",
 };
 
 // Each section: { h: heading, p: [paragraph, ...] }
@@ -120,6 +120,7 @@ export const PRIVACY = {
     ] },
     { h: "10. COOKIES AND DEVICE STORAGE", p: [
       "We do not use advertising cookies. We store a few things on your device: your login session, your cookie choice, your language, cars you saved, and, if you ask us to, your name and phone for your next enquiry. Seller dashboards keep a copy of their data on the device so they open quickly; it is cleared when you log out. Our own page-view and button counts run only if you allow \"Analytics\" in Cookie settings (link in the site footer). Vercel's visit counter does not use cookies or identify you.",
+      "Sellers: if you said yes when we asked to count which features you use, we also count which dashboard pages you open and which buttons you tap, per day, on your account. Only the Drevo team sees it, as totals. We do not record what you typed, and you can ask us to stop at any time.",
     ] },
     { h: "11. CHILDREN", p: [
       "Drevo is for adults. Buyer accounts require you to confirm you are 18 or older, and seller accounts require an IC. We do not knowingly collect data from anyone under 18; if you think we have, email legal@drevo.my and we will delete it.",
@@ -171,6 +172,7 @@ export const PRIVACY_MS = {
     ] },
     { h: "10. KUKI DAN STORAN PERANTI", p: [
       "Kami tidak menggunakan kuki pengiklanan. Kami menyimpan beberapa perkara pada peranti anda: sesi log masuk, pilihan kuki anda, bahasa anda, kereta yang anda simpan, dan, jika anda minta, nama dan telefon anda untuk pertanyaan seterusnya. Papan pemuka penjual menyimpan salinan data mereka pada peranti supaya cepat dibuka; ia dipadam apabila anda log keluar. Kiraan paparan halaman dan butang kami sendiri hanya berjalan jika anda membenarkan \"Analytics\" dalam Cookie settings (pautan di bahagian bawah laman). Pengira lawatan Vercel tidak menggunakan kuki dan tidak mengenal pasti anda.",
+      "Penjual: jika anda bersetuju apabila kami bertanya sama ada kami boleh mengira ciri yang anda guna, kami juga mengira halaman papan pemuka yang anda buka dan butang yang anda tekan, mengikut hari, pada akaun anda. Hanya pasukan Drevo melihatnya, dalam bentuk jumlah. Kami tidak merekod apa yang anda taip, dan anda boleh minta kami berhenti pada bila-bila masa.",
     ] },
     { h: "11. KANAK-KANAK", p: [
       "Drevo untuk orang dewasa. Akaun pembeli memerlukan anda mengesahkan umur 18 tahun ke atas, dan akaun penjual memerlukan IC. Kami tidak sengaja mengumpul data daripada sesiapa di bawah 18 tahun; jika anda fikir kami telah berbuat demikian, e-mel legal@drevo.my dan kami akan memadamnya.",

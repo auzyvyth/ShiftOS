@@ -10,6 +10,14 @@ the chat notes and not checked against code.
 
 ## 1 Jan 2027
 
+- Console > Usage (owner: "put every metrics in one page, 2 tabs, internal and external... make sure every page is
+  listed"; mockup approved). Internal: sellers, dealers, buyers. External: visitors, the home search buttons and
+  every public page. Green and red arrows, a "Needs work" list, light and dark. Marketplace > Engagement and
+  Feature use moved into it. New counting: every public page open and tagged button taps (`analytics_events`),
+  and dashboard tabs and taps for sellers who said yes (`usage_daily`). Private link keys are no longer stored in
+  visit rows. One new privacy line in English and Malay. Migration `20270123a_usage_metrics.sql` is queued for the
+  00:00-09:00 window; until it runs the new parts say they are waiting. Rules tested locally, database change
+  tried on a throwaway local database. Staging only.
 - The car on a social lead (owner: "let's fix it"): a Facebook or Instagram private message, or a comment on the
   seller's own post, now fills in the car when the words name exactly one of the seller's cars for sale (model, a
   matching year, or a Drevo car link). Otherwise the lead stays blank for "Link a car". New

@@ -890,11 +890,11 @@ export default function MarketplacePage() {
               <Car aria-hidden="true" /> {t('mkt.usedRecon')}
             </button>
             {hasDeals ? (
-              <Link to="/deals" className="hh-tab hh-tab--deals">
+              <Link to="/deals" className="hh-tab hh-tab--deals" data-usage="hero_new_offers">
                 <Tag aria-hidden="true" /> {t('mkt.newOffers')}
               </Link>
             ) : newBrands.length > 0 && (
-              <Link to={hasDeals === false ? hubPath(newBrands[0].brand) : '/deals'} className="hh-tab">
+              <Link to={hasDeals === false ? hubPath(newBrands[0].brand) : '/deals'} className="hh-tab" data-usage="hero_new_offers">
                 <CarFront aria-hidden="true" /> {t('mkt.new')}
               </Link>
             )}
@@ -917,10 +917,10 @@ export default function MarketplacePage() {
               </div>
             </div>
             {/* The way into the advanced search from the hero (the header search has its own). */}
-            <button type="button" className="hh-adv" aria-haspopup="dialog" onClick={() => setAdvancedOpen(true)}>
+            <button type="button" className="hh-adv" data-usage="hero_advanced" aria-haspopup="dialog" onClick={() => setAdvancedOpen(true)}>
               <SlidersHorizontal aria-hidden="true" /> {t('asx.title')}
             </button>
-            <button type="button" className="hh-cta" onClick={() => runHeroSearch(heroQ)}>
+            <button type="button" className="hh-cta" data-usage="hero_search" onClick={() => runHeroSearch(heroQ)}>
               <Search aria-hidden="true" /> {t('mkt.home.findCars')}
             </button>
             <div className="hh-links">

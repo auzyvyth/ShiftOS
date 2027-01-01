@@ -16,7 +16,7 @@ import { invalidateMarketplaceSettingsCache, MARKETPLACE_FALLBACK } from "../hoo
 import { PLAN_CONFIG } from "../utils/planConfig";
 import { accessState, billingState, isPlatformAccount } from "../utils/accountState";
 import MarketplaceOverview from "../components/platform/marketplace/MarketplaceOverview";
-import EngagementTab from "../components/platform/EngagementTab";
+import UsagePage from "../components/platform/usage/UsagePage";
 import UserApprovalsTab from "../components/platform/UserApprovalsTab";
 import AccountsTab from "../components/platform/AccountsTab";
 import BuyersTab from "../components/platform/BuyersTab";
@@ -36,7 +36,6 @@ import HoneypotPanel from "../components/platform/HoneypotPanel";
 import ReportsTab from "../components/platform/ReportsTab";
 import BuyerPostReports from "../components/platform/BuyerPostReports";
 import ProspectsTab from "../components/platform/ProspectsTab";
-import FeatureUseTab from "../components/platform/FeatureUseTab";
 import PopupsTab from "../components/platform/PopupsTab";
 import HeroSlidesCard from "../components/platform/HeroSlidesCard";
 import FestiveTicksCard from "../components/platform/FestiveTicksCard";
@@ -275,8 +274,9 @@ function BillingTab({ dealers, salesmen, dealerStats }) {
 const TAB_SECTION = {
   home: "work", review: "work", social: "work", reports: "work",
   accounts: "people", waitlist: "people", prospects: "people", sensus: "people",
-  overview: "marketplace", marketplace: "marketplace", engagement: "marketplace", featureuse: "marketplace", popups: "marketplace", surveys: "marketplace",
+  overview: "marketplace", marketplace: "marketplace", popups: "marketplace", surveys: "marketplace",
   buyers: "marketplace", assistant: "marketplace", newcars: "marketplace", plates: "marketplace", broadcast: "marketplace",
+  internal: "usage", external: "usage",
   billing: "money",
   activity: "safety", sessions: "safety", posture: "safety", errors: "safety", alerts: "safety", tripwire: "safety",
 };
@@ -340,7 +340,8 @@ export default function AdminPage() {
   const { tab: tabParam } = useParams();
   // MKT-OVERVIEW (2026-12-21): Funnel, Traffic and Volume became Marketplace > Overview.
   // Old links and bookmarks to them land there.
-  const LEGACY_TAB = { funnel: "overview", traffic: "overview", platform: "overview" };
+  // USAGE-PAGE (2027-01-01): Engagement and Feature use became Usage > Internal.
+  const LEGACY_TAB = { funnel: "overview", traffic: "overview", platform: "overview", engagement: "internal", featureuse: "internal" };
   const wantedTab = LEGACY_TAB[tabParam] || tabParam;
   const activeTab = TAB_SECTION[wantedTab] ? wantedTab : "home";
   const activeSection = TAB_SECTION[activeTab];
@@ -926,10 +927,7 @@ export default function AdminPage() {
       // src/components/platform/marketplace/MarketplaceOverview.jsx
       { id: "overview",    label: "Overview" },
       { id: "marketplace", label: "Settings" },
-      // App engagement and the tabs below are about SELLERS using DrevoOS, not marketplace buyers.
-      { id: "engagement",  label: "Engagement" },
-      // Which seller features get used (USAGE-1): counts only, sellers who said yes.
-      { id: "featureuse",  label: "Feature use" },
+      // The tabs below are about SELLERS using DrevoOS, not marketplace buyers.
       // How far sellers get through a feature pop-up, and where they stop (NEWS-FUNNEL).
       { id: "popups",      label: "Pop-ups" },
       // Seller survey pop-up the owner fires (SURVEY-1, IDEA-51): questions, who gets it, answers by plan.
@@ -943,6 +941,11 @@ export default function AdminPage() {
       // JPJ running plate numbers (RUNNING-PLATES): one list, pasted in by hand, shown on Premium new-car pages.
       { id: "plates",      label: "Running plates" },
       { id: "broadcast",   label: "Broadcast" },
+    ] },
+    // USAGE-PAGE: every usage number in one place. components/platform/usage/UsagePage.jsx
+    { id: "usage", label: "Usage", sub: "Every metric", tabs: [
+      { id: "internal", label: "Internal" },
+      { id: "external", label: "External" },
     ] },
     { id: "money", label: "Money", sub: "Plans · revenue", tabs: [
       { id: "billing", label: "Billing" },
@@ -1443,8 +1446,8 @@ export default function AdminPage() {
             <div style={{ textAlign: "center", padding: 80, color: "#4b5563" }}>Loading…</div>
           ) : activeTab === "overview" ? (
             <MarketplaceOverview onOpenTab={setActiveTab} />
-          ) : activeTab === "engagement" ? (
-            <EngagementTab accounts={accounts} accountStats={accountStats} />
+          ) : activeTab === "internal" || activeTab === "external" ? (
+            <UsagePage view={activeTab} accounts={accounts} accountStats={accountStats} />
           ) : activeTab === "buyers" ? (
             <BuyersTab />
           ) : activeTab === "assistant" ? (
@@ -1876,8 +1879,6 @@ export default function AdminPage() {
             />
           ) : activeTab === "sensus" ? (
             <SensusDemosTab />
-          ) : activeTab === "featureuse" ? (
-            <FeatureUseTab />
           ) : activeTab === "popups" ? (
             <PopupsTab />
           ) : activeTab === "surveys" ? (

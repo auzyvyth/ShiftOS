@@ -5197,7 +5197,7 @@ export default function SalesmanPremium() {
  <textarea readOnly value={aiWaReplies[pl.id]} rows={4} style={{width:"100%",background:PD.raised,border:"none",borderRadius: 12,color:PD.text,fontSize:12,padding:"8px 10px",resize:"none",boxSizing:"border-box"}}/>
  <div style={{display:"flex",gap:6,marginTop:6}}>
  <button onClick={() => {navigator.clipboard.writeText(aiWaReplies[pl.id]);setWaReplyCopied(p=>({...p,[pl.id]:true}));setTimeout(()=>setWaReplyCopied(p=>({...p,[pl.id]:false})),1500);}} style={{fontSize:10,padding:"4px 10px",borderRadius: 99,background:PD.raised,border:"none",color:PD.textSec,cursor:"pointer"}}>{waReplyCopied[pl.id]?t("salesmanPremium.common.copied"):t("salesmanPremium.common.copy")}</button>
- {pl.phone && <button onClick={()=>{const ph=pl.phone.replace(/\D/g,"");window.open(`https://wa.me/${ph.startsWith("6")?ph:"6"+ph}?text=${encodeURIComponent(aiWaReplies[pl.id])}`,"_blank");}} style={{fontSize:10,padding:"4px 10px",borderRadius: 99,background:PD.raised,border:"none",color:PD.up,cursor:"pointer"}}>{t("salesmanPremium.drawer.sendViaWa")}</button>}
+ {pl.phone && <button data-usage="wa_link" onClick={()=>{const ph=pl.phone.replace(/\D/g,"");window.open(`https://wa.me/${ph.startsWith("6")?ph:"6"+ph}?text=${encodeURIComponent(aiWaReplies[pl.id])}`,"_blank");}} style={{fontSize:10,padding:"4px 10px",borderRadius: 99,background:PD.raised,border:"none",color:PD.up,cursor:"pointer"}}>{t("salesmanPremium.drawer.sendViaWa")}</button>}
  <button onClick={()=>setAiWaReplies(p=>{const n={...p};delete n[pl.id];return n;})} style={{fontSize:10,padding:"4px 10px",borderRadius: 99,background:PD.raised,border:"none",color:PD.textMuted,cursor:"pointer"}}>{t("salesmanPremium.drawer.regenerate")}</button>
  </div>
  </div>

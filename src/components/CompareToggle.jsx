@@ -21,6 +21,7 @@ export default function CompareToggle({ ids, name, className = 'sc-tool cmp-tog'
       aria-pressed={on}
       aria-label={`${words} ${name || ''}`.trim()}
       title={words}
+      data-usage={on ? undefined : 'compare'}
       disabled={full}
       onClick={(e) => {
         e.preventDefault();

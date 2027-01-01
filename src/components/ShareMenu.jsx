@@ -152,6 +152,7 @@ export default function ShareMenu({ baseUrl, refSlug, waCaption, imageUrl, dark 
     <>
       <button
         ref={btnRef}
+        data-usage="share_car"
         onClick={toggle}
         style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 12, fontWeight: 600, fontFamily: 'inherit', padding: compact ? '7px 9px' : '7px 12px', borderRadius: 8, cursor: 'pointer', whiteSpace: 'nowrap', ...trigger, ...style }}
       >

@@ -257,6 +257,18 @@ documents (Storage) are NOT in these backups.
 
 Feature by feature, with the files and the one rule that bites: `docs/FEATURES.md`.
 
+### Usage counting (USAGE-PAGE, 2027-01-01): Console > Usage
+
+```
+public page or tagged button -> src/hooks/useUsageRecorder.js -> /api/track -> analytics_events
+dashboard tab or button      -> src/hooks/useUsageRecorder.js -> record_usage() -> usage_daily
+Console > Usage              -> src/components/platform/usage/UsagePage.jsx -> get_usage_metrics()
+```
+
+- Count a new button: add `data-usage="name"` to it, and the name in `usage/pages.js`.
+- New public route: a line in `usage/pages.js` AND in the SQL function `_usage_page()` (migration `20270123a`).
+- Sellers and dealers are counted only if they said yes to usage counting. The database checks that.
+
 ### Dealer sign-up (DEALER-SIGNUP, 2026-12-23)
 
 `src/pages/DealerOnboarding.jsx`, white theme. What each step talks to:
