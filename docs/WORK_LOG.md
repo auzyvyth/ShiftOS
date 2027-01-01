@@ -10,6 +10,8 @@ the chat notes and not checked against code.
 
 ## 1 Jan 2027
 
+- APEX-END colours (owner: match the dashboard): a lapsed Apex seller's panel keeps the Apex colours while the
+  ended screen shows, instead of turning back to the Premium ones. Staging only. Syntax check; not seen on screen.
 - Assistant, after first try on a phone (owner: no footer, only Close at the bottom): "Use this poster" now scrolls
   with the page under the posters and opens the poster sheet on the style shown. Staging only.
 - New Assistant (CONCIERGE-1, owner: "Good, build it in, the buyer is looking should be on top"; mockup approved).

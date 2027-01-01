@@ -488,12 +488,14 @@ export default function SalesmanPremium() {
  let proCached = false;
  try { proCached = !!proKey && localStorage.getItem(proKey) === "1"; } catch { /* private mode */ }
  const proDash = !isLinked && (proKnown ? !!socialAccess.allowed : proCached);
- // Seller Pro's warm colours on every tab (theme/proSkin.css).
+ // Seller Pro's warm colours on every tab (theme/proSkin.css). APEX-END: a lapsed
+ // seller keeps them while the ended screen shows, so it matches their dashboard.
+ const proLook = proDash || (!isLinked && !!socialAccess?.ended);
  useEffect(() => {
-   if (!proDash) return undefined;
+   if (!proLook) return undefined;
    document.documentElement.classList.add("sp-pro");
    return () => document.documentElement.classList.remove("sp-pro");
- }, [proDash]);
+ }, [proLook]);
  const [incomingCount, setIncomingCount] = useState(0);
  // The dealer decides whether a linked salesman sees commission (view_commission),
  // as in the old dealer panel. A solo seller always does.
@@ -8007,7 +8009,7 @@ export default function SalesmanPremium() {
  display: "flex",
  flexDirection: isMobile? "column" : "row",
  minHeight: "100vh",
- background: proDash ? "var(--sp-canvas,#05070e)" : undefined,
+ background: proLook ? "var(--sp-canvas,#05070e)" : undefined,
  fontFamily: "system-ui, sans-serif",
  color: "#fff",
  }}
