@@ -292,7 +292,7 @@ const EN = {
         nets: {
           facebook: ["Auto post", "Story", "Comment to DM", "Messages to leads", "Views and likes", "Removed when sold"],
           instagram: ["Auto post", "Story", "Comment to DM", "Messages to leads", "Views and likes"],
-          tiktok: ["Post in 1 tap", "Views and likes"],
+          tiktok: ["You approve each post", "Views and likes"],
         },
         info: "Facebook needs a Page, not a personal profile. Instagram needs a business or creator account. Auto post covers new cars and price drops, and removes Facebook posts when a car is sold. Comment words: harga, loan, minat, info. Messages to leads is switched on in Settings. TikTok needs approval on every post.",
       },
@@ -640,7 +640,7 @@ const MS = {
         nets: {
           facebook: ["Siar automatik", "Story", "Komen ke DM", "Mesej jadi lead", "View dan like", "Dipadam bila terjual"],
           instagram: ["Siar automatik", "Story", "Komen ke DM", "Mesej jadi lead", "View dan like"],
-          tiktok: ["Siar sekali tekan", "View dan like"],
+          tiktok: ["Sahkan setiap siaran", "View dan like"],
         },
         info: "Facebook memerlukan Facebook Page, bukan profil peribadi. Instagram memerlukan akaun perniagaan atau kreator. Siaran automatik meliputi kereta baharu ditambah dan penurunan harga, serta memadam siaran Facebook apabila kereta terjual. Kata kunci komen: harga, loan, minat, info. Mesej jadi lead diaktifkan di Tetapan. TikTok memerlukan kelulusan bagi setiap siaran.",
       },
