@@ -30,6 +30,8 @@ function firstSegment(pathname) {
 
 // True when this path is a Drevo page that must not be served on a dealer subdomain.
 export function isDrevoOnlyPath(pathname) {
+  // CMP-PAIRS: /compare is the buyer's own tray and stays on a dealer site; /compare/<pair> is Drevo's page.
+  if (/^\/compare\/[^/]/i.test(String(pathname || ""))) return true;
   return DREVO_ONLY.has(firstSegment(pathname));
 }
 

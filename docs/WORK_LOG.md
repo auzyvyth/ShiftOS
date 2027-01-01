@@ -10,6 +10,11 @@ the chat notes and not checked against code.
 
 ## 1 Jan 2027
 
+- Comparison pages for search (owner; mockup approved): five popular pairs of new models now each have an address,
+  `/compare/<pair>`, with price, monthly estimate, rebates and advisors, variants, near-same-price matches and
+  questions. Listed on `/compare` and in the sitemap; search bots get the same words from `api/og.js`. Figures come
+  from `new_car_models` and the checked variant facts the model pages already use. A dealer subdomain sends these
+  addresses to drevo.my. No database change. Staging only.
 - `/compare` with new models no longer flashes the used-car view (a "Nilai Terbaik" score, "no warranty") while the
   model data loads: it keeps the spinner until the data is in. Staging only.
 - Festive looks (owner): the CNY and Hari Raya looks now show only while ticked in console > Marketplace > Settings >
