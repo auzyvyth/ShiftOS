@@ -10,6 +10,13 @@ the chat notes and not checked against code.
 
 ## 1 Jan 2027
 
+- Drevo DMS page (owner: "build it into staging... make sure the styling are all matching the existing one"; mockup
+  approved). The dealer software page moved from `/shiftos` to `/dms` (old link forwards) and is named Drevo DMS.
+  New dealer car limits, a "cars" wording, an info circle with the cost per car, a website line on dealer plans, a
+  deposit line in place of the free trial wording, and a Social Media Connections section marked coming soon (dealers
+  cannot connect accounts yet). Migration `20270124a_dealer_plan_caps.sql` is queued for the 00:00-09:00 window; run
+  it before release. Not changed yet: sign up and the database still give dealers a free trial, and the Terms, header
+  button and articles still mention it. Staging only.
 - Console > Usage (owner: "put every metrics in one page, 2 tabs, internal and external... make sure every page is
   listed"; mockup approved). Internal: sellers, dealers, buyers. External: visitors, the home search buttons and
   every public page. Green and red arrows, a "Needs work" list, light and dark. Marketplace > Engagement and

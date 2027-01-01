@@ -105,9 +105,9 @@ export default function MarketplaceHeader({ hideAnnouncement = false, glass = fa
     { to: '/find-me',                   Icon: Search,     label: t('shell.findMe'),  desc: t('shell.findMeDesc') },
   ];
   const DEALERS = [
-    { to: '/shiftos#features', Icon: PlusCircle,      label: t('shell.listStock'), desc: t('shell.listStockDesc') },
-    { to: '/shiftos',          Icon: LayoutDashboard, label: t('shell.drevoOs'),         desc: t('shell.drevoOsDesc') },
-    { to: '/shiftos#pricing',  Icon: Tag,             label: t('shell.dealerPricing'),      desc: t('shell.dealerPricingDesc') },
+    { to: '/dms#features', Icon: PlusCircle,      label: t('shell.listStock'), desc: t('shell.listStockDesc') },
+    { to: '/dms',          Icon: LayoutDashboard, label: t('shell.drevoOs'),         desc: t('shell.drevoOsDesc') },
+    { to: '/dms#pricing',  Icon: Tag,             label: t('shell.dealerPricing'),      desc: t('shell.dealerPricingDesc') },
     // SENSUS-1: owner's call (2026-10-17) to list the Sensus AI page here.
     { to: '/sensus-ai',        Icon: Bot,             label: t('shell.aiAgent'), desc: t('shell.aiAgentDesc') },
     { href: partnerWa,         Icon: Handshake,       label: t('shell.partner'), desc: t('shell.partnerDesc') },

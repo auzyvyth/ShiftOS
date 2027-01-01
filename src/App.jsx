@@ -158,6 +158,13 @@ const CompareBar = lazy(() => import("./components/CompareBar"));
 
 const COMPARE_PATHS = ["/", "/cars", "/showroom", "/compare"];
 
+// The Drevo DMS page moved from /shiftos to /dms. vercel.json forwards full page loads; this covers
+// links followed inside the app and local dev.
+function OldDmsLink() {
+  const { search, hash } = useLocation();
+  return <Navigate to={`/dms${search}${hash}`} replace />;
+}
+
 function CompareBarGate() {
   const { pathname } = useLocation();
   // NEWCAR-CMP: the new-car brand, model and deals pages add models to the same tray.
@@ -403,7 +410,8 @@ function App() {
           <Route path="/platform/:tab?" element={<AdminPage />} />
 
           {/* Public — ShiftOS marketing */}
-          <Route path="/shiftos" element={<ShiftOSPage />} />
+          <Route path="/dms" element={<ShiftOSPage />} />
+          <Route path="/shiftos" element={<OldDmsLink />} />
           <Route path="/features/:slug" element={<FeaturePage />} />
           <Route path="/for-salesmen" element={<SalesmanLiteLanding />} />
           <Route path="/mindmap" element={<MindMapPage />} />

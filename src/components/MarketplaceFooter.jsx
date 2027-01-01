@@ -13,9 +13,9 @@ const TRUST_ICONS = [Shield, BookOpen, Users, Car];
 // Footer pricing tiers — each renders as a click-to-expand dropdown. Prices/caps
 // come from planConfig (single source of truth) so footer copy never drifts.
 const FOOTER_TIERS = [
-  { key: 'dealer_starter',  href: '/shiftos#pricing' },
-  { key: 'dealer_growth',   href: '/shiftos#pricing' },
-  { key: 'dealer_pro',      href: '/shiftos#pricing' },
+  { key: 'dealer_starter',  href: '/dms#pricing' },
+  { key: 'dealer_growth',   href: '/dms#pricing' },
+  { key: 'dealer_pro',      href: '/dms#pricing' },
   // The salesman tiers point at the dedicated Lite landing page, not the
   // DrevoOS salesman track. /for-salesmen is the page the whole Lite pitch is
   // written for (and the one that's in the sitemap); /shiftos?for=salesman is
@@ -69,7 +69,7 @@ export default function MarketplaceFooter({ sellerOnly = false }) {
       heading: t('shell.product'),
       links: [
         { label: t('shell.forSalesmen'),         to: '/for-salesmen' },
-        { label: t('shell.dealerSoftware'),    to: '/shiftos' },
+        { label: t('shell.dealerSoftware'),    to: '/dms' },
         { label: t('shell.smartInventory'),    to: '/features/smart-inventory' },
         { label: t('shell.leadsCrm'),          to: '/features/leads-crm' },
         { label: t('shell.revenueAnalytics'),  to: '/features/revenue-analytics' },
@@ -143,7 +143,7 @@ export default function MarketplaceFooter({ sellerOnly = false }) {
                 ))}
               </div>
               <Link
-                to="/shiftos"
+                to="/dms"
                 className="inline-flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white text-sm font-bold px-5 py-2.5 rounded-lg transition-colors"
               >
                 {t('shell.advanceDealership')} <ArrowUpRight size={13} />

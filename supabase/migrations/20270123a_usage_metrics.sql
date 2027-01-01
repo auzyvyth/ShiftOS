@@ -110,6 +110,7 @@ as $function$
     when p like '/dealer-onboarding%' then 'dealer_signup'
     when p like '/auth/%' or p = '/reset-password' then 'auth'
     when p like '/features/%' then 'features'
+    when p = '/dms' then 'shiftos'
     when p in ('/your-story','/vehicle-services','/automotive-products','/unsubscribe','/shiftos',
                '/for-salesmen','/mindmap','/waitlist','/sensus-ai','/terms','/privacy','/delete-account')
       then substr(p, 2)

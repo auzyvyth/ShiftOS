@@ -111,7 +111,7 @@ export default function PlansPage() {
             company system. The dealer door is /shiftos only. */}
         <p style={{ textAlign: 'center', fontSize: 14, color: '#6b7280', margin: '-24px 0 40px' }}>
           {t('pl.dealerLine')}{' '}
-          <Link to="/shiftos" style={{ color: '#111827', fontWeight: 600 }}>{t('pl.dealerLink')}</Link>
+          <Link to="/dms" style={{ color: '#111827', fontWeight: 600 }}>{t('pl.dealerLink')}</Link>
         </p>
 
         <div style={{

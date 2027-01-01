@@ -32,7 +32,7 @@ function Reveal({ children, delay = 0, style }) {
 
 function Logo() {
   return (
-    <Link to="/shiftos" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 10 }}>
+    <Link to="/dms" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 10 }}>
       <img src="/drevo-logo-white.png" alt="Drevo" width="688" height="120" style={{ height: 20, width: "auto", display: "block" }} />
     </Link>
   );
@@ -46,7 +46,7 @@ export default function FeaturePage() {
     if (data) window.scrollTo(0, 0);
   }, [slug, data]);
 
-  if (!data) return <Navigate to="/shiftos" replace />;
+  if (!data) return <Navigate to="/dms" replace />;
 
   const HeroIcon = ICONS[data.icon];
   const others = ORDER.filter((s) => s !== slug);
@@ -69,9 +69,9 @@ export default function FeaturePage() {
           <div className="fp-wrap fp-nav-inner">
             <Logo />
             <div className="fp-nav-links">
-              <Link to="/shiftos#features" className="fp-nav-link">All features</Link>
+              <Link to="/dms#features" className="fp-nav-link">All features</Link>
               <a href="https://drevo.my" target="_blank" rel="noopener noreferrer" className="fp-nav-link">Marketplace</a>
-              <Link to="/shiftos#pricing" className="fp-btn-primary" style={{ padding: "9px 18px", fontSize: 13 }}>
+              <Link to="/dms#pricing" className="fp-btn-primary" style={{ padding: "9px 18px", fontSize: 13 }}>
                 Start free <ArrowRight size={15} />
               </Link>
             </div>
@@ -81,7 +81,7 @@ export default function FeaturePage() {
         {/* Hero */}
         <section className="fp-wrap" style={{ padding: "72px 24px 8px", textAlign: "center" }}>
           <Reveal>
-            <Link to="/shiftos#features" className="fp-back">
+            <Link to="/dms#features" className="fp-back">
               <ArrowLeft size={13} /> DrevoOS features
             </Link>
           </Reveal>
@@ -98,7 +98,7 @@ export default function FeaturePage() {
           </Reveal>
           <Reveal delay={240}>
             <div className="fp-cta-row">
-              <Link to="/shiftos#pricing" className="fp-btn-primary" style={{ fontSize: 15, padding: "14px 30px" }}>
+              <Link to="/dms#pricing" className="fp-btn-primary" style={{ fontSize: 15, padding: "14px 30px" }}>
                 Start free <ArrowRight size={16} />
               </Link>
               <a href={WA} target="_blank" rel="noopener noreferrer" className="fp-btn-outline" style={{ fontSize: 15, padding: "14px 30px" }}>
@@ -219,7 +219,7 @@ export default function FeaturePage() {
                 One system for stock, leads, F&I, revenue and handover. Start free — no card, live in 30 minutes.
               </p>
               <div className="fp-cta-row" style={{ justifyContent: "center" }}>
-                <Link to="/shiftos#pricing" className="fp-btn-primary" style={{ fontSize: 15, padding: "15px 34px" }}>
+                <Link to="/dms#pricing" className="fp-btn-primary" style={{ fontSize: 15, padding: "15px 34px" }}>
                   Start free <ArrowRight size={16} />
                 </Link>
                 <a href={WA} target="_blank" rel="noopener noreferrer" className="fp-btn-outline" style={{ fontSize: 15, padding: "15px 34px" }}>
@@ -235,8 +235,8 @@ export default function FeaturePage() {
           <div className="fp-wrap fp-footer-inner">
             <Logo />
             <div className="fp-footer-links">
-              <Link to="/shiftos#features" className="fp-nav-link">Features</Link>
-              <Link to="/shiftos#pricing" className="fp-nav-link">Pricing</Link>
+              <Link to="/dms#features" className="fp-nav-link">Features</Link>
+              <Link to="/dms#pricing" className="fp-nav-link">Pricing</Link>
               <Link to="/login" className="fp-nav-link">Log in</Link>
               <Link to="/" className="fp-nav-link">drevo.my</Link>
             </div>

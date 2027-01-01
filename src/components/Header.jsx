@@ -415,7 +415,7 @@ export default function Header({ look, tenantOverride = null, overHero = false }
         { name: t("nav.browseCars"), path: "/showroom",      key: "cars" },
         { name: t("nav.calculator"), path: "/calculator",    key: "calculator" },
         { name: t("nav.howItWorks"), path: "/#how-it-works", key: "howitworks" },
-        { name: "For Dealers",       path: "/shiftos",       key: "dealers", isSpecial: true },
+        { name: "For Dealers",       path: "/dms",       key: "dealers", isSpecial: true },
       ];
   // Sign in / My account is NOT a page of the site, so it sits with the actions
   // on the right (language, account, WhatsApp), not in the page links. Mobile

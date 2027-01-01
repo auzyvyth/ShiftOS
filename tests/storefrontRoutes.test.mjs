@@ -15,7 +15,7 @@ for (const p of ['/', '/cars', '/cars/2025-toyota-alphard', '/stories', '/storie
   eq(isDrevoOnlyPath(p), false, `${p} stays on the dealer site`);
 }
 // Drevo's own pages move to drevo.my.
-for (const p of ['/compare/proton-saga-vs-perodua-bezza', '/terms', '/privacy', '/login', '/LOGIN', '/signup', '/plans', '/shiftos', '/for-salesmen', '/articles/x', '/guides',
+for (const p of ['/compare/proton-saga-vs-perodua-bezza', '/terms', '/privacy', '/login', '/LOGIN', '/signup', '/plans', '/shiftos', '/dms', '/for-salesmen', '/articles/x', '/guides',
   '/dashboard', '/dashboard/leads', '/salesman-premium/leads', '/platform/home', '/dealer-onboarding/starter', '/s/ahmad', '/terms/']) {
   eq(isDrevoOnlyPath(p), true, `${p} moves to drevo.my`);
 }

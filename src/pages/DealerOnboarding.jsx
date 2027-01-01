@@ -115,7 +115,7 @@ const TIERS = {
     price: 'RM 299 / mo',
     trial: '14-day free trial',
     features: [
-      'Up to 30 active listings',
+      'Up to 100 active listings',
       'Full dealer dashboard',
       'Lead CRM + pipeline',
       'Team of up to 4 salesmen',
@@ -128,7 +128,7 @@ const TIERS = {
     price: 'RM 599 / mo',
     trial: '14-day free trial',
     features: [
-      'Up to 80 active listings',
+      'Up to 300 active listings',
       'Everything in Starter',
       'Up to 8 salesmen',
       'Priority WhatsApp support',
@@ -140,7 +140,7 @@ const TIERS = {
     price: 'RM 1,199 / mo',
     trial: '14-day free trial',
     features: [
-      'Up to 150 active listings',
+      'Up to 800 active listings',
       'Everything in Growth',
       'Team of up to 15',
       'AI Sales Manager chat',
