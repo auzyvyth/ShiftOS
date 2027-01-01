@@ -10,8 +10,14 @@ the chat notes and not checked against code.
 
 ## 1 Jan 2027
 
-- APEX-END colours (owner: match the dashboard): a lapsed Apex seller's panel keeps the Apex colours while the
-  ended screen shows, instead of turning back to the Premium ones. Staging only. Syntax check; not seen on screen.
+- Release to drevo.my of staging in the daytime (owner: "Push everything to prod"): the new Assistant screen, the
+  other-brand Live variant comparison, the Classic computer Live layout, new-car compare with its five pair pages and
+  advisor list, the festive looks (off until ticked), the offer precaution line, and the screen fixes since #841.
+  Held back: "after Apex ends" (PR #860), because it needs `20270122a_apex_ended.sql` and a `zernio-seller` deploy
+  together; it stays on staging. Not run: `20270121a_offers_grace.sql`, so ended year-end offers show (with the line)
+  on seller pages and the home slides but not on `/deals`, car pages or model pages until it runs. Database changes
+  wait for the 00:00-09:00 window. No server function deployed. PR #863. Checked after: build ready, home, `/deals`,
+  a compare pair page and Terms load, no server errors. The CNY look is ticked in the console, so it shows. (live)
 - Assistant, after first try on a phone (owner: no footer, only Close at the bottom): "Use this poster" now scrolls
   with the page under the posters and opens the poster sheet on the style shown. Staging only.
 - New Assistant (CONCIERGE-1, owner: "Good, build it in, the buyer is looking should be on top"; mockup approved).
@@ -43,6 +49,17 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- Release to drevo.my of everything on staging (owner: "push everything from today to prod"): the new /showroom and
+  header, Listings search and card numbers, Public Profile steps, the Live variant comparison, range pickers, tap
+  counting and Apex posting fixes, the Apex platform list, the home header fix, and releases now waiting for a Live
+  to close. No database change ran: `20270119a` and `20270120a` are still waiting and the app works without them.
+  Known on the S70 comparison: the three sedan turbo variants are switched off in the price list and show brochure-era
+  prices, marked to confirm only behind the (i). (live)
+- Live presentation update released to drevo.my on its own (owner asked for it): free gifts on Live (both looks),
+  the cleaner Drevo Live screen and controller, the Live and Classic calculator fixes, and typing insurance,
+  deposit and rebate on the phone stage. Staging PRs #826, #828 and #832; nothing else on staging went with it.
+  No database change and no function to deploy. Gifts are saved on the seller's device only. A page left open
+  from before a release reloads itself, so a Live open at release time closes and has to be started again. (live)
 - Live, Classic look on a computer: new layout (owner; mockup approved). A viewer card (car, monthly, tenures, one line
   of money, comment line) beside a controller (tabs, buttons, car, deposit, NCD, insurance / rate / rebate / gift boxes,
   compare), arranged like Drevo Live in Classic's colours. New file `src/components/live/ClassicDesk.jsx`, layout only:
@@ -158,9 +175,9 @@ the chat notes and not checked against code.
   Now on every cover and Story of the original look, the five white designs and the Showroom, Story and Card
   posters; a dealer's car names the broker and the dealer, a dealer's own car the dealership. The Showroom and Story
   posters draw the seller's profile photo. The app's loan and moving posters do the same for dealer stock. The
-  2-photo slides are unchanged. No database change. Branch `fix/post-image-seller-dealer`, PR into staging, not
-  merged, not on drevo.my. Posted pictures change only after a release; `zernio-seller` needs a redeploy for the
-  original look to name the broker.
+  2-photo slides are unchanged. No database change. PR #830 merged to staging, then released to drevo.my on its own
+  (owner: "Put the fix live"); nothing else on staging went with it. `zernio-seller` was not redeployed, so the
+  original look names a broker only after its next redeploy. (live)
 - Live calculator, both looks, after the owner tested staging. Drevo Live: the contact card (photo, name,
   number) sits under the car name; the seller's insurance, interest, rebate and gifts are four boxes that open a
   pop-up with the box already focused, so nothing on the controller moves; the colour picker and promo screen
