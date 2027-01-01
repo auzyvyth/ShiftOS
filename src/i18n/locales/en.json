@@ -3862,7 +3862,9 @@
     "payMsg": "Scan the QR to pay{{forPlan}}. We'll activate your dashboard as soon as we confirm payment.",
     "forPlan": " for {{label}}",
     "month": "month",
-    "whatsappToActivate": "WhatsApp us to activate"
+    "whatsappToActivate": "WhatsApp us to activate",
+    "deposit": "deposit",
+    "depositMsg": "Scan the QR to pay your 50% deposit{{forPlan}}. It comes off your first month. We'll open your dashboard as soon as we confirm it."
   },
   "motionNews": {
     "couldnTStartYourFree": "Couldn't start your free trial. Try again.",
@@ -6463,7 +6465,7 @@
     "forDealers": "For Dealers",
     "runDealership": "Run your dealership",
     "dealersSub": "Listings, leads CRM, F&I and revenue analytics in one system.",
-    "startTrial": "Start free trial",
+    "startTrial": "See plans",
     "guidesHeading": "Guides & Articles",
     "savedAria": "Saved cars",
     "menu": "Menu",

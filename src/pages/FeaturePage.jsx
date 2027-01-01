@@ -72,7 +72,7 @@ export default function FeaturePage() {
               <Link to="/dms#features" className="fp-nav-link">All features</Link>
               <a href="https://drevo.my" target="_blank" rel="noopener noreferrer" className="fp-nav-link">Marketplace</a>
               <Link to="/dms#pricing" className="fp-btn-primary" style={{ padding: "9px 18px", fontSize: 13 }}>
-                Start free <ArrowRight size={15} />
+                See plans <ArrowRight size={15} />
               </Link>
             </div>
           </div>
@@ -99,7 +99,7 @@ export default function FeaturePage() {
           <Reveal delay={240}>
             <div className="fp-cta-row">
               <Link to="/dms#pricing" className="fp-btn-primary" style={{ fontSize: 15, padding: "14px 30px" }}>
-                Start free <ArrowRight size={16} />
+                See plans <ArrowRight size={16} />
               </Link>
               <a href={WA} target="_blank" rel="noopener noreferrer" className="fp-btn-outline" style={{ fontSize: 15, padding: "14px 30px" }}>
                 <MessageCircle size={16} /> Talk to us
@@ -216,11 +216,11 @@ export default function FeaturePage() {
             <div className="fp-glass" style={{ padding: "60px 32px", textAlign: "center", background: "radial-gradient(ellipse 800px 400px at 50% -10%, rgba(220,38,38,0.2) 0%, rgba(255,255,255,0.04) 100%)" }}>
               <h2 className="fp-h" style={{ fontSize: 46, color: "#fff", marginBottom: 14 }}>Run your dealership on DrevoOS</h2>
               <p className="fp-muted" style={{ maxWidth: 500, margin: "0 auto 34px" }}>
-                One system for stock, leads, F&I, revenue and handover. Start free — no card, live in 30 minutes.
+                One system for stock, leads, F&I, revenue and handover. No long contract, live in 30 minutes.
               </p>
               <div className="fp-cta-row" style={{ justifyContent: "center" }}>
                 <Link to="/dms#pricing" className="fp-btn-primary" style={{ fontSize: 15, padding: "15px 34px" }}>
-                  Start free <ArrowRight size={16} />
+                  See plans <ArrowRight size={16} />
                 </Link>
                 <a href={WA} target="_blank" rel="noopener noreferrer" className="fp-btn-outline" style={{ fontSize: 15, padding: "15px 34px" }}>
                   <MessageCircle size={16} /> WhatsApp us

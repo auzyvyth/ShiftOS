@@ -14,9 +14,12 @@ import { waLink } from '../utils/plans';
 export default function DealerPendingApproval({ planKey, dealershipName, email, profileId, redirectTo = '/dashboard', variant = 'payment', trialDays = 14 }) {
   const { t } = useTranslation();
   const cfg = getPlanConfig(planKey);
-  const amount = cfg?.price ? `RM ${Number(cfg.price).toLocaleString('en-MY')}` : '';
   const reference = dealershipName || email || '';
   const expired = variant === 'expired';
+  // A new dealership pays half a month to start; it comes off the first month.
+  const isDeposit = !expired && !!cfg?.isDealer;
+  const due = cfg?.price ? (isDeposit ? cfg.price / 2 : cfg.price) : 0;
+  const amount = due ? `RM ${Number(due).toLocaleString('en-MY', { minimumFractionDigits: Number.isInteger(due) ? 0 : 2 })}` : '';
 
   useEffect(() => {
     if (!profileId) return;
@@ -68,13 +71,13 @@ export default function DealerPendingApproval({ planKey, dealershipName, email, 
           {expired ? t("pending.keepYourDashboard") : t("pending.almostThere")}
           <InfoHint light text={`${expired
             ? t("pending.expiredMsg", { days: trialDays, plan: cfg?.label ? ` ${cfg.label}` : '' })
-            : t("pending.payMsg", { forPlan: cfg?.label ? t("pending.forPlan", { label: cfg.label }) : '' })} ${t("pending.thisPageUpdatesAutomaticallyOnce")}`} />
+            : t(isDeposit ? "pending.depositMsg" : "pending.payMsg", { forPlan: cfg?.label ? t("pending.forPlan", { label: cfg.label }) : '' })} ${t("pending.thisPageUpdatesAutomaticallyOnce")}`} />
         </h1>
 
         {amount && (
           <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 6, marginBottom: 18 }}>
             <span style={{ fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>{amount}</span>
-            <span style={{ color: PL.textMuted, fontSize: 13, fontWeight: 600 }}>/ {t("pending.month")}</span>
+            <span style={{ color: PL.textMuted, fontSize: 13, fontWeight: 600 }}>{isDeposit ? t("pending.deposit") : `/ ${t("pending.month")}`}</span>
           </div>
         )}
 

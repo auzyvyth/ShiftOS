@@ -536,7 +536,7 @@ export default function MarketplaceHeader({ hideAnnouncement = false, glass = fa
             <Link to="/deals" className={`mh-nav-link hot${isDeals ? ' active' : ''}`}><Tag size={15} /> {season ? SEASON_COPY[season].nav : t('shell.newOffers')}</Link>
             <Link to="/compare" className="mh-nav-link"><GitCompare size={15} /> {t('shell.compare')}</Link>
             <Link to="/for-salesmen" className="mh-nav-link">{t('shell.forSalesmen')}</Link>
-            <MegaNav id="dealers" label={t('shell.forDealers')} align="right" items={DEALERS} accent={{ eyebrow:t('shell.dealerSoftware'), title:t('shell.runDealership'), sub:t('shell.dealersSub'), to:'/shiftos', cta:t('shell.startTrial') }} />
+            <MegaNav id="dealers" label={t('shell.forDealers')} align="right" items={DEALERS} accent={{ eyebrow:t('shell.dealerSoftware'), title:t('shell.runDealership'), sub:t('shell.dealersSub'), to:'/dms', cta:t('shell.startTrial') }} />
             <MegaNav id="guides" label={t('shell.guidesLabel')} align="right" items={GUIDES} />
           </nav>
 
