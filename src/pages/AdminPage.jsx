@@ -39,6 +39,7 @@ import ProspectsTab from "../components/platform/ProspectsTab";
 import FeatureUseTab from "../components/platform/FeatureUseTab";
 import PopupsTab from "../components/platform/PopupsTab";
 import HeroSlidesCard from "../components/platform/HeroSlidesCard";
+import FestiveTicksCard from "../components/platform/FestiveTicksCard";
 import SellerSurveysTab from "../components/platform/SellerSurveysTab";
 import SensusDemosTab from "../components/platform/SensusDemosTab";
 import ListingReviewModal, { listingFlags, relTime } from "../components/platform/ListingReviewModal";
@@ -1888,6 +1889,7 @@ export default function AdminPage() {
           ) : activeTab === "marketplace" ? (
             /* ── MARKETPLACE TAB ── */
             <div style={{ maxWidth: 760 }}>
+              <SectionBoundary name="console-festive"><FestiveTicksCard /></SectionBoundary>
               <SectionBoundary name="console-home-hero"><HeroSlidesCard /></SectionBoundary>
               <div style={{ marginBottom: 28, display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
                 <div>

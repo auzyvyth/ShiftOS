@@ -30,8 +30,8 @@ import { hasEnded } from "../../utils/offerNote";
 import { useDeals, dealBrands, dealModels, dealBrandCards, dealTopModels, rebateVersion } from "./useDeals";
 import { allDealModels, filterModels, PRICE_BANDS, BAND_LABEL } from "./dealFilters";
 import useAdvisorModels from '../../hooks/useAdvisorModels';
-// FESTIVE: the CNY / Hari Raya look, on only between the dates in config/seasons.js.
-import { activeSeason } from '../../config/seasons';
+// FESTIVE: the CNY / Hari Raya look, on only while ticked in the console (config/seasons.js).
+import { useSeason } from '../../hooks/useSeason';
 import FestiveDeals from '../../components/season/FestiveDeals';
 import { Hanging } from '../../components/season/motifs';
 import SectionBoundary from '../../components/SectionBoundary';
@@ -109,9 +109,9 @@ export default function DealsPage() {
   useEffect(() => { window.scrollTo(0, 0); }, [view, bSlug, mSlug]);
   // MKT-OVERVIEW: one page view per /deals, /deals/<brand>, /deals/<brand>/<model> (Console > Marketplace > Overview).
   useMarketplaceTracking();
+  const season = useSeason();
 
   if (bSlug && !brand) return <Navigate to="/deals" replace />;
-  const season = activeSeason();
 
   const title = view === "model" && model ? `${modelDisplayName(brand, model)} offers from sales advisors`
     : view === "brand" && brand ? `${brand} offers from sales advisors` : "Drevo Deals: compare new car offers";
@@ -827,7 +827,7 @@ const brandPhoto = (brand) => {
 };
 function Banner({ brand, title, sub, photo, flip, back, big, cars }) {
   const word = (FEATURE_THEMES[brand] || DEFAULT_THEME).wordmark && LOGOS[brand];
-  const season = activeSeason();
+  const season = useSeason();
   return (
     <section className={`dl-ban${big ? " big" : ""}`}>
       {season && <Hanging season={season} style={{ right: 10, top: 0 }} w={34} />}

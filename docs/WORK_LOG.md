@@ -10,6 +10,8 @@ the chat notes and not checked against code.
 
 ## 1 Jan 2027
 
+- Festive looks (owner): the CNY and Hari Raya looks now show only while ticked in console > Marketplace > Settings >
+  Festive look, no longer by date; the `?season=` preview switch is gone. No database change. Staging only.
 - `/compare` scrolling (owner, from a screen recording): the car cards no longer stick to the top and collapse, which
   hid "Keputusan Kami" and then jumped past it. The cards now scroll away and the small names-and-prices bar shows
   once they are gone, without moving the page. Used cars too. Staging only.

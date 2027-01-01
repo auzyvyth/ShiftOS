@@ -1,6 +1,6 @@
 /* FESTIVE: the CNY and Hari Raya looks (owner-approved mockup, 2026-12-31). Everything is scoped under
    .fs (home hero and /deals) or .fs-deals (brand and model banners), so nothing else changes.
-   Colours per season and for the night version are the variables below. Dates: config/seasons.js. */
+   Colours per season and for the night version are the variables below. Switch: config/seasons.js. */
 .fs--cny, .fs-deals.fs--cny { --fs-page: #8d0017; --fs-silk1: #e0122f; --fs-silk2: #ab001f; --fs-silk3: #6a0011; --fs-gate: #c80a27; --fs-stage: #5c000f; --fs-ink: #2a0409; --fs-mut: #7a3a41; --fs-reb: #b4001f; --fs-goldink: #4a0008; --fs-card: #fff; }
 .fs--raya, .fs-deals.fs--raya { --fs-page: #04402f; --fs-silk1: #12a070; --fs-silk2: #07684a; --fs-silk3: #02382a; --fs-gate: #0a7a57; --fs-stage: #022c20; --fs-ink: #06281e; --fs-mut: #3d6356; --fs-reb: #047a52; --fs-goldink: #033124; --fs-card: #fff; }
 .fs--cny.fs--dark { --fs-page: #12020a; --fs-card: #27060f; --fs-ink: #fff; --fs-mut: #e7c98d; --fs-reb: #f7cd63; }

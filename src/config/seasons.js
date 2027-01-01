@@ -1,41 +1,21 @@
 // FESTIVE (owner, 2026-12-31): the Chinese New Year and Hari Raya looks on the home page and /deals.
-// ONE place for when each look runs. No database: change the dates here.
+// A look shows only while the owner has TICKED it (2027-01-01): console > Marketplace > Settings, "Festive look".
+// The ticks live in marketplace_settings.home_hero.festive = { cny, raya }. After its last day a ticked look
+// stops by itself. Both ticked: CNY first, then Hari Raya. No imports, so tests can load it.
 //
 // Connects to:
-//  - components/season/*                  the festive hero, the festive /deals page and the drawings
-//  - pages/MarketplacePage.jsx            swaps the home hero while a season runs (and offers exist)
-//  - pages/deals/DealsPage.jsx            swaps the /deals home, decorates the brand and model banners
-//  - components/MarketplaceHeader.jsx     the offers link reads "Tawaran CNY" / "Tawaran Raya"
-//
-// Preview before the date (never on drevo.my): add ?season=cny or ?season=raya to a staging or preview
-// address; ?season=off goes back. It is remembered for that browser tab only.
-import { malaysiaDate } from '../utils/myDay';
+//  - hooks/useSeason.js                       reads the ticks for the public pages
+//  - components/platform/FestiveTicksCard.jsx the two tick boxes
+//  - components/season/*                      the festive hero, the festive /deals page and the drawings
+// Test: npm run test:season.
 
-// Malaysia dates, both ends included. CNY 2027 is 6-7 Feb; Ramadan starts about 8 Feb; Raya about 10 Mar.
+// Last day of each look, Malaysia date, in the order they run. CNY 2027 is 6-7 Feb; Raya about 10 Mar.
 export const SEASONS = [
-  { key: 'cny', from: '2027-01-11', to: '2027-02-07' },
-  { key: 'raya', from: '2027-02-08', to: '2027-03-24' },
+  { key: 'cny', name: 'Chinese New Year', until: '2027-02-07' },
+  { key: 'raya', name: 'Hari Raya', until: '2027-03-24' },
 ];
 
-const PREVIEW_KEY = 'xd_season_preview';
-const KNOWN = ['cny', 'raya', 'off'];
-const isTestHost = (host) => host === 'localhost' || host.endsWith('.vercel.app');
-
-function previewSeason() {
-  if (typeof window === 'undefined' || !isTestHost(window.location.hostname)) return null;
-  const q = new URLSearchParams(window.location.search).get('season');
-  try {
-    if (KNOWN.includes(q)) { sessionStorage.setItem(PREVIEW_KEY, q); return q; }
-    const kept = sessionStorage.getItem(PREVIEW_KEY);
-    return KNOWN.includes(kept) ? kept : null;
-  } catch {
-    return KNOWN.includes(q) ? q : null;
-  }
-}
-
 // 'cny' | 'raya' | null
-export function activeSeason(today = malaysiaDate()) {
-  const preview = previewSeason();
-  if (preview) return preview === 'off' ? null : preview;
-  return SEASONS.find((s) => today >= s.from && today <= s.to)?.key || null;
+export function pickSeason(ticks, today) {
+  return SEASONS.find((s) => ticks?.[s.key] === true && today <= s.until)?.key || null;
 }
