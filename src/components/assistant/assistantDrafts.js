@@ -7,7 +7,8 @@
 //
 // Where it connects: Concierge.jsx shows the text and opens wa.me with it. The row kinds come from
 // buildThisWeek (src/utils/thisWeek.js) plus 'viewing' and 'docs' (assistantRules.js).
-// The dashboard's "This week" card keeps its own English drafts.
+// buildThisWeek itself takes its messages from here too, so the dashboard's "This week" card and
+// Seller Pro's week list say the same thing: followDraft for a buyer, careDraft for a past buyer.
 
 const TZ = 'Asia/Kuala_Lumpur';
 
@@ -47,6 +48,8 @@ export function followDraft(kind, { name, car, when, docs = [], seller, own } = 
   const h = hi(name);
   const me = firstName(seller);
   const c = theCar(car);
+  const has = !!plainCar(car); // a lead with no car on it never gets "kereta tersebut"
+  const about = has ? ` tentang ${c}` : '';
   // Documents still missing beat the general wording for a loan follow-up.
   const askDocs = docs.length
     ? `${h}, untuk meneruskan permohonan pinjaman ${c}, boleh hantar ${joinMalay(docs)}?`
@@ -54,14 +57,37 @@ export function followDraft(kind, { name, car, when, docs = [], seller, own } = 
   switch (kind) {
     case 'viewing': return bookingConfirmed({ name, car, when }, now);
     case 'docs': return askDocs || `${h}, saya ingin bertanya tentang permohonan pinjaman ${c}.`;
-    case 'never_replied': return `${h},${me ? ` saya ${me}.` : ''} Terima kasih kerana bertanya tentang ${c}. Maaf lambat dibalas. Masih berminat?`;
-    case 'follow_up': return `${h}, seperti yang dijanjikan, saya ingin bertanya tentang ${c}. Masih berminat?`;
+    case 'never_replied': return `${h},${me ? ` saya ${me}.` : ''} Terima kasih kerana bertanya${about}. Maaf lambat dibalas. Masih berminat?`;
+    case 'follow_up': return `${h}, seperti yang dijanjikan, saya hubungi semula${has ? ` tentang ${c}` : ''}. Masih berminat?`;
     case 'car_sold': return `${h}, maaf, ${c} sudah terjual. Jika masih mencari, ada kereta lain yang mungkin sesuai. Mahu saya hantar beberapa pilihan?`;
     case 'loan_done': return `${h}, terima kasih kerana melengkapkan semakan pinjaman. Keputusannya sudah saya terima. Bila masa yang sesuai untuk saya telefon dan terangkan langkah seterusnya?`;
     case 'loan_stopped': return `${h}, sekadar peringatan untuk melengkapkan semakan pinjaman yang saya hantar. Lebih kurang seminit sahaja. Jika ada soalan yang kurang jelas, boleh beritahu saya.`;
     case 'loan_ready_idle': return `${h}, semakan pinjaman sudah sedia. Mahu kita mulakan permohonan ke bank? Saya akan hantar senarai dokumen.`;
     // The seller's own reminder text wins; they wrote or approved it.
     case 'reminder': return own || `${h}, saya ingin bertanya tentang ${c}. Masih berminat?`;
-    default: return `${h}, saya ingin bertanya khabar tentang ${c}. Masih dalam pertimbangan, atau ada apa-apa yang berubah?`;
+    default: return `${h}, saya ingin bertanya khabar${about}. Masih dalam pertimbangan, atau ada apa-apa yang berubah?`;
+  }
+}
+
+const malayDate = (d) => new Date(d).toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ });
+
+// Past buyers (the Sold tab). kind: 'road_tax' | 'insurance' | 'service_due' | 'package_unused' | 'trade_up'.
+// `pack` is the seller's own package name; `gone` means the date has passed.
+export function careDraft(kind, { name, car, plate, seller, pack, count, date, gone } = {}) {
+  const me = firstName(seller);
+  const open = `${hi(name)},${me ? ` saya ${me}.` : ''}`;
+  const c = plainCar(car) ? `${plainCar(car)}${plate ? ` (${plate})` : ''}` : 'kereta';
+  switch (kind) {
+    case 'road_tax':
+    case 'insurance': {
+      const what = kind === 'road_tax' ? 'Cukai jalan' : 'Insurans';
+      return `${open} ${what} ${c} ${gone ? 'sudah tamat' : 'akan tamat'} pada ${malayDate(date)}. Mahu saya bantu uruskan pembaharuan?`;
+    }
+    case 'service_due':
+      return `${open} ${c} sudah tiba masa untuk lawatan ${pack}${date ? ` sekitar ${malayDate(date)}` : ''}. Mahu saya tempahkan slot?`;
+    case 'package_unused':
+      return `${open} Masih ada ${count} lawatan dalam pakej ${pack}, ${gone ? 'yang sudah tamat pada' : 'sah sehingga'} ${malayDate(date)}. Mahu tempah slot untuk ${c}?`;
+    default:
+      return `${open} Sudah agak lama menggunakan ${c}. Jika ada rancangan untuk tukar kereta, saya boleh lihat kereta itu dan terangkan pilihan yang ada. Tiada sebarang komitmen.`;
   }
 }
