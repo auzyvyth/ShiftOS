@@ -4,7 +4,8 @@
 // buyers, the quiet car with Keep / Snooze, and the Done list with Undo.
 //
 // Top to bottom: A buyer is looking (Find me) > Waiting for you > Follow up > Last Live >
-// Worth a look > Done > posters. Footer: "Use this poster" and Close, bottom right, where the square was.
+// Worth a look > Done > posters, with "Use this poster" under them. No footer bar: the page scrolls to the
+// bottom of the screen and only Close floats there, bottom right where the square was (owner, 2027-01-01).
 //
 // Where it connects: groups come from assistantRules.js (cards, follow); words from assistantCopy.js;
 // WhatsApp text from assistantDrafts.js (always Malay); every action is carried out by
@@ -315,12 +316,10 @@ export default function Concierge({
           </div>
 
           <ConciergePosters cars={cars} seller={seller} lang={lang?.startsWith("ms") ? "ms" : "en"} copy={c} onShow={setPoster} />
+          {poster && <button type="button" className="cg-btn cg-red" onClick={() => leave(() => on.poster(poster.car, poster.style))}>{c.poster.use}</button>}
         </div>
 
-        <div className="cg-foot">
-          {poster && <button type="button" className="cg-btn cg-red" onClick={() => leave(() => on.poster(poster.car, poster.style))}>{c.poster.use}</button>}
-          <button type="button" className="cg-x" aria-label={c.close} onClick={fold}><X size={22} /></button>
-        </div>
+        <button type="button" className="cg-x" aria-label={c.close} onClick={fold}><X size={22} /></button>
       </div>
     </div>,
     document.body,
