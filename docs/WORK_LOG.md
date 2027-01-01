@@ -10,6 +10,10 @@ the chat notes and not checked against code.
 
 ## 1 Jan 2027
 
+- "This week" messages in Malay (owner: fill the gaps): the dashboard card and the Seller Pro week list now open
+  WhatsApp with Malay text, from the same file as the Assistant (`assistantDrafts.js`), including past-buyer
+  renewals, visits and trade-ups. A lead with no car no longer says "kereta tersebut". A seller's own reminder
+  text is unchanged. No database change. Week list and assistant tests pass; not seen on screen. Staging.
 - TikTok wording (owner: fill the gaps): the salesman page said TikTok posts go up in one tap. A seller gets an
   alert, then posts the car and approves it. The page and the Social media settings now say so, in both languages.
   Text only, no database change. Staging.

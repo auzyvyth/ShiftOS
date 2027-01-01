@@ -9,7 +9,7 @@
 // asked about a car and got no answer is worth more than a three-year-old
 // trade-up hunch, so `never_replied` outranks everything.
 //
-// NOTHING here invents a number. Every draft is a fixed opener with no price,
+// NOTHING here invents a number. Every draft (Malay, from assistantDrafts.js) is a fixed opener with no price,
 // instalment, discount, trade-in value, rate or approval in it — same rule the
 // AI drafts follow. The salesman opens WhatsApp and presses send himself.
 
@@ -17,6 +17,8 @@
 // appear on a call list.
 import { carSoldToOther } from "./carBuyers.js";
 import { loanLinkState } from "./loanLinkState.js";
+// Every buyer message on this list is Malay and written in ONE place, shared with the Assistant.
+import { followDraft, careDraft } from "../components/assistant/assistantDrafts.js";
 
 export const OPEN_STAGES = ["contacted", "viewing_booked", "test_drive", "negotiating", "deposit_taken"];
 const DEAD_STAGES = ["won", "closed_won", "lost", "closed_lost"];
@@ -52,12 +54,11 @@ export const waLink = (phone, message) => {
 
 const carName = (c) => [c?.year, c?.brand, c?.model].filter(Boolean).join(" ");
 const firstName = (full) => String(full || "").trim().split(" ")[0] || "";
-const signoff = (repName) => (repName ? `${repName} here from Drevo` : "reaching out from Drevo");
 const round = (n) => Math.max(1, Math.round(n));
 
 // `tr(id, vars, english)` translates the seller-facing `why` line (the panel
 // language); without it the English is used. The buyer-facing `message` is a
-// WhatsApp draft and stays as written, like every other buyer template.
+// WhatsApp draft: always Malay, whatever the panel language (owner, 2027-01-01).
 export function buildThisWeek({ leads = [], customers = [], nudges = [], packages = [], loanChecks = [], repName = "", tr, locale = "en-MY" } = {}) {
   const me = firstName(repName);
   const W = (id, vars, english) => (tr ? tr(id, vars, english) : english);
@@ -66,8 +67,9 @@ export function buildThisWeek({ leads = [], customers = [], nudges = [], package
 
   for (const l of leads) {
     if (DEAD_STAGES.includes(l.stage)) continue;
-    const car = carName(l.car_listings || l.car_listing);
-    const who = firstName(l.buyer_name) || "there";
+    const carRow = l.car_listings || l.car_listing;
+    const car = carName(carRow);
+    const draft = (kind) => followDraft(kind, { name: l.buyer_name, car: carRow, seller: me });
     const age = daysAgo(l.created_at);
     const touched = daysAgo(l.last_contacted_at);
 
@@ -80,7 +82,7 @@ export function buildThisWeek({ leads = [], customers = [], nudges = [], package
           id: `lead-carsold-${l.id}`, kind: "car_sold", rank: 1, age: daysAgo(soldAt) || 0,
           leadId: l.id, name: l.buyer_name || "Unknown buyer", phone: l.phone,
           why: W("carSold", {}, "Car sold to another buyer"), sub: car,
-          message: `Hi ${who}, ${signoff(me)}.${car ? ` Sorry, the ${car} has just been sold.` : " Sorry, that car has just been sold."} If you are still looking, I have other cars that could suit you. Want me to send you a few?`,
+          message: draft("car_sold"),
         });
         continue;
       }
@@ -92,7 +94,7 @@ export function buildThisWeek({ leads = [], customers = [], nudges = [], package
         id: `lead-new-${l.id}`, kind: "never_replied", rank: 0, age,
         leadId: l.id, name: l.buyer_name || "Unknown buyer", phone: l.phone,
         why: W("neverReplied", { n: round(age) }, `Never replied · ${round(age)}d ago`), sub: car,
-        message: `Hi ${who}, ${signoff(me)}.${car ? ` You asked about the ${car}.` : ""} Sorry for the slow reply — is it still something you are looking at? Happy to answer any questions.`,
+        message: draft("never_replied"),
       });
       continue;
     }
@@ -108,7 +110,7 @@ export function buildThisWeek({ leads = [], customers = [], nudges = [], package
           ? W("followUpToday", {}, "Follow-up due today")
           : W("followUpMissed", { when: localDay(l.follow_up_at), n: round(late) }, `Follow-up missed · due ${new Date(l.follow_up_at).toLocaleDateString("en-MY", { day: "numeric", month: "short" })}`),
         sub: car,
-        message: `Hi ${who}, ${signoff(me)}. Following up as promised${car ? ` on the ${car}` : ""}. Is it still something you are looking at? Happy to answer any questions.`,
+        message: draft("follow_up"),
       });
     }
 
@@ -119,7 +121,7 @@ export function buildThisWeek({ leads = [], customers = [], nudges = [], package
         id: `lead-quiet-${l.id}`, kind: "going_quiet", rank: 2, age: since,
         leadId: l.id, name: l.buyer_name || "Unknown buyer", phone: l.phone,
         why: W("noContact", { n: round(since) }, `No contact for ${round(since)}d`), sub: car,
-        message: `Hi ${who}, ${signoff(me)}. Just checking in${car ? ` on the ${car}` : ""} — are you still considering it, or has something changed? Either way is fine, I just did not want to leave you hanging.`,
+        message: draft("going_quiet"),
       });
     }
   }
@@ -132,21 +134,22 @@ export function buildThisWeek({ leads = [], customers = [], nudges = [], package
     if (DEAD_STAGES.includes(l.stage) || l.stage === "won" || l.stage === "closed_won") continue;
     const st = loanLinkState(checkByLead.get(l.id), l);
     if (!st || !st.urgency) continue;
-    const car = carName(l.car_listings || l.car_listing);
-    const who = firstName(l.buyer_name) || "there";
+    const carRow = l.car_listings || l.car_listing;
+    const car = carName(carRow);
+    const draft = (kind) => followDraft(kind, { name: l.buyer_name, car: carRow, seller: me });
     const base = { leadId: l.id, name: l.buyer_name || "Unknown buyer", phone: l.phone, sub: car, age: daysAgo(st.meta?.at) || 0 };
     if (st.state === "stopped") {
       items.push({ ...base, id: `loan-stopped-${l.id}`, kind: "loan_stopped", rank: 1,
         why: W("loanStopped", {}, "Stopped the loan check part-way"),
-        message: `Hi ${who}, ${signoff(me)}. Just a reminder to finish the loan check I sent you, it takes about a minute. Let me know if any question is unclear.` });
+        message: draft("loan_stopped") });
     } else if (st.urgency === "now") {
       items.push({ ...base, id: `loan-done-${l.id}`, kind: "loan_done", rank: 0,
         why: W("loanDone", {}, "Finished the loan check, not contacted since"),
-        message: `Hi ${who}, ${signoff(me)}. Thank you for completing the loan check. I have your result, can I give you a call to go through the next steps?` });
+        message: draft("loan_done") });
     } else if (st.state === "ready") {
       items.push({ ...base, id: `loan-ready-${l.id}`, kind: "loan_ready_idle", rank: 1,
         why: W("loanReadyIdle", {}, "Loan check ready, no bank application yet"),
-        message: `Hi ${who}, ${signoff(me)}. Your loan check looks ready for a bank. Shall we start the application? I will send you the list of documents.` });
+        message: draft("loan_ready_idle") });
     }
   }
 
@@ -163,9 +166,8 @@ export function buildThisWeek({ leads = [], customers = [], nudges = [], package
   }
 
   for (const c of customers) {
-    const who = firstName(c.name) || "there";
     const car = carName({ year: c.car_year, brand: c.car_brand, model: c.car_model });
-    const plate = c.car_plate ? ` (${c.car_plate})` : "";
+    const care = (kind, extra) => careDraft(kind, { name: c.name, car: { brand: c.car_brand, model: c.car_model }, plate: c.car_plate, seller: me, ...extra });
 
     for (const [field, label] of [["road_tax_expiry", "Road tax"], ["insurance_expiry", "Insurance"]]) {
       const d = daysUntil(c[field]);
@@ -178,7 +180,7 @@ export function buildThisWeek({ leads = [], customers = [], nudges = [], package
         why: gone
           ? W(`${field}Expired`, { when: localDay(c[field]) }, `${label} expired ${when}`)
           : W(`${field}Due`, { when: localDay(c[field]), n: round(d) }, `${label} due ${when} · ${round(d)}d`), sub: car,
-        message: `Hi ${who}, ${signoff(me)}. Your ${label.toLowerCase()} on the ${car || "car"}${plate} ${gone ? `expired on ${when}` : `is due ${when}`}. Want me to help you sort the renewal?`,
+        message: care(field === "road_tax_expiry" ? "road_tax" : "insurance", { date: c[field], gone }),
       });
     }
 
@@ -204,7 +206,7 @@ export function buildThisWeek({ leads = [], customers = [], nudges = [], package
             ? W("visitDueNow", { name: pkg.package_name }, `${pkg.package_name} visit due now`)
             : W("visitDue", { name: pkg.package_name, when: localDay(due) }, `${pkg.package_name} visit due ${when}`),
           sub: car,
-          message: `Hi ${who}, ${signoff(me)}. ${car ? `The ${car}` : "Your car"} is due for its ${pkg.package_name} visit${dueIn <= 0 ? "" : ` around ${when}`}. Want me to book you in?`,
+          message: care("service_due", { pack: pkg.package_name, date: dueIn <= 0 ? null : due }),
         });
         continue;
       }
@@ -219,7 +221,7 @@ export function buildThisWeek({ leads = [], customers = [], nudges = [], package
           : W("pkgLeft", { name: pkg.package_name, when: localDay(pkg.expires_at), count: left }, `${pkg.package_name} · ${left} visit${left === 1 ? "" : "s"} left, expires ${when}`),
         sub: car,
         // No price, no offer — it states what they already bought and asks them in.
-        message: `Hi ${who}, ${signoff(me)}. You still have ${left} visit${left === 1 ? "" : "s"} left on your ${pkg.package_name}${gone ? `, which expired on ${when}` : `, valid until ${when}`}. Want to book ${car ? `the ${car}` : "your car"} in?`,
+        message: care("package_unused", { pack: pkg.package_name, count: left, date: pkg.expires_at, gone }),
       });
     }
 
@@ -235,7 +237,7 @@ export function buildThisWeek({ leads = [], customers = [], nudges = [], package
         id: `cust-trade-${c.id}`, kind: "trade_up", rank: 3, age: (owned || 0) * 2 + (vAge || 0),
         customerId: c.id, name: c.name || "Unknown buyer", phone: c.phone,
         why: W("tradeUp", { reasons: reasons.join(" · ") }, `Trade-up ready · ${reasons.join(" · ")}`), sub: car,
-        message: `Hi ${who}, ${signoff(me)}. You have had ${car ? `the ${car}` : "your car"} a while now — if you are thinking about changing, I can take a look at it and tell you what your options are. No obligation.`,
+        message: care("trade_up"),
       });
     }
   }
