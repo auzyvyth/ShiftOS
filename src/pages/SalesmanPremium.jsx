@@ -213,12 +213,14 @@ const OutreachHub = lazyRetry(loadOutreachHub);
 import ThisWeek from "../components/crm/ThisWeek";
 import LeadNextStep from "../components/crm/LeadNextStep";
 import { viewingFor, fmtDay, fmtDayYear, fmtTime } from "../utils/leadDates";
-import { buildThisWeek, waLink as weekWaLink } from "../utils/thisWeek";
+import { buildThisWeek } from "../utils/thisWeek";
 import AssistantPeek from "../components/assistant/AssistantPeek";
+import AssistantFab from "../components/assistant/AssistantFab";
+import { readLastLive } from "../utils/lastLive";
 import { useFindMeMatches } from "../components/findme/FindMeMatchesCard";
 import FindMeActive from "../components/findme/FindMeActive";
 import { useFindMeActive } from "../hooks/useFindMeActive";
-import { buildAssistantCards, hasQuietDot, readStore as readAssistantStore, writeStore as writeAssistantStore, quietCar, unquietCar, addDone } from "../components/assistant/assistantRules";
+import { buildAssistantCards, buildFollowUps, hasQuietDot, readStore as readAssistantStore, writeStore as writeAssistantStore, quietCar, unquietCar, addDone } from "../components/assistant/assistantRules";
 import { copyFor as assistantCopyFor, carName as assistantCarName } from "../components/assistant/assistantCopy";
 import NotificationPanel from "../components/notifications/NotificationPanel";
 import SoldCustomers, { ComingUp } from "./salesmanPremium/SoldCustomers";
@@ -231,7 +233,7 @@ const ChatSheet = lazyRetry(() => import("../components/chat/ChatSheet"));
 const TikTokStudioV3 = lazyRetry(() => import("../components/TikTokStudioV3"));
 const LoanPosterSheet = lazyRetry(() => import("../components/poster/LoanPosterSheet"));
 const OfferWizard = lazyRetry(() => import("../components/offers/OfferWizard")); // BRAND-DEALS-WIZARD: walks a new-car advisor through an offer per model, every visit until done
-const AssistantFeed = lazyRetry(() => import("../components/assistant/AssistantFeed"));
+const Concierge = lazyRetry(() => import("../components/assistant/Concierge"));
 const MotionPosterSheet = lazyRetry(() => import("../components/poster/MotionPosterSheet"));
 import { useChatThreads } from "../hooks/useChat";
 import UpgradeBanner from "../components/ai/UpgradeBanner";
@@ -1080,7 +1082,7 @@ export default function SalesmanPremium() {
  // Changes when a new "opened" alert arrives, so the open Quote tab re-reads its list.
  const quoteNotifKey = `${quoteOpens.length}:${quoteOpens[0]?.id || ""}`;
  const [notifOpen, setNotifOpen] = useState(false);
- // ASSIST-1: the Assistant feed (Premium, beside the bell). Keep / Snooze are remembered on this device only.
+ // ASSIST-1 / CONCIERGE-1: the Assistant (Premium, the floating square). Keep / Snooze are remembered on this device only.
  const [assistantOpen, setAssistantOpen] = useState(false);
  const [assistantStore, setAssistantStore] = useState({ quiet: {}, done: [] });
  useEffect(() => { if (profile?.id) setAssistantStore(readAssistantStore(profile.id)); }, [profile?.id]);
@@ -3563,75 +3565,53 @@ export default function SalesmanPremium() {
  // trade-up rows key off a customer, not a lead, and belong under Sold instead.
  // A raw "how many leads am I working" count doesn't tell you WHICH ones need
  // action, so the nav badge uses this instead of leads.length.
- const leadsNeedingFollowUp = buildThisWeek({
+ const weekItems = buildThisWeek({
  leads, customers, nudges: dueNudges, packages: servicePackages, loanChecks, repName: profile?.full_name,
- }).filter((i) => i.leadId).length;
+ locale: i18n.language?.startsWith("ms") ? "ms-MY" : "en-MY",
+ tr: (id, vars, english) => t(`crm.thisWeek.why.${id}`, { ...vars, defaultValue: english }),
+ });
+ const leadsNeedingFollowUp = weekItems.filter((i) => i.leadId).length;
 
- // ASSIST-1: the Assistant feed. Premium on its own account only (a linked salesman's cars and
+ // ASSIST-1: the Assistant. Premium on its own account only (a linked salesman's cars and
  // bookings belong to the dealer). Rules: src/components/assistant/assistantRules.js.
  const showAssistant = isPremium && !isLinked;
  const assistantCards = showAssistant
  ? buildAssistantCards({ appointments, notifications, silentPick, store: assistantStore, leadsToChase: leadsNeedingFollowUp, findMe: findMeRows })
  : null;
+ // CONCIERGE-1: who to follow up, with the ready Malay message and the loan file (assistantRules.js).
+ const assistantFollow = showAssistant
+ ? buildFollowUps({ weekItems, appointments, needs: assistantCards.needs, leads, applications: loanApplications, checks: loanChecks, repName: profile?.full_name })
+ : [];
  const saveAssistantStore = (next) => { setAssistantStore(next); writeAssistantStore(profile?.id, next); };
- const assistantAction = async (card, key) => {
- const ac = assistantCopyFor(i18n.language);
- if (card.kind === "booking") {
- if (key === "confirm") {
+ const closeAssistant = () => setAssistantOpen(false);
+ // What a tap in the concierge does. Concierge.jsx closes itself first for anything that moves away.
+ // Nothing here sends a message: WhatsApp buttons only open WhatsApp with the text filled in.
+ const assistantOn = {
+ confirmBooking: async (card) => {
  const ok = await updateApptStatus(card.apptId, "confirmed");
  if (ok) {
  const label = [card.name, card.car ? assistantCarName(card.car) : ""].filter(Boolean).join(", ");
  saveAssistantStore(addDone(assistantStore, { id: `confirmed:${card.apptId}`, kind: "confirmed", label }));
- toast.success(ac.toast.confirmed);
+ toast.success(assistantCopyFor(i18n.language).toast.confirmed);
  }
- } else if (key === "reschedule") {
- setAssistantOpen(false); switchTab("enquiries"); setInboxSubTab("bookings");
- } else if (key === "whatsapp") {
- const when = new Date(card.when).toLocaleString(ac.locale, { weekday: "long", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kuala_Lumpur" });
- const href = weekWaLink(card.phone, ac.booking.wa(card, when));
- if (href) window.open(href, "_blank", "noopener,noreferrer");
- }
- } else if (card.kind === "silent") {
- const label = assistantCarName(card.car);
- if (key === "share") handleListingShare(card.car);
- else if (key === "poster") { setAssistantOpen(false); setPosterCar(card.car); }
- else if (key === "keep" || key === "snooze") saveAssistantStore(quietCar(assistantStore, { carId: card.car.id, kind: key, label }));
- } else if (card.kind === "brief") {
- setAssistantOpen(false); switchTab("dashboard");
- } else if (card.notif) {
- // A buyer who wrote: open it where it lives and count it as seen.
- setAssistantOpen(false);
- openNotif(card.notif);
- markNotifsSeen([card.notif.id]);
- }
+ return ok;
+ },
+ reschedule: () => { switchTab("enquiries"); setInboxSubTab("bookings"); },
+ openNotif: (n) => { openNotif(n); markNotifsSeen([n.id]); },
+ contacted: (row) => { if (row.kind !== "viewing") handleThisWeekContacted(row.item || { leadId: row.leadId }); },
+ openLead: (id) => { switchTab("leads"); setDrawerLeadId(id); },
+ openFindMe: (id) => navigate(`/find-me/${id}`),
+ seeAll: () => switchTab("dashboard"),
+ share: (car) => handleListingShare(car),
+ // From "Use this poster" the sheet opens on the style that was on screen.
+ poster: (car, style) => { setPosterInit(style ? { style } : null); setPosterCar(car); },
+ quiet: (card, kind) => saveAssistantStore(quietCar(assistantStore, { carId: card.car.id, kind, label: assistantCarName(card.car) })),
+ undo: (d) => saveAssistantStore(unquietCar(assistantStore, d.carId)),
+ addLead: () => setShowAddLead(true),
+ addCar: () => { switchTab("listings"); setTimeout(() => setShowAddForm(true), 100); },
  };
- const renderAssistantBtn = () => showAssistant && (
- <button
- data-tour-id="assistant-btn"
- onClick={() => setAssistantOpen(true)}
- aria-label={assistantCopyFor(i18n.language).open}
- style={{
- position: "relative", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
- borderRadius: 8, color: "var(--sp-muted,#64748b)", padding: "8px 10px", cursor: "pointer", display: "flex", alignItems: "center", marginRight: 6,
- // The intro's ring is drawn ON the button (outline), not as a layer over the page, so the red count
- // badge (a child) stays in front of it instead of being painted over (owner, 2026-11-29).
- ...(tourMode === "assistant" && tourStep !== null && !tourHidden
- ? { outline: "2px solid var(--sp-accent,#3b82f6)", outlineOffset: 2, boxShadow: "0 0 0 6px rgba(var(--sp-accent-rgb,59,130,246),0.18), 0 0 16px rgba(var(--sp-accent-rgb,59,130,246),0.25)" }
- : null),
- }}
- >
- <MessageSquareText size={15} />
- {assistantCards?.badge > 0 && (
- <span style={{ position: "absolute", top: -5, right: -5, minWidth: 16, height: 16, borderRadius: 8, background: "var(--sp-accent,#dc2626)", color: "#fff", fontSize: 10.5, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 4px" }}>
- {assistantCards.badge > 9 ? "9+" : assistantCards.badge}
- </span>
- )}
- {hasQuietDot(assistantCards) && (
- <span aria-hidden style={{ position: "absolute", top: -3, right: -3, width: 9, height: 9, borderRadius: 9, background: "var(--sp-accent,#dc2626)", boxShadow: "0 0 0 2px var(--sp-canvas,#08090c)" }} />
- )}
- </button>
- );
-
+ // Car lookups for the concierge's thumbnails and the last-Live card.
+ const findAssistantCar = (id) => (id ? myListings.find((c) => c.id === id) || dealerStockCars.find((c) => c.id === id) || null : null);
  // Sidebar rows, shared by the desktop sidebar and the phone drawer so the two
  // keep one shape (owner, 2026-10-25: "keep the colour, just shape and
  // spacing"). Colours are the panel's as before; what changed is the size:
@@ -7337,7 +7317,7 @@ export default function SalesmanPremium() {
  introStep("poster", "numbers", "poster-numbers", Banknote),
  { ...introStep("poster", "download", "poster-download", Download), waitFor: "download" },
  ];
- // Assistant intro (ASSIST-1, owner 2026-11-29): ONE step on the header button. It has no Next: it ends when the
+ // Assistant intro (ASSIST-1, owner 2026-11-29): ONE step on the floating square. It has no Next: it ends when the
  // seller taps the ringed button (the feed opens), or Skip. Plays once, on the Dashboard, after the welcome tour.
  const ASSISTANT_INTRO = [
  { ...introStep("assistant", "btn", "assistant-btn", MessageSquareText), waitFor: "open", noScroll: true, ownRing: true, badge: t("salesmanPremium.intro.assistant.btn.badge") },
@@ -8008,6 +7988,12 @@ export default function SalesmanPremium() {
  );
  }
 
+ // The floating square steps aside wherever it could cover a Send button, and under pop-ups.
+ // Worked out here, after every state it reads is declared.
+ const assistantFabHidden = anyOverlayOpen || notifOpen || mobileNavOpen || !!chatSheet || activeTab === "chat" || activeTab === "quote"
+ || showAddForm || !!editListing || !!selectedCar || !!posterCar || !!motionCar || !!studioCar || !!wonPrompt || !!shareTourCar
+ || (tourStep !== null && tourMode !== "assistant") || loanNewsOpen || lookNewsOpen || posterNewsOpen || offerWizOpen || !!firstSale || renewHold;
+
  // MAIN RENDER
 
  return (
@@ -8210,7 +8196,6 @@ export default function SalesmanPremium() {
  <>
  <img src="/drevo-logo-white.png" alt="Drevo" width="688" height="120" style={{ height: 15, width: "auto", display: "block" }} />
  <div style={{ flex: 1 }} />
- {renderAssistantBtn()}
  <button
  onClick={() => setNotifOpen((v) =>!v)}
  style={{
@@ -8295,7 +8280,6 @@ export default function SalesmanPremium() {
  · {isPremium? t("salesmanPremium.nav.premiumPanel") : t("salesmanPremium.nav.litePanel")}
  </p>
  </div>
- {renderAssistantBtn()}
  <button
  onClick={() => setNotifOpen((v) =>!v)}
  style={{
@@ -9487,18 +9471,23 @@ export default function SalesmanPremium() {
  </Suspense>
  )}
  {showAssistant && assistantCards && (
+ <AssistantFab uid={profile?.id} label={assistantCopyFor(i18n.language).open}
+ count={assistantCards.badge + assistantFollow.length} dot={hasQuietDot(assistantCards)}
+ hidden={assistantFabHidden} ring={tourMode === "assistant" && tourStep !== null && !tourHidden}
+ lift={tourMode === "assistant" && tourStep !== null ? TOUR_BAR_H : 0}
+ onOpen={() => setAssistantOpen(true)} />
+ )}
+ {showAssistant && assistantCards && (
  <AssistantPeek cards={assistantCards} uid={profile?.id} lang={i18n.language}
- blocked={anyOverlayOpen || assistantOpen || notifOpen || mobileNavOpen || !headerVisible || tourStep !== null || !!posterCar}
+ blocked={assistantFabHidden || assistantOpen || tourStep !== null}
  onOpen={() => setAssistantOpen(true)} />
  )}
  {assistantOpen && assistantCards && (
  <Suspense fallback={null}>
- <AssistantFeed cards={assistantCards} lang={i18n.language} isMobile={isMobile}
- onAction={assistantAction}
- onUndo={(d) => saveAssistantStore(unquietCar(assistantStore, d.carId))}
- onClose={() => setAssistantOpen(false)}
- noCars={myListings.length === 0}
- onAddCar={() => { setAssistantOpen(false); switchTab("listings"); setTimeout(() => setShowAddForm(true), 100); }} />
+ <Concierge cards={assistantCards} follow={assistantFollow} lang={i18n.language}
+ sellerName={profile?.full_name} seller={profile} cars={myListings} findCar={findAssistantCar}
+ lastLive={readLastLive(profile?.id)} noCars={myListings.length === 0}
+ on={assistantOn} onClose={closeAssistant} />
  </Suspense>
  )}
 

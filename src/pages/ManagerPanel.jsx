@@ -39,6 +39,7 @@ import { liveChannel } from "../lib/liveChannel";
 import ProfileLoadError from "../components/ProfileLoadError";
 import DateField from '../components/popups/DateField';
 import Select from '../components/popups/Select';
+import { keepOnScreen } from '../utils/keepOnScreen';
 
 const ACCENT = "#f97316";
 
@@ -839,12 +840,14 @@ export default function ManagerPanel() {
                 style={{ position: "fixed", inset: 0, zIndex: 40 }}
               />
               <div
+                ref={keepOnScreen}
                 style={{
                   position: "absolute",
                   top: "115%",
                   right: 0,
                   zIndex: 50,
                   width: 300,
+                  maxWidth: "calc(100vw - 16px)",
                   maxHeight: 360,
                   overflowY: "auto",
                   background: "#0d1117",
@@ -1585,6 +1588,7 @@ export default function ManagerPanel() {
                                     }}
                                   />
                                   <div
+                                    ref={keepOnScreen}
                                     style={{
                                       position: "absolute",
                                       top: "100%",

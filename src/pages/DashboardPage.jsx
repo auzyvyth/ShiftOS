@@ -151,6 +151,7 @@ import { DELIVERIES_OPEN } from "../utils/storefrontLayout";
 import DateField from '../components/popups/DateField';
 import Select from '../components/popups/Select';
 import { askConfirm } from '../components/popups/dialog';
+import { keepOnScreen } from '../utils/keepOnScreen';
 
 // Cache namespace for the dealer dashboard (keys look like `dash_listings_<uid>`).
 // Deliberately keyed on the AUTH uid, not the dealer id: a manager and their
@@ -1185,7 +1186,7 @@ export default function DashboardPage() {
           <ChevronDown style={{ width: 12, height: 12, color: premiumLight.textMuted }} />
         </button>
         {open && (
-          <div style={{ position: 'absolute', right: 0, top: '100%', marginTop: 6, zIndex: 50, background: '#fff', borderRadius: 12, boxShadow: premiumLight.shadow, padding: 4, minWidth: 140 }}>
+          <div ref={keepOnScreen} style={{ position: 'absolute', right: 0, top: '100%', marginTop: 6, zIndex: 50, background: '#fff', borderRadius: 12, boxShadow: premiumLight.shadow, padding: 4, minWidth: 140 }}>
             {Object.entries(STATUS).map(([key, val]) => (
               <button
                 key={key}
@@ -1789,7 +1790,7 @@ export default function DashboardPage() {
             {notifOpen && (
               <>
                 <div onClick={() => setNotifOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 40 }} />
-                <div style={{ position: 'absolute', top: '110%', right: 0, zIndex: 50, width: 320, maxHeight: 420, overflowY: 'auto', background: '#FFFFFF', border: '1px solid #EAECF0', borderRadius: 12, boxShadow: '0 8px 32px rgba(15,23,42,0.12)', fontFamily: "system-ui, sans-serif" }}>
+                <div ref={keepOnScreen} style={{ position: 'absolute', top: '110%', right: 0, zIndex: 50, width: 320, maxWidth: 'calc(100vw - 16px)', maxHeight: 420, overflowY: 'auto', background: '#FFFFFF', border: '1px solid #EAECF0', borderRadius: 12, boxShadow: '0 8px 32px rgba(15,23,42,0.12)', fontFamily: "system-ui, sans-serif" }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', borderBottom: '1px solid rgba(17,24,39,0.06)' }}>
                     <span style={{ fontSize: 13, fontWeight: 600, color: color.ink }}>Notifications</span>
                     {notifCount > 0 && <button onClick={markAllRead} style={{ fontSize: 11, color: color.textMuted, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>Mark all read</button>}

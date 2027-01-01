@@ -98,6 +98,10 @@ export const MODEL_PAGE_CSS = `
   .ncm-wa { flex-shrink: 0; height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: #0f1115; color: #fff; display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
   @media (max-width: 340px) { .ncm-wa span { display: none; } .ncm-wa { width: 46px; padding: 0; justify-content: center; } }
   .ncm-more { margin: 10px auto 0; display: flex; align-items: center; gap: 2px; background: none; border: 0; font: inherit; font-size: 13.5px; font-weight: 700; color: #111827; cursor: pointer; min-height: 40px; }
+  .ncm-ask-price { margin-top: 12px; width: 100%; height: 50px; border: 0; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .ncm-cmp { margin-top: 8px; width: 100%; height: 48px; border-radius: 10px; border: 1px solid #111827; background: #fff; color: #111827; display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .ncm-cmp.on { border-color: #dc2626; color: #dc2626; }
+  .ncm-cmp:disabled { opacity: .5; cursor: default; }
   .ncm-ask { margin-top: 12px; height: 48px; border-radius: 13px; background: #fff; box-shadow: 0 0 0 1px rgba(15,23,42,.09); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 700; color: #111827; text-decoration: none; }
   .ncm-ask small { font-weight: 600; color: #6b7280; font-size: 13px; }
   .ncm-safe { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgba(15,23,42,.09); display: flex; gap: 10px; align-items: flex-start; }

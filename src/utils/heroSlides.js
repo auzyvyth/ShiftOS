@@ -9,6 +9,8 @@
 //        | { kind: "brand", seller: <slug>, brand: "Proton" }  one seller's offers on one brand
 //   plus, when the owner wrote a note: { note, rebate, until } (the figure and date the note was written for).
 
+import { stillShown } from './offerNote.js';
+
 export const MAX_SLIDES = 6;
 export const NOTE_MAX = 90;
 
@@ -44,7 +46,8 @@ export function normalizeHero(raw) {
 // Today in Malaysia as YYYY-MM-DD (MYT has no daylight saving). An offer runs through its end date.
 export const todayMY = (now = new Date()) => new Date(now.getTime() + 8 * 3600e3).toISOString().slice(0, 10);
 
-export const liveOnly = (offers, today) => (offers || []).filter((d) => !d.until || d.until >= today);
+// OFFER-NOTE: a just-ended year-end offer stays (utils/offerNote.js); the slide prints the precaution line.
+export const liveOnly = (offers, today) => (offers || []).filter((d) => stillShown(d.until, today));
 
 // The live offer rows behind one pick, biggest rebate first.
 export function rowsFor(pick, offers) {

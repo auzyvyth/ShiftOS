@@ -6,7 +6,7 @@ import { Radio } from 'lucide-react';
 // open. An icon (a live signal) plus, where there is room, the word "Aktif" in the same green.
 // Owner's design rules: no pill, no badge, no tint. So: no background, no border, no padding box.
 //
-// Used by: the Assistant's Find me list (AssistantFeed.jsx via FindMeMatchesList), Lite's
+// Used by: the Assistant's Find me list (components/assistant/Concierge.jsx), Lite's
 // dashboard card (FindMeMatchesCard.jsx), the Enquiries lead cards (SalesmanPremium.jsx,
 // SalesmanLite.jsx), the chat list (SellerInbox.jsx) and the pinned request card in a chat
 // (PinnedRequestCard.jsx). What counts as active is decided in the database, not here

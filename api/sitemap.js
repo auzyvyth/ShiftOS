@@ -4,6 +4,8 @@ import { ARTICLE_PAGES } from "../src/config/articlePages.generated.js";
 import { HUB_BASE, HUB_LIVE, HUB_ROW_COLS, buildHubs, MODEL_GUIDES } from "../src/utils/modelHubs.js";
 import { newModelPath } from "../src/utils/newCars.js";
 import { SEO_MODELS } from "../src/config/newCarSeo.js";
+import { comparePairPath } from "../src/config/comparePairs.js";
+import { comparePairsWithPrices } from "../src/utils/comparePairs.js";
 import { loanPath } from "../src/utils/brandLoan.js";
 import { hubPath } from "../src/utils/brandHub.js";
 import { dealsSitemapPaths } from "../src/config/dealsCopy.js";
@@ -237,6 +239,10 @@ export default async function handler(req) {
         if (seen.has(path)) continue;
         seen.add(path);
         staticRoutes.push({ path, changefreq: "weekly", priority: "0.7" });
+      }
+      // CMP-PAIRS: only a pair whose two models both have an active variant (the page 404s otherwise).
+      for (const p of comparePairsWithPrices(Array.isArray(ncRows) ? ncRows : [])) {
+        staticRoutes.push({ path: comparePairPath(p.slug), changefreq: "weekly", priority: "0.7" });
       }
       // NEWCAR-SEO: the English address of each search-ready model page.
       for (const cfg of Object.values(SEO_MODELS)) {

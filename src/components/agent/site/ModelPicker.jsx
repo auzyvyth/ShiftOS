@@ -12,7 +12,9 @@ import { useNewCarInfo, useNewCarVariant, useNewCarInfos, specRows } from '../..
 import { useModelColours } from '../../../hooks/useModelColours';
 import { colourDot, colourPhoto, withColourPhoto } from '../../../utils/modelColours';
 import ModelHelper from './ModelHelper';
-import { findOffer, untilLabel, myToday } from '../../../utils/pageSite';
+import { findPublicOffer, untilLabel, myToday } from '../../../utils/pageSite';
+import OfferNote from '../../offers/OfferNote';
+import { hasEnded } from '../../../utils/offerNote';
 import { offerPrice, offerWords, isPerVariant, rebateFor } from '../../../utils/offerPrice';
 import { urgencyWords, urgencyLine } from '../../../utils/offerUrgency';
 import OfferUrgency from '../../offers/OfferUrgency';
@@ -34,7 +36,7 @@ import OfferUrgency from '../../offers/OfferUrgency';
 
 // The seller's live offer for this card: same model, and the same brand when the offer names one.
 const offerFor = (site, car) => {
-  const o = findOffer(site, car?.model, myToday());
+  const o = findPublicOffer(site, car?.model, myToday());
   if (!o) return null;
   return !o.brand || String(o.brand).toLowerCase() === String(car?.brand || '').toLowerCase() ? o : null;
 };
@@ -113,7 +115,8 @@ function Build({ car, note, offer, firstName, hasWa, waUrlFor, onWhatsApp, onCal
               {words && <p className="cfg-offer-r">{words.rebate}</p>}
               {words?.net && <p className="cfg-offer-n">{words.net}</p>}
               {/* The end day is said once: in red above when it is close, else here. */}
-              <p className="cfg-offer-f">{urg?.ending ? t('apm.offerFineNoDate', { name: firstName }) : t('apm.offerFine', { until: untilLabel(offer.until, myToday(), lang), name: firstName })}</p>
+              <p className="cfg-offer-f">{urg?.ending || hasEnded(offer.until, myToday()) ? t('apm.offerFineNoDate', { name: firstName }) : t('apm.offerFine', { until: untilLabel(offer.until, myToday(), lang), name: firstName })}</p>
+              <OfferNote until={offer.until} lang={lang} />
             </div>
           )}
         </div>

@@ -6,7 +6,7 @@ import { trackEvent } from "../../utils/analytics";
 import { Helmet } from "react-helmet";
 import {
   ChevronRight, ChevronDown, ChevronLeft, ArrowRight, Tag, BadgePercent, Zap, MapPin, Trophy,
-  CalendarDays, SlidersHorizontal, Clock, Info, Check, ShieldCheck, X,
+  CalendarDays, SlidersHorizontal, Clock, Info, Check, ShieldCheck, X, ArrowUpDown,
 } from "lucide-react";
 import MarketplaceHeader from "../../components/MarketplaceHeader";
 import MarketplaceFooter from "../../components/MarketplaceFooter";
@@ -25,8 +25,20 @@ import { malaysiaDate } from "../../utils/myDay";
 import { urgencyWords } from "../../utils/offerUrgency";
 import { netAfter } from "../../utils/offerPrice";
 import OfferUrgency from "../../components/offers/OfferUrgency";
-import { useDeals, dealBrands, dealModels, dealBrandCards, dealHomeModels, dealTopModels, rebateVersion } from "./useDeals";
+import OfferNote from "../../components/offers/OfferNote";
+import { hasEnded } from "../../utils/offerNote";
+import { useDeals, dealBrands, dealModels, dealBrandCards, dealTopModels, rebateVersion } from "./useDeals";
+import { allDealModels, filterModels, PRICE_BANDS, BAND_LABEL } from "./dealFilters";
+import useAdvisorModels from '../../hooks/useAdvisorModels';
+// FESTIVE: the CNY / Hari Raya look, on only while ticked in the console (config/seasons.js).
+import { useSeason } from '../../hooks/useSeason';
+import FestiveDeals from '../../components/season/FestiveDeals';
+import { Hanging } from '../../components/season/motifs';
+import SectionBoundary from '../../components/SectionBoundary';
 import Select from '../../components/popups/Select';
+import ContactGate from '../../components/ContactGate';
+import CompareToggle from '../../components/CompareToggle';
+import useModelCards from '../../hooks/useModelCards';
 
 // /deals, /deals/:brand, /deals/:brand/:model -- OFFERS-1 (IDEA-64, owner 2026-12-13), laid out
 // 1:1 on the owner's three reference screens with three changes he agreed: our wordmark (the
@@ -43,6 +55,10 @@ const SHORT_REPLY = {
   "Usually replies within a day": "Replies in ~1 day",
 };
 const shortDate = (d) => (d ? new Date(d).toLocaleDateString("en-MY", { day: "numeric", month: "short", timeZone: "Asia/Kuala_Lumpur" }) : "-");
+// OFFER-NOTE: the just-ended year-end offers stay on show (utils/offerNote.js). `latestUntil` picks the list's wording:
+// if even the latest offer has ended, the line says so.
+const latestUntil = (list) => (list || []).reduce((m, d) => (String(d.until || "") > m ? String(d.until) : m), "");
+const ended = (until) => hasEnded(until, malaysiaDate());
 const giftCount = (d) => (d.gifts || []).length + (d.other ? 1 : 0);
 // "As low as RM x with the full rebate" = the model's cheapest Peninsular official price minus the dealership's
 // rebate the advisor lists. Only for an advisor on the Peninsular price list: Sabah, Sarawak, Labuan and Langkawi have
@@ -93,6 +109,7 @@ export default function DealsPage() {
   useEffect(() => { window.scrollTo(0, 0); }, [view, bSlug, mSlug]);
   // MKT-OVERVIEW: one page view per /deals, /deals/<brand>, /deals/<brand>/<model> (Console > Marketplace > Overview).
   useMarketplaceTracking();
+  const season = useSeason();
 
   if (bSlug && !brand) return <Navigate to="/deals" replace />;
 
@@ -106,9 +123,9 @@ export default function DealsPage() {
         <meta name="description" content="Same car, same price. Compare what each sales advisor offers: dealer rebate, tint, dashcam, free service." />
       </Helmet>
       <MarketplaceHeader />
-      <main className="dl keep-alpha">
+      <main className={`dl keep-alpha${season ? ` fs-deals fs--${season}` : ""}`}>
         {!s ? <Skeleton /> : s.error ? <LoadError /> : view === "home" ? (
-          <HomeView s={s} brands={brands} />
+          season ? <SectionBoundary name="festive-deals"><FestiveDeals season={season} s={s} /></SectionBoundary> : <HomeView s={s} brands={brands} />
         ) : view === "brand" ? (
           models.length ? <BrandView s={s} brand={brand} models={models} /> : <NoBrandOffers brand={brand} />
         ) : model ? (
@@ -130,7 +147,9 @@ const plural = (n, w) => `${w}${n === 1 ? "" : "s"}`;
 
 function HomeView({ s, brands }) {
   const cards = useMemo(() => dealBrandCards(s), [s]);
-  const models = useMemo(() => dealHomeModels(s, 8), [s]);
+  const all = useMemo(() => allDealModels(s), [s]);
+  const [pick, setPick] = useState({ brand: null, band: "all", sort: "rebate" });
+  const models = filterModels(all, pick);
   const top = useMemo(() => dealTopModels(s)[0], [s]);
   const offers = s.deals || [];
   const advisors = new Set(offers.map((d) => d.slug)).size;
@@ -152,9 +171,10 @@ function HomeView({ s, brands }) {
             <dl className="dl-facts">
               <div><dt>Live {plural(offers.length, "offer")}</dt><dd>{offers.length}</dd></div>
               <div><dt>Sales {plural(advisors, "advisor")}</dt><dd>{advisors}</dd></div>
-              {ends && <div><dt>Offers end</dt><dd>{shortDate(ends)}</dd></div>}
+              {ends && <div><dt>Offers {ended(ends) ? "ended" : "end"}</dt><dd>{shortDate(ends)}</dd></div>}
             </dl>
           </div>
+          <OfferNote until={latestUntil(offers)} many style={{ margin: "10px 0 16px" }} />
           <div className="dl-brands">
             {cards.map((c) => <DealBrandCard key={c.brand} c={c} />)}
           </div>
@@ -162,7 +182,23 @@ function HomeView({ s, brands }) {
       </section>
 
       <section className="dl-home dl-sec">
-        <div className="dl-sec-h"><h2>Offers by model</h2></div>
+        <div className="dl-sec-h">
+          <h2>Offers by model</h2>
+          <button type="button" className="dl-chip" onClick={() => setPick((v) => ({ ...v, sort: v.sort === "rebate" ? "price" : "rebate" }))}>
+            {pick.sort === "rebate" ? "Biggest rebate" : "Lowest price"} <ArrowUpDown size={13} aria-hidden="true" />
+          </button>
+        </div>
+        <div className="dl-chips" role="group" aria-label="Brand">
+          {[null, ...brands].map((b) => (
+            <button key={b || "all"} type="button" className="dl-chip" aria-pressed={pick.brand === b} onClick={() => setPick((v) => ({ ...v, brand: b }))}>{b || "All brands"}</button>
+          ))}
+        </div>
+        <div className="dl-chips" role="group" aria-label="Price">
+          {PRICE_BANDS.map((p) => (
+            <button key={p.key} type="button" className="dl-chip" aria-pressed={pick.band === p.key} onClick={() => setPick((v) => ({ ...v, band: p.key }))}>{BAND_LABEL.en[p.key]}</button>
+          ))}
+        </div>
+        {!models.length && <p className="dl-none">No offers in this price range yet.</p>}
         <div className="dl-models">
           {models.map((m) => (
             <Link key={`${m.brand}|${m.model}`} to={dealsPath(m.brand, m.model)} className="dl-om">
@@ -198,6 +234,7 @@ function HomeView({ s, brands }) {
             </span>
             {top.photo && <img className={`dl-promo-car${isFramed(top.photo) ? " dl-cut" : ""}`} src={cdnImg(top.photo, 900, 80)} alt="" />}
           </Link>
+          <OfferNote until={latestUntil(offers)} many />
         </section>
       )}
 
@@ -249,7 +286,7 @@ function DealBrandCard({ c }) {
         </span>
       )}
       <span className="dl-bc-foot">
-        <small>{[c.from ? `Cars from ${rm(c.from)}` : null, c.ends ? `Offers end ${shortDate(c.ends)}` : null].filter(Boolean).join(" · ")}</small>
+        <small>{[c.from ? `Cars from ${rm(c.from)}` : null, c.ends ? `Offers ${ended(c.ends) ? "ended" : "end"} ${shortDate(c.ends)}` : null].filter(Boolean).join(" · ")}</small>
         <span className="dl-bc-cta">See {c.brand} deals <ArrowRight size={17} aria-hidden="true" /></span>
       </span>
     </Link>
@@ -266,6 +303,7 @@ const MODEL_SORTS = [
 function BrandView({ s, brand, models }) {
   const [sort, setSort] = useState("offers");
   const [state, setState] = useState(() => readBuyerState(MY_STATES));
+  const cards = useModelCards(brand); // NEWCAR-CMP: the compare button on each model
   const deals = (s.deals || []).filter((d) => d.brand === brand);
   const topRebate = deals.reduce((n, d) => Math.max(n, Number(d.rebate) || 0), 0);
   const hero = models.slice().sort((a, b) => b.count - a.count)[0];
@@ -296,6 +334,8 @@ function BrandView({ s, brand, models }) {
           </label>
         </div>
 
+        <OfferNote until={latestUntil(deals)} many style={{ margin: "14px 0 0" }} />
+
         <div className="dl-sec-h dl-sec-h2">
           <h2>{brand} models</h2>
           <label className="dl-sortsel">
@@ -307,7 +347,8 @@ function BrandView({ s, brand, models }) {
         </div>
         <div className="dl-grid">
           {list.map((m, i) => (
-            <Link key={m.model} to={dealsPath(brand, m.model)} className={`dl-mc${i === 0 && sort === "offers" ? " on" : ""}`}>
+            <div key={m.model} className="dl-mc-wrap">
+            <Link to={dealsPath(brand, m.model)} className={`dl-mc${i === 0 && sort === "offers" ? " on" : ""}`}>
               <span className="dl-mc-badge">{m.count} offer{m.count === 1 ? "" : "s"}</span>
               <span className="dl-mc-img">{m.photo && <img className={isFramed(m.photo) ? "dl-cut" : undefined} src={cdnImg(m.photo, 480, 75)} alt="" loading="lazy" />}</span>
               <b>{modelDisplayName(brand, m.model).replace(`${brand} `, "")}</b>
@@ -317,6 +358,8 @@ function BrandView({ s, brand, models }) {
                 <i><ChevronRight size={18} /></i>
               </span>
             </Link>
+            <CompareToggle ids={cards?.get(m.model)} name={modelDisplayName(brand, m.model)} />
+            </div>
           ))}
           <div className={`dl-ask${list.length % 4 === 0 ? " row" : ""}`} style={{ "--ask2": 2 - (list.length % 2), "--ask3": 3 - (list.length % 3), "--ask4": 4 - (list.length % 4) }}>
             <Tag size={34} strokeWidth={1.4} />
@@ -438,8 +481,8 @@ function daysLeft(until) {
 }
 function leftLabel(until) {
   const n = daysLeft(until);
-  if (!Number.isFinite(n)) return "";
-  if (n <= 0) return "Ends today";
+  if (!Number.isFinite(n) || n < 0) return "";
+  if (n === 0) return "Ends today";
   return n === 1 ? "1 day left" : `${n} days left`;
 }
 
@@ -539,7 +582,8 @@ function OfferCard({ d, brand, model, from, first, top, openRows, canPick, picke
         )}
         {/* OFFER-TAGS: the advisor's label ("Limited stock: 3 left", "Rare find"), red text (the end date is already in the meta row below). */}
         {units && <OfferUrgency offer={d} today={malaysiaDate()} lang="en" showEnding={false} style={{ margin: "2px 0" }} />}
-        <div className="dl-meta"><span><Clock size={15} strokeWidth={1.8} /> Offer ends {fmtDate(d.until)}</span>{left && <b>{left}</b>}</div>
+        <OfferNote until={d.until} style={{ margin: "2px 0" }} />
+        <div className="dl-meta"><span><Clock size={15} strokeWidth={1.8} /> Offer {ended(d.until) ? "ended" : "ends"} {fmtDate(d.until)}</span>{left && <b>{left}</b>}</div>
         {wa && (
           <a className={`dl-wa${first ? " solid" : ""}`} href={wa} target="_blank" rel="noopener noreferrer" onClick={() => trackOffer("wa", d, brand, model)}>
             <WaGlyph /> <span>WhatsApp {first1}</span> <ArrowRight size={16} />
@@ -668,7 +712,7 @@ function CompareTable({ list, brand, model, from, onRemove }) {
               })}
             </tr>
             <tr>
-              <th scope="row" className="dl-cmp-l">Offer ends</th>
+              <th scope="row" className="dl-cmp-l">Offer {ended(latestUntil(list)) ? "ended" : "ends"}</th>
               {list.map((d) => <td key={d.slug}>{fmtDate(d.until)}{leftLabel(d.until) && <small>{leftLabel(d.until)}</small>}</td>)}
             </tr>
             <tr className="dl-cmp-act">
@@ -678,6 +722,7 @@ function CompareTable({ list, brand, model, from, onRemove }) {
           </tbody>
         </table>
       </div>
+      <OfferNote until={latestUntil(list)} many />
       {anyAfter && <p className="dl-note">With full rebate = the cheapest variant's official Peninsular price, on the road without insurance, minus the full rebate the advisor lists. Not every buyer gets all of it (some parts depend on a trade-in or other terms).{anyVr ? " Where the rebate differs by variant, it's the variant that comes out cheapest after its own rebate, named under the figure." : ""} Confirm the final price with the advisor.</p>}
       {open && <OfferDetails d={open} brand={brand} model={model} onClose={() => setOpen(null)} />}
     </>
@@ -690,14 +735,20 @@ function CompareWa({ d, brand, model, solid }) {
   return <a className={`dl-wa dl-cmp-wa${solid ? " solid" : ""}`} href={wa} target="_blank" rel="noopener noreferrer" onClick={() => trackOffer("wa", d, brand, model)}><WaGlyph /> <span>{first1}</span></a>;
 }
 
-function OfferDetails({ d, brand, model, onClose }) {
+// NEWCAR-CMP (owner 2026-12-31): also the pop-up on the model page and /compare (components/offers/AdvisorSheet).
+// WhatsApp goes through ContactGate (name, then the lead on the advisor's card) when the offer has a card.
+export function OfferDetails({ d, brand, model, pick, onClose }) {
+  const [gate, setGate] = useState(false);
   useModalHistory(true, onClose);
-  useEffect(() => { document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = ""; }; }, []);
+  // Put back what was there: the advisor list under this pop-up keeps the page still too.
+  useEffect(() => { const before = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = before; }; }, []);
   const { reply, rebate, first1, wa, where } = useOfferFacts(d, brand, model);
   const gifts = d.gifts || [];
   const left = leftLabel(d.until);
   const units = urgencyWords(d, malaysiaDate(), "en")?.label || ""; // OFFER-UNITS / OFFER-TAGS
-  return createPortal(
+  return (
+    <>
+    {createPortal(
     <div className="dl-sheet-bg dl-det-bg" onClick={onClose} role="presentation">
       <div className="dl-sheet dl-det" role="dialog" aria-modal="true" aria-label={`Offer from ${d.full_name}`} onClick={(e) => e.stopPropagation()}>
         <span className="dl-grab" aria-hidden="true" />
@@ -718,18 +769,26 @@ function OfferDetails({ d, brand, model, onClose }) {
         )}
         {d.other && (<><h3 className="dl-det-t">Also from the advisor</h3><p className="dl-det-o"><OfferIcon name="other" size={16} /> {d.other}</p></>)}
         {units && <OfferUrgency offer={d} today={malaysiaDate()} lang="en" showEnding={false} style={{ margin: "6px 0 10px" }} />}
-        <div className="dl-det-row"><span>Offer ends</span><b>{fmtDate(d.until)}{left ? ` · ${left}` : ""}</b></div>
+        <div className="dl-det-row"><span>Offer {ended(d.until) ? "ended" : "ends"}</span><b>{fmtDate(d.until)}{left ? ` · ${left}` : ""}</b></div>
+        <OfferNote until={d.until} style={{ margin: "0 0 8px" }} />
         <p className="dl-det-n">Offers are written by the advisor, not by Drevo. Confirm the offer in writing before you pay anything.</p>
-        {wa && (
+        {wa && (d.card_id ? (
+          <button type="button" className="dl-wa solid dl-wa-btn" onClick={() => { trackOffer("wa", d, brand, model); setGate(true); }}>
+            <WaGlyph /> <span>WhatsApp {first1}</span> <ArrowRight size={16} />
+          </button>
+        ) : (
           <a className="dl-wa solid" href={wa} target="_blank" rel="noopener noreferrer" onClick={() => trackOffer("wa", d, brand, model)}>
             <WaGlyph /> <span>WhatsApp {first1}</span> <ArrowRight size={16} />
           </a>
-        )}
+        ))}
         <Link to={d.card_slug ? `/showroom/${d.card_slug}` : `/s/${d.slug}`} className="dl-det-link" onClick={onClose}>View the car</Link>
       </div>
       <style>{CSS}</style>
     </div>,
     document.body,
+    )}
+    <ContactGate open={gate} onClose={() => setGate(false)} waUrl={wa} carId={d.card_id || null} carName={`${brand} ${model}`} pick={pick} />
+    </>
   );
 }
 
@@ -768,8 +827,10 @@ const brandPhoto = (brand) => {
 };
 function Banner({ brand, title, sub, photo, flip, back, big, cars }) {
   const word = (FEATURE_THEMES[brand] || DEFAULT_THEME).wordmark && LOGOS[brand];
+  const season = useSeason();
   return (
     <section className={`dl-ban${big ? " big" : ""}`}>
+      {season && <Hanging season={season} style={{ right: 10, top: 0 }} w={34} />}
       <div className="dl-wrap dl-ban-in">
         <Link to={back} className="dl-back" aria-label="Back"><ChevronLeft size={22} /></Link>
         <div className={`dl-ban-t${word ? " word" : title !== brand ? " kick" : ""}`}>
@@ -849,12 +910,22 @@ function LoadError() {
   );
 }
 
+// No offers at all: show the models anyway, each one opening the advisors who sell it.
 function EmptyAll() {
+  const models = useAdvisorModels();
   return (
     <div className="dl-wrap dl-empty">
       <h1>No offers yet</h1>
-      <p>Sales advisors have not posted any offers yet. Browse new cars and message an advisor directly.</p>
-      <Link to="/new-cars/proton">New Proton cars <ChevronRight size={16} /></Link>
+      <p>Pick a model and ask a sales advisor.</p>
+      <div className="dl-models">
+        {(models || []).map((m) => (
+          <Link key={`${m.brand}|${m.model}`} to={newModelPath(m.brand, m.model)} className="dl-om">
+            <span className="dl-om-img">{m.photo && <img className={isFramed(m.photo) ? "dl-cut" : undefined} src={cdnImg(m.photo, 480, 75)} alt="" loading="lazy" />}</span>
+            <b>{modelDisplayName(m.brand, m.model)}</b>
+            <span className="dl-om-f"><small>{m.from ? `From ${rm(m.from)} · ` : ""}Ask an advisor</small><ChevronRight size={16} aria-hidden="true" /></span>
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }
@@ -920,6 +991,13 @@ const CSS = `
   .dl-bc-foot { grid-area: foot; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 1px solid rgba(15,23,42,.08); }
   .dl-bc-foot small { font-size: 13px; color: #4b5260; }
   .dl-bc-cta { display: inline-flex; flex: 1 0 100%; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; background: #0f1115; color: #fff; font-size: 14.5px; font-weight: 700; box-shadow: 0 8px 18px rgba(15,17,21,.18); }
+
+  /* Home: brand and price filters over the model cards. */
+  .dl-chips { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 10px; scrollbar-width: none; }
+  .dl-chips::-webkit-scrollbar { display: none; }
+  .dl-chip { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 1px solid #d5d8de; border-radius: 10px; background: #fff; color: #0f1115; font: inherit; font-size: 13.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .dl-chip[aria-pressed="true"] { border-color: #0f1115; background: #0f1115; color: #fff; }
+  .dl-none { margin: 4px 0 12px; font-size: 14px; color: #4b5260; }
 
   /* Home: model cards */
   .dl-models { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--dl-gap); }
@@ -1024,6 +1102,9 @@ const CSS = `
   .dl-sortsel [data-select] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
   .dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--dl-gap); }
   .dl-mc { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 18px; overflow: hidden; background: linear-gradient(180deg, #eef1f6, #fff 55%); box-shadow: 0 14px 32px rgba(15,23,42,.07), inset 0 0 0 1px rgba(15,23,42,.06); padding: 0 0 12px; text-decoration: none; color: inherit; }
+  .dl-mc-wrap { position: relative; display: flex; min-width: 0; }
+  .dl-mc-wrap > .dl-mc { flex: 1; }
+  .dl-wa-btn { border: 0; width: 100%; font-family: inherit; cursor: pointer; }
   .dl-mc.on { box-shadow: 0 0 0 2px #e5232f; background: linear-gradient(180deg, #fff, #fff4f5 80%); }
   .dl-mc-badge { position: absolute; top: 12px; left: 12px; z-index: 2; height: 26px; padding: 0 9px; border-radius: 999px; background: rgba(255,255,255,.92); box-shadow: 0 1px 4px rgba(15,23,42,.08); font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; }
   .dl-mc.on .dl-mc-badge { background: #e5232f; color: #fff; }
@@ -1211,7 +1292,8 @@ const CSS = `
   .dl-empty { padding-top: 40px; padding-bottom: 40px; }
   .dl-empty h1 { font-size: 24px; margin: 0 0 8px; }
   .dl-empty p { color: #4b5260; margin: 0 0 14px; }
-  .dl-empty a { display: flex; align-items: center; gap: 4px; font-weight: 700; color: #0f1115; margin-top: 8px; }
+  .dl-empty .dl-models a { display: flex; flex-direction: column; align-items: stretch; margin-top: 0; }
+  .dl-empty > a { display: flex; align-items: center; gap: 4px; font-weight: 700; color: #0f1115; margin-top: 8px; }
 
   @media (max-width: 360px) {
     .dl-reb strong { font-size: 32px; }

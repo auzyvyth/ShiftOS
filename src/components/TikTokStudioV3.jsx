@@ -93,6 +93,7 @@ import { loadCustomFonts, saveCustomFont, deleteCustomFont } from "./studio/cust
 import { useTranslation } from 'react-i18next';
 import ColorField from './popups/ColorField';
 import { askConfirm } from './popups/dialog';
+import { keepOnScreen } from '../utils/keepOnScreen';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 // A press moves the object only after the finger travels this far.
@@ -1349,6 +1350,7 @@ function SelectionOverlay({
           nothing here repeats a panel control. Flips below the element near
           the top edge so it is never cut off. */}
       <div
+        ref={(el) => keepOnScreen(el)}
         style={{
           position: "absolute",
           ...(bounds.top < 130

@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Helmet } from 'react-helmet';
 import { useTranslation } from 'react-i18next';
 import { valLabel } from '../utils/valLabel';
-import { RotateCcw, Car, CarFront, Calculator, UserSearch, SlidersHorizontal, Search, ArrowRight, X, Check } from 'lucide-react';
+import { RotateCcw, Car, CarFront, Calculator, UserSearch, SlidersHorizontal, Search, ArrowRight, X, Check, Tag } from 'lucide-react';
 import { useCompare } from '../hooks/useCompare';
 import MarketplaceFooter from '../components/MarketplaceFooter';
 import ShowroomCard, { ShowroomCardSkeleton } from '@/components/ShowroomCard';
@@ -27,7 +27,12 @@ import { useViewProgress } from '../hooks/useViewProgress';
 import { clearCarProgress } from '../utils/viewProgress';
 import BrandFeature from '../components/marketplace/BrandFeature';
 import SectionBoundary from '../components/SectionBoundary';
-import HeroDealsTab, { useHasDeals } from '../components/marketplace/HeroDealsTab';
+import { useHasDeals } from '../components/marketplace/HeroDealsTab';
+// FESTIVE: the CNY / Hari Raya hero, on only while ticked in the console (config/seasons.js).
+import FestiveHomeHero from '../components/season/FestiveHomeHero';
+import { useFestiveDark } from '../components/season/festiveParts';
+import { WaveBottom } from '../components/season/motifs';
+import { useSeason } from '../hooks/useSeason';
 import { hubPath } from '../utils/brandHub';
 import HeroSlides from '../components/marketplace/HeroSlides';
 import { brandFeatureCards } from '../utils/brandFeature';
@@ -212,6 +217,10 @@ export default function MarketplacePage() {
   // browse-by-brand list. Empty until loaded.
   const [newBrands, setNewBrands] = useState([]);
   const hasDeals = useHasDeals();
+  // The festive hero talks about offers, so it only runs while there is at least one.
+  const season = useSeason();
+  const festive = hasDeals !== false ? season : null;
+  const festiveDark = useFestiveDark();
   // "Explore your favourite brand" cards (BRAND-FEATURE), counted from the SAME read.
   const [featureCards, setFeatureCards] = useState([]);
 
@@ -832,7 +841,7 @@ export default function MarketplacePage() {
         }
       `}</style>
 
-      <MarketplaceHeader glass />
+      <MarketplaceHeader glass={!festive} />
 
       {advancedUsed.current && (
         <Suspense fallback={null}>
@@ -852,7 +861,8 @@ export default function MarketplacePage() {
               HERO-SLIDES: offers picked in the console show first (HeroSlides.jsx). ── */}
         {/* HERO-SIDE: from 1280px the search card sits at the bottom right of the hero (home.css), so
               all of it is on screen on landing; narrower screens keep it under the hero. */}
-        <div className="hh-top">
+        <div className={festive ? `fs fs--${festive}${festiveDark ? ' fs--dark' : ''} fs-home keep-alpha` : 'hh-top'}>
+        {festive ? <SectionBoundary name="festive-hero"><FestiveHomeHero season={festive} /></SectionBoundary> : (
         <HeroSlides config={marketplaceSettings.home_hero}>
           <section className="hh">
             <div className="hh-stage" aria-hidden="true" />
@@ -869,21 +879,25 @@ export default function MarketplacePage() {
             </div>
           </section>
         </HeroSlides>
+        )}
 
-        {/* Used & Recon search, with New and Deals as links to the Deals page
-            (owner, 2026-12-29: no brand picker here). New shows only once a
-            live new-car card does. */}
+        {/* Used & Recon search, with one link for new cars (owner, 2026-12-31: make the offers easy
+            to find, so "New" and "Deals", which both opened /deals, are now one tab). It reads
+            "New car offers" while offers are live, else "New" to a brand page. */}
         <div className="hh-search">
           <div className="hh-tabs" role="group" aria-label={t('mkt.condition')}>
             <button type="button" className="hh-tab" aria-pressed="true">
               <Car aria-hidden="true" /> {t('mkt.usedRecon')}
             </button>
-            {newBrands.length > 0 && (
+            {hasDeals ? (
+              <Link to="/deals" className="hh-tab hh-tab--deals">
+                <Tag aria-hidden="true" /> {t('mkt.newOffers')}
+              </Link>
+            ) : newBrands.length > 0 && (
               <Link to={hasDeals === false ? hubPath(newBrands[0].brand) : '/deals'} className="hh-tab">
                 <CarFront aria-hidden="true" /> {t('mkt.new')}
               </Link>
             )}
-            <HeroDealsTab />
           </div>
           {/* No wrapping <form>: SearchAutocomplete has its own, and nested
               forms broke navigation. Every entry point goes through runHeroSearch. */}
@@ -916,6 +930,7 @@ export default function MarketplacePage() {
             </div>
           </div>
         </div>
+        {festive && <span className="fs-wave--page"><WaveBottom color="#fff" /></span>}
         </div>
 
         <div className="hm-wrap">

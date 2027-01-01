@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { activePromos, promoLine, untilLabel, daysLeft, myToday, promoCar, giftSize } from '../../../utils/pageSite';
+import { publicPromos, promoLine, untilLabel, daysLeft, myToday, promoCar, giftSize } from '../../../utils/pageSite';
+import OfferNote from '../../offers/OfferNote';
+import { offerNote } from '../../../utils/offerNote';
 import { OfferIcon, giftShort, giftLabel } from '../../offers/offerIcons';
 import StageCar from './StageCar';
 import { urgencyWords } from '../../../utils/offerUrgency';
@@ -20,16 +22,19 @@ import OfferUrgency from '../../offers/OfferUrgency';
 
 export function PromoTicker({ site }) {
   const { t, i18n } = useTranslation();
-  const promos = useMemo(() => activePromos(site), [site]);
+  const promos = useMemo(() => publicPromos(site), [site]);
   if (!promos.length) return null;
   // Twice, so the strip loops without a gap (the animation moves -50%).
   const items = [...promos, ...promos];
+  const note = offerNote(promos[promos.length - 1].until, myToday(), i18n.language, true);
   return (
     <div className="ps-tick" role="region" aria-label={t('ap.promo.aria')}>
       <div className="ps-tick-track">
         {items.map((p, i) => (
           <span key={i} className="ps-tick-it" aria-hidden={i >= promos.length ? 'true' : undefined}><i />{promoLine(p, i18n.language)}</span>
         ))}
+        {/* OFFER-NOTE: the ticker repeats rebates, so it carries the precaution line too. */}
+        <span className="ps-tick-it"><i />{note}</span>
       </div>
     </div>
   );
@@ -40,7 +45,7 @@ const HOLD_MS = 9000; // after a touch, key or dot tap the strip stays put this 
 
 export default function PromoBoard({ site, cars, firstName, hasWa, waUrlFor, waIcon, onWhatsApp }) {
   const { t, i18n } = useTranslation();
-  const promos = useMemo(() => activePromos(site), [site]);
+  const promos = useMemo(() => publicPromos(site), [site]);
   const n = promos.length;
   const track = useRef(null);
   const idxRef = useRef(0);
@@ -127,6 +132,7 @@ export default function PromoBoard({ site, cars, firstName, hasWa, waUrlFor, waI
                 <div className="ps-pf">
                 {p.text && <p className="ps-pt" style={{ display: 'flex', alignItems: 'flex-start', gap: 6 }}><span style={{ flexShrink: 0 }}><OfferIcon name="other" size={16} /></span><span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{p.text}</span></p>}
                 {units && <OfferUrgency offer={p} today={today} lang={i18n.language} showEnding={false} style={{ margin: '6px 0' }} />}
+                <OfferNote until={p.until} lang={i18n.language} style={{ marginBottom: 8 }} />
                 <div className="ps-end">
                   <span className="ps-pill">{left <= 3 ? <b>{untilLabel(p.until, today, i18n.language)}</b> : untilLabel(p.until, today, i18n.language)}</span>
                   {hasWa && (

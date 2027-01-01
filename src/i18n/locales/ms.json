@@ -6403,6 +6403,8 @@
     "bookingCheckFailed": "Tempahan tidak dihantar kerana semakan keselamatan gagal. Muat semula halaman dan cuba lagi, atau hubungi penjual melalui WhatsApp."
   },
   "shell": {
+    "newOffers": "Tawaran kereta baharu",
+    "newOffersDesc": "Rebat dan hadiah daripada penasihat",
     "skip": "Langkau ke kandungan utama",
     "hotDeals": "Tawaran Hebat",
     "compare": "Banding",
@@ -6566,11 +6568,6 @@
     "save": "Simpan carian",
     "limit": "Had dicapai ({{max}})",
     "saved": "Disimpan",
-    "mine": "Amaran saya",
-    "mySearches": "Carian disimpan saya",
-    "allCars": "Semua kereta",
-    "fromYear": "Dari {{year}}",
-    "emailNote": "Anda akan dihubungi melalui e-mel bila ada iklan baharu yang sepadan dengan carian disimpan.",
     "toastSaved": "Carian disimpan. Kami akan e-mel anda bila ada kereta yang sepadan disenaraikan.",
     "toastRemoved": "Amaran dipadam",
     "toastSaveFailed": "Carian ini tidak dapat disimpan. Sila cuba lagi.",
@@ -6739,6 +6736,7 @@
     }
   },
   "mkt": {
+    "newOffers": "Tawaran baharu",
     "slide": {
       "yearEnd": "Tawaran hujung tahun",
       "offer": "Tawaran terhad",
@@ -7155,7 +7153,51 @@
     "sold": "Terjual",
     "newModel": "Model baharu",
     "copied": "Disalin!",
-    "share": "Kongsi"
+    "share": "Kongsi",
+    "nc": {
+      "variant": "Pilih varian",
+      "listPrice": "Harga Rasmi",
+      "rebate": "Rebat penasihat",
+      "noRebate": "Belum ada tawaran",
+      "range": "{{min}} hingga {{max}}",
+      "seeAdvisors": "Lihat {{n}} penasihat ›",
+      "has": "Ada",
+      "safety": "Keselamatan",
+      "comfort": "Keselesaan",
+      "airbags": "Beg udara",
+      "aeb": "Brek kecemasan automatik",
+      "boot": "Ruang but",
+      "power": "Kuasa",
+      "kml": "Penggunaan minyak",
+      "torque": "Tork",
+      "length": "Panjang",
+      "width": "Lebar",
+      "height": "Tinggi",
+      "wheelbase": "Jarak roda",
+      "tank": "Tangki minyak",
+      "blind": "Pemantau titik buta",
+      "lane": "Bantuan atau amaran lorong",
+      "camera": "Kamera undur",
+      "sensors": "Sensor parkir",
+      "screen": "Skrin tengah",
+      "keyless": "Kunci pintar",
+      "inch": "{{n}} inci",
+      "stars": "bintang",
+      "warrantyKm": "{{y}} tahun, {{km}} km",
+      "warrantyFree": "{{y}} tahun, tanpa had km",
+      "warrantyYears": "{{y}} tahun",
+      "sensor": {
+        "rear": "Belakang",
+        "both": "Depan dan belakang"
+      },
+      "fact": {
+        "cheapest": "{{car}} paling murah.",
+        "airbags": "{{car}} mempunyai beg udara paling banyak.",
+        "boot": "{{car}} mempunyai ruang but paling besar.",
+        "power": "{{car}} paling berkuasa.",
+        "none": "Kereta ini hampir sama pada perkara utama."
+      }
+    }
   },
   "fm": {
     "anyCar": "Mana-mana kereta",
@@ -8108,7 +8150,10 @@
     "seePrices": "Lihat harga",
     "browseUsed": "Layari kereta terpakai",
     "stickyOffers": "Banding {{n}} tawaran · {{advisors}} penasihat",
-    "stickyAsk": "Tanya penasihat · {{n}} menjualnya"
+    "stickyAsk": "Tanya penasihat · {{n}} menjualnya",
+    "askPrice": "Tanya harga",
+    "addCompare": "Banding",
+    "inCompare": "Dalam perbandingan"
   },
   "bh": {
     "crumbNew": "{{brand}} baharu",
@@ -9383,5 +9428,19 @@
       "sub": "Di bawah bahagian atas halaman anda"
     },
     "reconHidden": "Gaya Recon tidak memaparkan Pilih model, Penghantaran, Cara membeli atau Tempah lawatan, jadi ia disembunyikan di sini."
+  },
+  "advs": {
+    "title": "Tanya harga: {{car}}",
+    "close": "Tutup",
+    "yourState": "Negeri anda",
+    "anyState": "Semua negeri",
+    "loading": "Memuatkan penasihat...",
+    "none": "Belum ada penasihat jualan untuk model ini.",
+    "fail": "Senarai penasihat tidak dapat dimuatkan. Sila cuba lagi.",
+    "verified": "Disahkan",
+    "gifts": "Hadiah: {{list}}",
+    "rebateUpTo": "rebat sehingga",
+    "giftsOnly": "Hadiah sahaja",
+    "noOffer": "Belum ada tawaran"
   }
 }

@@ -8,6 +8,40 @@ Newest day first. Times are Malaysia time (MYT). "staging" means merged to the s
 released to drevo.my through a PR into `main`. A line marked *(not in git)* was work outside the repo, taken from
 the chat notes and not checked against code.
 
+## 1 Jan 2027
+
+- Release to drevo.my of staging in the daytime (owner: "Push everything to prod"): the new Assistant screen, the
+  other-brand Live variant comparison, the Classic computer Live layout, new-car compare with its five pair pages and
+  advisor list, the festive looks (off until ticked), the offer precaution line, and the screen fixes since #841.
+  Held back: "after Apex ends" (PR #860), because it needs `20270122a_apex_ended.sql` and a `zernio-seller` deploy
+  together; it stays on staging. Not run: `20270121a_offers_grace.sql`, so ended year-end offers show (with the line)
+  on seller pages and the home slides but not on `/deals`, car pages or model pages until it runs. Database changes
+  wait for the 00:00-09:00 window. No server function deployed. (live)
+- Assistant, after first try on a phone (owner: no footer, only Close at the bottom): "Use this poster" now scrolls
+  with the page under the posters and opens the poster sheet on the style shown. Staging only.
+- New Assistant (CONCIERGE-1, owner: "Good, build it in, the buyer is looking should be on top"; mockup approved).
+  Drive sellers get a draggable square instead of the button beside the bell; it opens a full dark screen: Find me
+  requests, bookings and unread buyers, follow-ups with Malay WhatsApp drafts and loan file status (ticks only), the
+  last Live's most shown car (this device only), the quiet car, and changing posters of the seller's own cars. No
+  database change. Staging only. Tests, lint of the new files and a syntax check; not seen on screen.
+- Live variant comparison now covers the other brands (owner: reuse the saved car data). Perodua, BYD, Hyundai
+  and Jetour show their saved features and safety as ticks or "—" (not listed), never a cross; Toyota, Honda and
+  Jaecoo show technical figures only. A row a cheaper variant lists and a dearer one does not is left out.
+  Proton is unchanged (brochure lists). Tests and a syntax check only; not built locally or seen on screen.
+- Empty `/compare` (marketplace) no longer fills the whole screen, so the popular comparisons show under it. Staging only.
+- Comparison pages for search (owner; mockup approved): five popular pairs of new models now each have an address,
+  `/compare/<pair>`, with price, monthly estimate, rebates and advisors, variants, near-same-price matches and
+  questions. Listed on `/compare` and in the sitemap; search bots get the same words from `api/og.js`. Figures come
+  from `new_car_models` and the checked variant facts the model pages already use. A dealer subdomain sends these
+  addresses to drevo.my. No database change. Staging only.
+- `/compare` with new models no longer flashes the used-car view (a "Nilai Terbaik" score, "no warranty") while the
+  model data loads: it keeps the spinner until the data is in. Staging only.
+- Festive looks (owner): the CNY and Hari Raya looks now show only while ticked in console > Marketplace > Settings >
+  Festive look, no longer by date; the `?season=` preview switch is gone. No database change. Staging only.
+- `/compare` scrolling (owner, from a screen recording): the car cards no longer stick to the top and collapse, which
+  hid "Keputusan Kami" and then jumped past it. The cards now scroll away and the small names-and-prices bar shows
+  once they are gone, without moving the page. Used cars too. Staging only.
+
 ## 31 Dec 2026
 
 - Release to drevo.my of everything on staging (owner: "push everything from today to prod"): the new /showroom and
@@ -21,6 +55,47 @@ the chat notes and not checked against code.
   deposit and rebate on the phone stage. Staging PRs #826, #828 and #832; nothing else on staging went with it.
   No database change and no function to deploy. Gifts are saved on the seller's device only. A page left open
   from before a release reloads itself, so a Live open at release time closes and has to be started again. (live)
+- Live, Classic look on a computer: new layout (owner; mockup approved). A viewer card (car, monthly, tenures, one line
+  of money, comment line) beside a controller (tabs, buttons, car, deposit, NCD, insurance / rate / rebate / gift boxes,
+  compare), arranged like Drevo Live in Classic's colours. New file `src/components/live/ClassicDesk.jsx`, layout only:
+  no figure or setting changed. The full working opens from the (i); the car list opens from the car's name (no side
+  column). End of Live on a computer: four figures in a row, the small print behind (i). Phone and Drevo Live not
+  changed. Checked on a sample page at 1366x700 with made-up cars, not with a real account. No database change.
+  Staging only. PR #851.
+- New-car offers easier to find, with Chinese New Year and Hari Raya looks (owner; mockup approved). "New car offers"
+  is now in the top bar (it replaces the used-car "Hot Deals" link there; that list stays in the phone menu), the
+  phone menu and the footer; the hero's "New" and "Deals" tabs are one. `/deals` filters its model list by brand and
+  price and, with no offers, lists models to ask an advisor about. The festive home hero and `/deals` switch on by
+  date (`src/config/seasons.js`), preview with `?season=cny|raya` on staging. No database change. Staging only.
+- Live, end-of-Live screen colours (owner, from a laptop photo). On the dark stage the heading could not be read and the
+  cards were white; the screen now uses the Classic stage colours in dark and light, for both looks. Also the close
+  button on the Lite quote hint and the two error lines on dark pop-ups. Colours only, no database change. Staging only. PR #848.
+- New-car compare and the advisor pop-up (owner; mockup seen first). Brand pages, the deals brand view and the model
+  page can add a model to the compare tray; `/compare` shows new models as models (variant picker, official price,
+  warranty, safety and size rows from `new_car_models`; no score or "best value"). Model page and compare open a list
+  of advisors with each one's own rebate, then the same offer pop-up as Deals; its WhatsApp button now asks name and
+  phone first. Also fixes new cars showing "no warranty" on compare. No migration. Checked on staging at phone width after the build (nothing sent). Staging only.
+- Showroom has one alert bell (owner). The second bell and its saved-search drop-down are removed; saved searches are
+  listed on the buyer account page. The first bell still saves a search and removes it. Staging only.
+- Pop-ups running off a phone screen: the saved-search list on the showroom opened past the left edge. New shared
+  nudge `src/utils/keepOnScreen.js` (`npm run test:keeponscreen`), also put on the other menus pinned to one side:
+  dashboard and panel bells, the dashboard status and assign menus, the "i" tip, the Studio's duplicate/lock/delete
+  bar. The auction-grade tip on the older car card was cut off by the card and now shows. Staging only.
+- Evening release live: everything on staging up to the sweep below (#841: showroom, listings search, public profile
+  steps, variant comparison, Apex fixes). Lint, tests and build passed; nobody was live. `zernio-seller` redeployed
+  from the released commit. The offer precaution line (#842, #843) reached staging after the release cut: NOT live.
+- Migrations `20270119a_tap_and_visit_counts` and `20270120a_car_taps_without_views` run about 17:45 on the owner's
+  order, outside the usual window, nobody live. Checked: the new tap type is allowed, both functions run and are
+  closed to signed-out visitors. `20270121a_offers_grace` still NOT run: it goes out with the precaution line.
+
+- Offer precaution line (owner: keep the year-end offers and tell visitors to confirm with the seller). Every place a
+  seller's rebate or gifts show to a visitor now carries a line: deals pages and their crawler copy, the home hero
+  slide, car page, model page, seller page. Offers ending 31 Dec stay listed through 7 Jan 2027 with the dated wording;
+  the seller dashboard still treats them as ended. Seller-sent chat cards and quotes are unchanged. Rules:
+  `src/utils/offerNote.js`, `npm`-free test `node tests/offerNote.test.mjs`. Migration `20270121a_offers_grace.sql`
+  (the same rule inside `get_deals()`) is written and NOT run. Lint, a local build and the screens not checked. Branch
+  `claude/offer-confirm-line`.
+
 - Staging sweep before the next release (owner: nothing finished may be left behind). Every remote branch was compared
   with staging by the lines it adds. One finished piece was waiting, #837, now merged. Left out on purpose, all still
   on GitHub: the Google reviews draft (#779, owner dropped it); #704 (replaced by #705); ad, mockup, preview and

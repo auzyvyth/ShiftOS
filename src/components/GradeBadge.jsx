@@ -102,7 +102,7 @@ export default function GradeBadge({ auctionGrade, interiorGrade, size = 'sm', l
         <div style={{
           position: 'absolute', bottom: '100%', left: 0, marginBottom: 6,
           background: '#111827', color: '#f3f4f6', fontSize: 11, fontWeight: 600,
-          padding: '5px 9px', borderRadius: 6, whiteSpace: 'nowrap', zIndex: 20,
+          padding: '5px 9px', borderRadius: 6, width: 'max-content', maxWidth: 150, zIndex: 20,
           boxShadow: '0 4px 14px rgba(0,0,0,0.3)', fontFamily: font,
         }}>
           Grade {auctionGrade || interiorGrade}: {cfg.tip}

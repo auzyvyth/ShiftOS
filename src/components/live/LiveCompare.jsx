@@ -17,22 +17,26 @@ export default function LiveCompare({ lang, light, title, sheet, quoteFor, years
   const [tab, setTab] = useState(0);
   const [showSame, setShowSame] = useState(false);
   const [note, setNote] = useState(false);
-  const { cols, rows, missing, year } = sheet;
+  const { cols, rows, missing, year, kind, listed, checked, electric } = sheet;
   const q = cols.map((c) => quoteFor(c));
   const n = cols.length;
   const first = cols[0];
   const last = cols[n - 1];
   const gap = q[n - 1].net - q[0].net;
   const mGap = q[0].monthly != null && q[n - 1].monthly != null ? q[n - 1].monthly - q[0].monthly : null;
-  const electric = rows.some((r) => r.group === 'Battery');
-
-  const inTab = rows.filter((r) => ENGINE_GROUPS.includes(r.group) === (tab === 1));
+  // A brand with figures only may fill one tab: then no tabs, everything in one list.
+  const engineRows = rows.filter((r) => ENGINE_GROUPS.includes(r.group));
+  const otherRows = rows.filter((r) => !ENGINE_GROUPS.includes(r.group));
+  const tabbed = engineRows.length > 0 && otherRows.length > 0;
+  const inTab = !tabbed ? rows : tab === 1 ? engineRows : otherRows;
   const diff = inTab.filter((r) => r.differs);
   const same = inTab.filter((r) => !r.differs);
   const text = (v) => (typeof v === 'object' ? (ms ? v.ms : v.en) : v);
   const cell = (v, i, row) => {
     if (v === true) return <div className="lvc-v yes" key={i} role="img" aria-label={s.has}>✓</div>;
     if (v === false) return <div className="lvc-v no" key={i} role="img" aria-label={s.hasNot}>✕</div>;
+    // Saved spec lists only (never a cross): the list does not mention it.
+    if (v === null) return <div className="lvc-v no" key={i} role="img" aria-label={s.notListed}>—</div>;
     // Green = not what the cheapest variant has.
     const better = row.differs && JSON.stringify(v) !== JSON.stringify(row.values[0]);
     return <div className={`lvc-v${better ? ' up' : ''}`} key={i}>{text(v)}</div>;
@@ -48,7 +52,7 @@ export default function LiveCompare({ lang, light, title, sheet, quoteFor, years
   const unconfirmed = cols.filter((c) => !c.confirmed).map((c) => c.name);
 
   return (
-    <div className={`lvc${light ? ' lvc-light' : ''}${className ? ` ${className}` : ''}`} style={{ '--lvc-n': n }}>
+    <div className={`lvc${light ? ' lvc-light' : ''}${n > 4 ? ' lvc-many' : ''}${className ? ` ${className}` : ''}`} style={{ '--lvc-n': n }}>
       <style>{CSS}</style>
       <div className="lvc-head">
         <h2>{title}</h2>
@@ -70,12 +74,15 @@ export default function LiveCompare({ lang, light, title, sheet, quoteFor, years
         <p>{s.from(first.name, last.name)} <b>{mGap != null ? s.perMonthMore(fmt(mGap)) : s.more(fmt(gap))}</b></p>
         {mGap != null && <small>{s.more(fmt(gap))}</small>}
       </div>
-      <div className="lvc-tabs">
-        {[s.features, electric ? s.battery : s.engine].map((label, i) => (
-          <button type="button" aria-pressed={tab === i} className={tab === i ? 'on' : ''} key={label}
-            onClick={() => { setTab(i); setShowSame(false); }}>{label}</button>
-        ))}
-      </div>
+      {tabbed && (
+        <div className="lvc-tabs">
+          {[s.features, electric ? s.battery : s.engine].map((label, i) => (
+            <button type="button" aria-pressed={tab === i} className={tab === i ? 'on' : ''} key={label}
+              onClick={() => { setTab(i); setShowSame(false); }}>{label}</button>
+          ))}
+        </div>
+      )}
+      {kind === 'specs' && tab === 0 && <p className="lvc-key">{listed ? s.dashKey : s.noList}</p>}
       {groups.map((g) => (
         <React.Fragment key={g}>
           {groups.length > 1 && <h3>{s.group[g]}</h3>}
@@ -93,7 +100,7 @@ export default function LiveCompare({ lang, light, title, sheet, quoteFor, years
         <button type="button" className="lvc-ib" aria-expanded={note} aria-label={s.sourceLabel} onClick={() => setNote((v) => !v)}><Info size={14} /></button>
         {note && (
           <p>
-            {s.source(year)}
+            {kind === 'specs' ? s.listSource(checked) : s.source(year)}
             {mGap != null && ` ${s.basis(years, depositText)}`}
             {unconfirmed.length > 0 && ` ${s.unconfirmed(unconfirmed.join(', '))}`}
             {missing.length > 0 && ` ${s.missing(missing.join(', '))}`}
@@ -142,8 +149,13 @@ const CSS = `
 .lvc-v.up { font-weight: 500; color: var(--yes); }
 .lvc .lvc-more { align-self: center; width: 100%; max-width: 360px; min-height: 44px; margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; background: none; color: var(--ink); font-size: 15px; cursor: pointer; }
 .lvc-full > .lvc-more { display: block; }
+.lvc.lvc .lvc-key { padding-top: 8px; font-size: 13px; color: var(--mute); text-align: center; }
+.lvc-many .lvc-col strong { font-size: 12px; }
+.lvc-many .lvc-col b { font-size: 13px; }
+.lvc-many .lvc-col span { font-size: 11px; }
+.lvc.lvc.lvc-many .lvc-v:not(.yes):not(.no) { font-size: 13px; }
 .lvc-src { display: flex; align-items: flex-start; gap: 10px; padding-top: 12px; }
 .lvc .lvc-src button { width: 32px; height: 32px; border-radius: 50%; color: var(--mute); }
 .lvc-src p { font-size: 12px; line-height: 1.4; color: var(--mute); }
-@media (min-width: 700px) { .lvc-grid { column-gap: 20px; } .lvc-col strong { font-size: 20px; } .lvc-col b { font-size: 22px; } .lvc-col span { font-size: 14px; } }
+@media (min-width: 700px) { .lvc-grid { column-gap: 20px; } .lvc-col strong { font-size: 20px; } .lvc-col b { font-size: 22px; } .lvc-col span { font-size: 14px; } .lvc.lvc.lvc-many .lvc-v:not(.yes):not(.no) { font-size: 16px; } }
 `;

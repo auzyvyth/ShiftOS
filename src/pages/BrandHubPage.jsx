@@ -8,6 +8,8 @@ import MarketplaceFooter from "../components/MarketplaceFooter";
 import NotFoundPage from "./NotFoundPage";
 import { isSubdomain } from "../hooks/useTenant";
 import { useMarketplaceTracking } from "../hooks/useMarketplaceTracking";
+import CompareToggle from "../components/CompareToggle";
+import useModelCards from "../hooks/useModelCards";
 import { SITE_URL } from "../config/site";
 import { brandFromSlug, NEW_CAR_BRANDS } from "../utils/newCars";
 import { rmLoan, loanPath } from "../utils/brandLoan";
@@ -26,6 +28,7 @@ export default function BrandHubPage() {
   const [rows, setRows] = useState(null);
   const [media, setMedia] = useState({});
   const [failed, setFailed] = useState(false);
+  const cards = useModelCards(brand); // NEWCAR-CMP: the compare button on each model
 
   useEffect(() => {
     if (!brand) return undefined;
@@ -81,7 +84,7 @@ export default function BrandHubPage() {
             <>
               <h2 className="bh-h2">{t("bh.all", { brand })}</h2>
               <ul className="bh-grid">
-                {models.map((m) => <ModelCard key={m.model} m={m} />)}
+                {models.map((m) => <ModelCard key={m.model} m={m} cardIds={cards?.get(m.model)} />)}
               </ul>
               <p className="bh-note">{t("bh.note")}</p>
 
@@ -123,7 +126,7 @@ export default function BrandHubPage() {
   );
 }
 
-function ModelCard({ m }) {
+function ModelCard({ m, cardIds }) {
   const { t } = useTranslation();
   return (
     <li className="bh-card">
@@ -135,6 +138,7 @@ function ModelCard({ m }) {
         <span className="bh-price">{t("bh.from", { price: rmLoan(m.from) })}</span>
         <span className="bh-meta">{t("bh.variants", { count: m.nVariants })}{m.fuels.length ? ` · ${m.fuels.join(" / ")}` : ""}{m.seats ? ` · ${t("bh.seats", { n: m.seats })}` : ""}</span>
       </Link>
+      <CompareToggle ids={cardIds} name={m.name} />
     </li>
   );
 }
@@ -151,7 +155,7 @@ const CSS = `
   .bh-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @media (min-width: 640px) { .bh-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (min-width: 960px) { .bh-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .bh-card { background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(15,23,42,.08); overflow: hidden; min-width: 0; }
+  .bh-card { position: relative; background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(15,23,42,.08); overflow: hidden; min-width: 0; }
   .bh-card-a { display: block; text-decoration: none; color: inherit; padding-bottom: 12px; }
   .bh-img { display: block; aspect-ratio: 16 / 9; background: #fff; }
   .bh-img img { width: 100%; height: 100%; object-fit: contain; display: block; }

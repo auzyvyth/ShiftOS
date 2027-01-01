@@ -15,6 +15,7 @@
 import { malaysiaDate } from './myDay.js';
 import { NEW_CAR_BRANDS } from './newCars.js';
 import { UNITS_MAX, TAG_KEYS } from './offerUrgency.js';
+import { stillShown, hasEnded, endedDay } from './offerNote.js';
 
 export const SITE_VERSION = 1;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -351,6 +352,16 @@ export function deliveryProblem(it) {
 export const activePromos = (site, today = myToday()) =>
   (site?.promos || []).filter((p) => p.until >= today).sort((a, b) => a.until.localeCompare(b.until) || a.model.localeCompare(b.model));
 
+// OFFER-NOTE: what a VISITOR sees = the running offers plus the just-ended year-end ones (utils/offerNote.js), each drawn
+// with the precaution line. The seller's dashboard keeps using activePromos / findOffer above.
+export const publicPromos = (site, today = myToday()) =>
+  (site?.promos || []).filter((p) => stillShown(p.until, today)).sort((a, b) => a.until.localeCompare(b.until) || a.model.localeCompare(b.model));
+export const findPublicOffer = (site, model, today = myToday()) => {
+  const m = String(model || '').trim().toLowerCase();
+  if (!m) return null;
+  return findOffer(site, model, today) || (site?.promos || []).find((p) => stillShown(p.until, today) && p.model.toLowerCase() === m) || null;
+};
+
 export const daysLeft = (until, today = myToday()) => Math.round((Date.parse(`${until}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
 
 // "Ends today" / "Ends tomorrow" / "Ends 30 Nov".
@@ -360,6 +371,7 @@ const isMs = (lang) => String(lang || '').startsWith('ms');
 export function untilLabel(until, today = myToday(), lang = 'en') {
   const n = daysLeft(until, today);
   const ms = isMs(lang);
+  if (hasEnded(until, today)) return `${ms ? 'Tamat' : 'Ended'} ${endedDay(until, lang)}`;
   if (n <= 0) return ms ? 'Tamat hari ini' : 'Ends today';
   if (n === 1) return ms ? 'Tamat esok' : 'Ends tomorrow';
   const d = new Date(`${until}T00:00:00Z`);
@@ -384,7 +396,7 @@ export const deliveryLine = (it, lang = 'en') => `${it.km} km${it.min ? ` · ${i
 export function visibleSections(site, has, today = myToday()) {
   const s = cleanSite(site);
   const filled = {
-    promos: activePromos(s, today).length > 0,
+    promos: publicPromos(s, today).length > 0,
     models: !!has.models,
     cars: !!has.cars,
     calculator: !!has.calculator,

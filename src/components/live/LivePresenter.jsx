@@ -8,7 +8,7 @@
  */
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Contact, Eye, EyeOff, Expand, Info, LayoutTemplate, List, Lock, Maximize2, QrCode, Search, Pencil, Receipt, Shrink, SlidersHorizontal, UserPlus, X } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Contact, Eye, EyeOff, Expand, Info, LayoutTemplate, List, Lock, Maximize2, QrCode, Search, Pencil, Receipt, Shrink, SlidersHorizontal, UserPlus, X, Moon, Sun } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from '../../supabaseClient';
@@ -23,9 +23,7 @@ import {
   brandName, orderedBrands, brandGroups, walkOrder, moveBrandIds, moveCarIds,
 } from '../../utils/liveMaths';
 import {
-  LIVE_COPY, initialLiveLang, saveLiveLang, initialLiveCta, saveLiveCta, ctaLine, CTA_MAX,
-  initialLiveOffer, saveLiveOffer, OFFER_MAX, initialLiveInsFigures, saveLiveInsFigures, initialLiveCarRates, saveLiveCarRates, initialLiveBio, saveLiveBio, initialLiveDark, saveLiveDark, initialClassicTheme, saveClassicTheme, initialLiveRebates, saveLiveRebates,
-  initialLiveRate, saveLiveRate, flatNoticeDue, markFlatNoticeSeen, LIVE_RATE_LOCAL_KEY, COMPARE_COPY,
+  LIVE_COPY, initialLiveLang, saveLiveLang, initialLiveCta, saveLiveCta, ctaLine, CTA_MAX, initialLiveOffer, saveLiveOffer, OFFER_MAX, initialLiveInsFigures, saveLiveInsFigures, initialLiveCarRates, saveLiveCarRates, initialLiveBio, saveLiveBio, initialLiveDark, saveLiveDark, initialClassicTheme, saveClassicTheme, initialLiveRebates, saveLiveRebates, initialLiveRate, saveLiveRate, flatNoticeDue, markFlatNoticeSeen, LIVE_RATE_LOCAL_KEY, COMPARE_COPY, STUDIO_COPY,
 } from './liveCopy';
 import { NCD_TIERS, motorPremium, insuranceRegion, ncdLabel } from '../../utils/motorInsurance';
 import { ACCENT_PRESETS, DEFAULT_ACCENT, STUDIO_ACCENT, accentTheme, initialLiveAccent, saveLiveAccent } from '../../utils/liveAccent';
@@ -40,6 +38,7 @@ import { carSizeK } from '../../utils/carSize';
 import { SITE_URL } from '../../config/site';
 import { runInviteShare } from '../referral/InviteStrip';
 import LiveStudio from './LiveStudio';
+import ClassicDesk, { CD_CSS, CD_H, cdWidth } from './ClassicDesk';
 import LiveCompare from './LiveCompare';
 import { buildSheet } from '../../utils/variantCompare';
 import LiveLookIntro from './LiveLookIntro';
@@ -56,6 +55,7 @@ import { usePlanAllowances } from '../../hooks/usePlanAllowances';
 import { opensFullLive } from '../../utils/liteFullLive';
 import { LiteQuoteSheet, LiteQuoteHint, LITE_QUOTE_HINT_MS, liteQuoteHintSeen, markLiteQuoteHintSeen } from './LiteLiveQuote';
 import { liveLeadRow, upsertSaved, sameViewer, quoteArgsFor } from '../../utils/liveLeads';
+import { saveLastLive } from '../../utils/lastLive';
 import { quoteFigures, quoteMessage, saveQuoteToken } from '../../utils/quoteMaths';
 import ColorField from '../popups/ColorField';
 
@@ -132,27 +132,10 @@ import ColorField from '../popups/ColorField';
 // the seller, so it never gets that note.
 
 // Brand order for the Jump list (LIVE-BRANDS), kept on this device only.
-// Brands the seller hid (LIVE-FOCUS) and whether the desktop list is folded away,
-// both on this device only.
+// Brands the seller hid (LIVE-FOCUS), on this device only.
 const HIDE_BRANDS_KEY = 'xd_live_hide_brands';
-const LIST_FOLDED_KEY = 'xd_live_list_folded';
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('en-MY');
 // Ringgit with the unit set small (.lp-rm) so the digits carry the weight.
-// The phone size the desktop stage is laid out at before zooming: the size the
-// Cars screen is checked to fit with no scroll.
-const STAGE_W = 375;
-const STAGE_H = 667;
-// Desktop is twice the phone's width (owner, 2026-10-18): the phone column was
-// too small on a monitor for the camera to read. Two columns: the car and its
-// working on the left, deposit + tenure + everything under it on the right.
-const DESK_W = STAGE_W * 2;
-// The Classic desktop stage is three columns (car | monthly and choices | working) and takes the window's
-// shape between these widths (owner, 2026-12-31: everything was squeezed into a 750px box).
-const DESK_MIN_W = 960;
-const DESK_MAX_W = 1200;
-const RAIL_W = 320; // the car list's own column beside the stage
-const FOLD_W = 56; // its unfold button
-
 // Photos go through the resizer (img.js): the raw uploads are 2-5 MB, and a
 // tap to the next photo kept the old one on screen until the new file landed,
 // so three quick taps showed nothing new until the last arrived. 960px is
@@ -297,7 +280,6 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   const [pickOpen, setPickOpen] = useState(false);
   const [pickQ, setPickQ] = useState('');
   const [typedNo, setTypedNo] = useState('');
-  const [gutter, setGutter] = useState(0);
   const pickListRef = useRef(null);
   const [openBrands, setOpenBrands] = useState(() => new Set());
   // LIVE-ORDER: "Arrange" mode in the Jump list, where the seller moves brands and
@@ -308,10 +290,6 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // Jump list and Budget. Stored as hidden, so a brand added later shows.
   const [hiddenBrands, setHiddenBrands] = useState(() => {
     try { const v = JSON.parse(localStorage.getItem(HIDE_BRANDS_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
-  });
-  // The desktop list beside the stage can be folded to one small button.
-  const [listFolded, setListFolded] = useState(() => {
-    try { return localStorage.getItem(LIST_FOLDED_KEY) === '1'; } catch { return false; }
   });
   const [imgIdx, setImgIdx] = useState(0);
   // Full view of the car photo. It fills the STAGE, not the browser window, so
@@ -650,8 +628,8 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   const touchX = useRef(null);
   const fitRef = useRef(null);
 
-  // Desktop: magnify the phone-sized stage to fill the screen height (see the
-  // note above the styles). null = phone/tablet, the stage sizes itself.
+  // Computer (mouse, 1024px+): the Classic board (ClassicDesk.jsx) is CD_H high, as wide as the
+  // window's shape allows, and zoomed to fill it. null = phone/tablet, the stage sizes itself.
   const [deskZoom, setDeskZoom] = useState(null);
   // Full screen (desktop): hides the browser's tabs and address bar so the
   // stage the camera films gets that height too. The zoom follows on resize.
@@ -667,26 +645,21 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     else document.documentElement.requestFullscreen?.().catch(() => {});
   };
-  const [deskW, setDeskW] = useState(DESK_W);
-  const hasList = !basic && !embedded && listings.length >= 3;
+  const [deskW, setDeskW] = useState(0);
   useEffect(() => {
     if (embedded || typeof window === 'undefined' || !window.matchMedia) return undefined;
     const mq = window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
     const update = () => {
-      if (!mq.matches) { setDeskZoom(null); setGutter(0); return; }
-      const vw = window.innerWidth; const zh = window.innerHeight / STAGE_H;
-      // The car list takes a column on the right only while the stage still gets its width beside it.
-      const side = !hasList ? 0 : !listFolded && (vw - RAIL_W) / zh >= DESK_MIN_W ? RAIL_W : FOLD_W;
-      const z = Math.min(zh, (vw - side) / DESK_MIN_W);
-      setDeskZoom(z);
-      setDeskW(Math.round(Math.max(DESK_MIN_W, Math.min(DESK_MAX_W, (vw - side) / z))));
-      setGutter(side);
+      if (!mq.matches) { setDeskZoom(null); return; }
+      const w = cdWidth(window.innerWidth, window.innerHeight);
+      setDeskW(w);
+      setDeskZoom(Math.min(window.innerWidth / w, window.innerHeight / CD_H));
     };
     update();
     window.addEventListener('resize', update);
     mq.addEventListener?.('change', update);
     return () => { window.removeEventListener('resize', update); mq.removeEventListener?.('change', update); };
-  }, [embedded, hasList, listFolded]);
+  }, [embedded]);
 
   // Fit the Cars screen to the stage: a seller cannot scroll mid-pitch, and a
   // phone filming a monitor cannot see below the fold. Shrinks to 80% at most
@@ -776,7 +749,8 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
 
   // IDEA-62: what the live was really about, for the report. Time each car is
   // on the Cars screen, and the variant / colour chips tapped while it is up.
-  // In memory only, for this live; never saved, never sent anywhere.
+  // Never sent anywhere. Only the top car is kept, on this device, for the
+  // concierge's last-Live card (utils/lastLive.js).
   const screenMs = useRef(new Map());
   const chipPicks = useRef(new Map());
   const onScreen = useRef({ id: null, since: 0 });
@@ -786,17 +760,25 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     onScreen.current = { id: cur.id, since: Date.now() };
   }, []);
   const screenCarId = !embedded && !report && mode === 'cars' && !document.hidden ? (car?.id || null) : null;
+  // Kept as the live goes, not only at the end: a closed tab never shows a report.
+  const listingsRef = useRef(listings);
+  listingsRef.current = listings;
+  const keepLastLive = useCallback(() => {
+    if (embedded || basic) return;
+    saveLastLive(sellerId, liveFocus({ screenMs: screenMs.current, picks: chipPicks.current, events: [], listings: listingsRef.current }), startedAt.current);
+  }, [embedded, basic, sellerId]);
   useEffect(() => {
     flushScreen();
+    keepLastLive();
     onScreen.current = { id: screenCarId, since: Date.now() };
-  }, [screenCarId, flushScreen]);
+  }, [screenCarId, flushScreen, keepLastLive]);
   useEffect(() => {
     if (embedded) return undefined;
     // A hidden tab is not on stream: stop the clock while it is away.
-    const onVis = () => { flushScreen(); if (document.hidden) onScreen.current = { id: null, since: Date.now() }; else if (screenCarId) onScreen.current = { id: screenCarId, since: Date.now() }; };
+    const onVis = () => { flushScreen(); keepLastLive(); if (document.hidden) onScreen.current = { id: null, since: Date.now() }; else if (screenCarId) onScreen.current = { id: screenCarId, since: Date.now() }; };
     document.addEventListener('visibilitychange', onVis);
     return () => document.removeEventListener('visibilitychange', onVis);
-  }, [embedded, screenCarId, flushScreen]);
+  }, [embedded, screenCarId, flushScreen, keepLastLive]);
   const countPick = (id, key) => {
     const row = chipPicks.current.get(id) || { variants: 0, colours: 0 };
     chipPicks.current.set(id, { ...row, [key]: row[key] + 1 });
@@ -979,6 +961,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     ]).catch(() => [{ error: true }, { error: true }, { error: true }]);
     const events = ev.error ? [] : ev.data;
     const focus = liveFocus({ screenMs: screenMs.current, picks: chipPicks.current, events, listings });
+    keepLastLive();
     setReport({
       ...liveReport({
         events,
@@ -990,7 +973,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       focus,
       focusStep: focus ? focusNextStep({ postersThisMonth: pq && !pq.error && pq.data ? Number(pq.data.used) : null, canPoster: !!panelPath }) : null,
     });
-  }, [slug, sellerId, listings, onClose, flushScreen, panelPath]);
+  }, [slug, sellerId, listings, onClose, flushScreen, keepLastLive, panelPath]);
 
   // Overlay rules 1+2: portalled, body scroll locked while open.
   useEffect(() => {
@@ -1038,7 +1021,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // Keep the car on screen in view in the list.
   useEffect(() => {
     pickListRef.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' });
-  }, [idx, pickOpen, gutter]);
+  }, [idx, pickOpen]);
 
   // A live runs 30-60 minutes; a phone that dims and locks mid-pitch kills it.
   useEffect(() => {
@@ -1476,10 +1459,10 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     .filter(([k, v]) => Number(v) > 0 && listings.some((c) => c.id === k.split(':')[0])).length;
 
   // Jump to a car. Only with 3+ cars (with 2, Next already is the list).
-  // Desktop with room in the margin: the list sits there, outside the stage.
-  // Anything else: a list button in the bottom nav opens it as a sheet.
+  // Phone: a list button in the bottom nav. Computer: the car's name in the controller.
   const canPick = !basic && !embedded && !report && listings.length >= 3;
-  const pickRail = canPick && !!deskZoom && (listFolded || gutter >= RAIL_W);
+  // Computer + Classic look + Live still running: the CLASSIC-DESK layout.
+  const classicDesk = !!deskZoom && !dark && !report;
   const pickQn = pickQ.trim().replace(/^#\s*/, '').toLowerCase();
   // Search looks only at brands on show (a hidden brand stays hidden).
   const pickRows = listings.map((c, i) => ({ c, i }))
@@ -1543,12 +1526,6 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
               {arrange ? t.done : <><ArrowUpDown size={13} /> {t.arrange}</>}
             </button>
           )}
-          {pickRail && !arrange && (
-            <button type="button" className="lp-pick-btn lp-pick-ic" aria-label={t.foldList} title={t.foldList}
-              onClick={() => { setListFolded(true); try { localStorage.setItem(LIST_FOLDED_KEY, '1'); } catch { /* private mode */ } }}>
-              <EyeOff size={14} />
-            </button>
-          )}
         </span>
       </div>
       {arrange ? <p className="lp-pick-hint">{t.arrangeHint}</p> : (
@@ -1599,7 +1576,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         })}
         {!pickRows.length && <p className="lp-pick-none">{t.jumpNone}</p>}
       </div>
-      {pickRail && !arrange && (
+      {deskZoom && !arrange && (
         <p className="lp-pick-f" aria-live="polite">
           {typedNo ? <b>{typedOk ? t.jumpGo(typedNo) : t.jumpNoCar(typedNo)}</b> : t.jumpKeys}
         </p>
@@ -1610,6 +1587,16 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // Drevo Live studio (LIVE-STUDIO): the owner's mockup layout, picked in Adjust > Look.
   // Same state, same maths: it is handed the numbers this screen already worked out.
   const studioOn = dark && !report;
+  // The figures the seller can type over: handed to Drevo Live and to the Classic computer layout.
+  const finProps = {
+  rate: { text: carRates[car?.id]?.r ?? '', placeholder: fmtRate(rates[rateGroup].eir), basis, eff: fmtRate(rate), own: ownRate,
+    onChange: typeCarRate, onBlur: () => { if (ownRate) askIfFlat({ carId: car.id }, rate, basis); },
+    setBasis: (b) => setCarRates((m) => ({ ...m, [car.id]: { r: m[car.id]?.r || String(rate), b } })),
+    warn: rateWarn === 'looksFlat' ? t.looksFlat : rateWarn ? t.aboveCap(eirCap(pickYears)) : null, flat: t.flat },
+  ins: price > 0 ? { text: insTyped[insK] ?? '', placeholder: ins > 0 ? String(Math.round(ins)) : '0', typed: insIsTyped,
+    onChange: (v) => { const d = String(v).replace(/\D/g, '').slice(0, 6); setInsTyped((m) => ({ ...m, [insK]: d })); } } : null,
+  ncd: price > 0 ? { value: ncd, set: setNcd, tiers: NCD_TIERS.map((v) => [v, ncdLabel(v)]) } : null,
+  };
   const studioEl = studioOn ? (
     <LiveStudio
       lang={lang} t={t} desk={!!deskZoom} mode={mode} setMode={setMode}
@@ -1625,15 +1612,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         ],
         how: t.totalPayHow(pickYears * 12),
       } : null}
-      fin={{
-        rate: { text: carRates[car?.id]?.r ?? '', placeholder: fmtRate(rates[rateGroup].eir), basis, eff: fmtRate(rate), own: ownRate,
-          onChange: typeCarRate, onBlur: () => { if (ownRate) askIfFlat({ carId: car.id }, rate, basis); },
-          setBasis: (b) => setCarRates((m) => ({ ...m, [car.id]: { r: m[car.id]?.r || String(rate), b } })),
-          warn: rateWarn === 'looksFlat' ? t.looksFlat : rateWarn ? t.aboveCap(eirCap(pickYears)) : null, flat: t.flat },
-        ins: price > 0 ? { text: insTyped[insK] ?? '', placeholder: ins > 0 ? String(Math.round(ins)) : '0', typed: insIsTyped,
-          onChange: (v) => { const d = String(v).replace(/\D/g, '').slice(0, 6); setInsTyped((m) => ({ ...m, [insK]: d })); } } : null,
-        ncd: price > 0 ? { value: ncd, set: setNcd, tiers: NCD_TIERS.map((v) => [v, ncdLabel(v)]) } : null,
-      }}
+      fin={finProps}
       ansMsg={!financeable ? (price > 0 ? (rebate >= price ? t.rebateCovers : null) : t.onRequest)
         : noLoan ? t.depositCovers : !tenures.length ? t.tooOld(MAX_CAR_AGE_AT_END) : null}
       big={<RollingNumber value={answer} snapKey={car?.id} />} answer={answer}
@@ -1681,8 +1660,531 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     />
   ) : null;
 
+  // The Classic look's blocks. A phone stacks them; a computer arranges them in ClassicDesk.jsx.
+  const carHead = (
+    <div className="lc-head">
+      <span className="lp-num lc-num">#{idx + 1}</span>
+      <div className="lc-tt">
+        {/* The variant sits in the title (owner, 2026-10-18); on a model card its short chip name. */}
+        <h2 className="lc-name">{carName(car)}{titleVar ? <span> {titleVar}</span> : null}</h2>
+        <p className="lc-spec">
+          {(shown.condition === 'new'
+            ? [t.newTag, shown.transmission]
+            : [shown.mileage ? `${fmt(shown.mileage)} km` : null, shown.transmission]
+          ).filter(Boolean).join(' · ') || ' '}
+          {/* What this variant adds (variantExtras), read out by the seller: a strip on the photo. */}
+          {(extras?.items.length > 0 || extras?.seats) && (
+            <button type="button" className="lc-i" aria-label={extrasOver ? t.extrasOver(extrasOver) : t.extrasTop} aria-pressed={showExtras}
+              onClick={() => setShowExtras((v) => !v)}><Info size={12} /></button>
+          )}
+          {canCompare && !classicDesk && <button type="button" className="lc-cmp" onClick={() => setCmpCar(car.id)}>{cmpText.open}</button>}
+        </p>
+      </div>
+    </div>
+  );
+  // The comment line sits at the top: the bottom of the stream is under TikTok's comments.
+  const carCta = (
+    <p className="lc-cta"><b>{ctaLine(basic ? '' : ctaCustom, idx + 1, t.cta(idx + 1))}</b>{(basic || bioOn) && <span>{t.bioShort}</span>}</p>
+  );
+  const carPhoto = (
+    <div className={`lp-photo lc-photo keep-alpha${carGifts.length ? ' lc-photo-g' : ''}`}>
+      {images[imgIdx]
+        ? <PhotoFit key={images[imgIdx]} src={images[imgIdx]} alt={carLabel(shown)} onError={imgFallback(images[imgIdx])} />
+        : <div className="lc-nophoto">{t.noPhoto}</div>}
+      {images.length > 1 && (
+        <>
+          <button aria-label={t.prevPhoto} className="lc-half" onClick={() => setImgIdx((i) => (i - 1 + images.length) % images.length)} style={{ left: 0 }} />
+          <button aria-label={t.nextPhoto} className="lc-half" onClick={() => setImgIdx((i) => (i + 1) % images.length)} style={{ right: 0 }} />
+          <div className="lp-dots lc-dots">
+            {images.slice(0, 12).map((_, i) => <span key={i} data-on={i === imgIdx ? '1' : '0'} />)}
+          </div>
+        </>
+      )}
+      {showExtras && (extras?.items.length > 0 || extras?.seats) && (
+        <div className="lp-extras lc-extras">
+          <b>{extrasOver ? t.extrasOver(extrasOver) : t.extrasTop}</b>
+          <span>{[
+            ...(extras.seats ? [t.seatsN(extras.seats)] : []),
+            ...extras.items.map((x) => (extrasOver ? `+ ${x}` : x)),
+          ].join('  ·  ')}</span>
+        </div>
+      )}
+      {images[imgIdx] && (
+        <button type="button" className="lp-expand lc-round" aria-label={t.fullPhoto} onClick={() => setPhotoFull(true)}>
+          <Maximize2 size={14} />
+        </button>
+      )}
+    </div>
+  );
+  const carGiftRow = (
+    <GiftRow keys={carGifts} lang={lang} t={t} />
+  );
+  const carPick = (variants.length > 1 || palette.length > 0) && (
+      <div className="lc-pick">
+        {variants.length > 1 && (
+          <div className="lc-vars" role="group" aria-label={t.variant}>
+            {variants.map((v, i) => (
+              <button key={v.model_id} type="button" className="lc-chip" aria-pressed={v.model_id === variant?.model_id}
+                onClick={() => chooseVariant(v.model_id)}>{variantChips[i]}</button>
+            ))}
+          </div>
+        )}
+        {palette.length > 0 && (
+          <div className="lc-pal" role="radiogroup" aria-label={t.carColourPick}>
+            {!pickedColour && <span className="lc-pal-lbl">{t.carColourPick}</span>}
+            {palette.map((r) => {
+              const on = pickedColour?.colour === r.colour;
+              const x = colourExtra(r, colourExtras);
+              return (
+                <button key={r.colour} type="button" role="radio" aria-checked={on} className="lc-dot"
+                  aria-label={`${r.colour}, ${x > 0 ? t.carColourPlus(fmt(x)) : t.carColourStd}`} title={r.colour}
+                  style={{ background: swatchFor(r.colour, r.hex) }}
+                  onClick={() => setColourPick((m) => ({ ...m, [car.id]: on ? undefined : r.colour }))} />
+              );
+            })}
+          </div>
+        )}
+        {/* A picked colour's name gets its own row: a long one (Honda's two-tone names) ran over
+            the variant pills (owner, 2026-12-24). */}
+        {palette.length > 0 && pickedColour && (
+          <p className="lc-pal-name">{pickedColour.colour}{colourPlus > 0 ? <em> {t.carColourPlus(fmt(colourPlus))}</em> : null}</p>
+        )}
+      </div>
+    );
+  const carSide = ((showQr && qrOk) || (deskZoom && showContact && contact)) && (
+      <div className="lc-side">
+        {deskZoom && showContact && contact && (
+          <div className="lc-who">
+            <span className="ph">{contact.photo ? <img src={cdnImg(contact.photo, 160, 80)} alt="" /> : <i>{(contact.name || 'D').charAt(0).toUpperCase()}</i>}</span>
+            <small>{t.contactMe}</small>
+            {contact.name && <b>{contact.name}</b>}
+            {contact.phone && <span className="no">{contact.phone}</span>}
+          </div>
+        )}
+        {showQr && qrOk && <SectionBoundary name="live-qr" silent><LiveQr slug={slug} card scanLabel={liveQrHasOffer({ pageOffers, rebates, gifts: carGifts, offer: basic ? '' : offer }) ? t.scanOfferShort : t.scanMeShort} alt={t.qrAlt} /></SectionBoundary>}
+      </div>
+    );
+  const carAnswer = (
+    <div className="lc-ans-n">
+      {!financeable ? (price > 0 && rebate >= price ? <p className="lc-msg">{t.rebateCovers}</p> : <p className="lc-msg">{price > 0 ? null : t.onRequest}</p>)
+        : noLoan ? <p className="lc-msg">{t.depositCovers}</p>
+        : !tenures.length ? <p className="lc-msg">{t.tooOld(MAX_CAR_AGE_AT_END)}</p> : (<>
+          <p className="lc-lbl">{t.monthlyEst}</p>
+          <p className="lp-big lc-big" style={{ '--n': fmt(answer).length }}><span className="lp-rm">RM</span><RollingNumber value={answer} snapKey={car?.id} /><small>{t.perMonth}</small></p>
+          <p className="lc-for">{tenuresDesc.length === 1 && tenureCapped ? t.yearsMax(pickYears) : t.forYears(pickYears)}</p>
+        </>)}
+    </div>
+  );
+  const carTens = financeable && tenures.length > 0 && !noLoan && (
+      <div className="lc-tens" role="group" aria-label={t.tenure}
+        style={{ gridTemplateColumns: `repeat(${tenuresDesc.length}, minmax(0, 1fr))` }}>
+        {tenuresDesc.map((y) => (
+          <button key={y} type="button" className="lc-chip lc-ten" aria-pressed={y === pickYears}
+            onClick={() => setPick((p) => ({ ...p, years: y }))}>
+            <span>{tenuresDesc.length === 1 && tenureCapped ? t.yearsMax(y) : t.years(y)}</span>
+            <b>RM {fmt(monthlyFor(picked.down, y))}</b>
+          </button>
+        ))}
+      </div>
+    );
+  const carDeposit = financeable && (
+      <div className="lc-row lc-dep" role="group" aria-label={t.deposit}>
+        <span className="lc-tag">{t.deposit}</span>
+        <DepositChip editing={depEdit} value={customDown} pressed={picked.custom === true}
+          label={custom > 0 ? `RM ${fmt(custom)}` : t.other} aria={t.customDeposit}
+          onOpen={() => setDepEdit(true)} onType={typeDeposit} onClose={closeDeposit} />
+        {rows.filter((r) => !r.custom).map((r) => (
+          <button key={r.key} type="button" className="lp-chip" aria-pressed={r.key === picked.key}
+            onClick={() => { setDepEdit(false); setPick((p) => ({ ...p, row: r.key })); }}>
+            {r.key === 0 ? t.none : `${r.key}%`}
+          </button>
+        ))}
+      </div>
+    );
+  // The viewer's NCD: tap, never type. ALWAYS shown on a priced car (owner, 2026-10-31).
+  const carNcd = price > 0 && (
+      <div className="lc-row lc-ncd" role="group" aria-label={t.ncd}>
+        <span className="lc-tag">{t.ncd}</span>
+        {NCD_TIERS.map((n) => (
+          <button key={n} type="button" className="lp-chip" aria-pressed={n === ncd} onClick={() => setNcd(n)}>{ncdLabel(n)}</button>
+        ))}
+      </div>
+    );
+  const carWorking = (
+    <div className="lc-brk">
+      <table>
+        <tbody>
+          <tr><td>{t.carPrice}</td>{price > 0 ? <><td className="lc-op">RM</td><td>{fmt(price - colourPlus)}</td></> : <td colSpan={2}>{t.onRequest}</td>}</tr>
+          {pickedColour && colourPlus > 0 && (
+            <tr><td>{t.carColourRow(pickedColour.colour)}</td><td className="lc-op">+ RM</td><td>{fmt(colourPlus)}</td></tr>
+          )}
+          {price > 0 && (
+            insEdit ? (
+              <tr>
+                <td>{t.insuranceBeforeNcd}</td>
+                <td colSpan={2}>
+                  <input className="lp-cellin" autoFocus type="text" inputMode="numeric" placeholder={ins ? String(ins) : '0'}
+                    aria-label={t.insuranceEdit} value={insTyped[insK] ?? ''}
+                    onChange={(e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 6); setInsTyped((m) => ({ ...m, [insK]: d })); }}
+                    onBlur={() => setInsEdit(false)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur(); }} />
+                </td>
+              </tr>
+            ) : (
+              <tr className="lp-tap" role="button" tabIndex={0} aria-label={t.insuranceEdit}
+                onClick={() => setInsEdit(true)}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setInsEdit(true); } }}>
+                <td>{insIsTyped ? t.insurance : t.insuranceEst}</td>
+                {ins > 0 ? <><td className="lc-op">+ RM</td><td><u>{fmt(ins)}</u></td></> : <><td className="lc-op" /><td><u>-</u></td></>}
+              </tr>
+            )
+          )}
+          {/* New cars always show the Rebate line (brands run promos every month). */}
+          {price > 0 && (rebate > 0 || shown.condition === 'new' || rebateEdit) && (
+            rebateEdit ? (
+              <tr className="lp-r-reb">
+                <td>{t.rebate}</td>
+                <td colSpan={2}>
+                  <input className="lp-cellin" autoFocus type="text" inputMode="numeric" placeholder="0"
+                    aria-label={t.rebateEdit} value={rebates[rk] ?? ''}
+                    onFocus={() => rememberRebate(rk)}
+                    onChange={(e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 6); setRebates((r) => ({ ...r, [rk]: d })); }}
+                    onBlur={() => { setRebateEdit(false); checkRebate(rk, price); }}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur(); }} />
+                </td>
+              </tr>
+            ) : (
+              <tr className="lp-r-reb lp-tap" role="button" tabIndex={0} aria-label={t.rebateEdit}
+                onClick={() => setRebateEdit(true)}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setRebateEdit(true); } }}>
+                <td>{t.rebate}</td>
+                {rebate > 0 ? <><td className="lc-op">- RM</td><td><u>{fmt(rebate)}</u></td></> : <><td className="lc-op" /><td><u>{t.none}</u></td></>}
+              </tr>
+            )
+          )}
+          {financeable && (<>
+            <tr><td>{t.deposit}</td>{picked.down > 0 ? <><td className="lc-op">- RM</td><td>{fmt(picked.down)}</td></> : <><td className="lc-op" /><td>{t.none}</td></>}</tr>
+            <tr className="lc-loan"><td>{t.loan}</td><td className="lc-op">= RM</td><td>{fmt(loanAmt)}</td></tr>
+            <tr className="lc-r-rate">
+              <td>
+                {totals && !basic ? `${t.interest} ` : `${t.rate} `}
+                {/* The rate, typed in place: this car's own rate, kept on the device (owner, 2026-10-24). */}
+                {rateEdit ? (
+                  <input className="lp-cellin lc-ratein" autoFocus type="text" inputMode="decimal"
+                    placeholder={fmtRate(rates[rateGroup].eir)} aria-label={t.rateEdit}
+                    value={carRates[car.id]?.r ?? ''}
+                    onChange={(e) => typeCarRate(e.target.value)}
+                    onBlur={() => { setRateEdit(false); if (ownRate) askIfFlat({ carId: car.id }, rate, basis); }}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur(); }} />
+                ) : (
+                  <span className="lp-tap lc-rate" role="button" tabIndex={0} aria-label={t.rateEdit}
+                    onClick={() => setRateEdit(true)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setRateEdit(true); } }}>
+                    <u>{fmtRate(rate)}%</u>
+                  </span>
+                )}
+                {' '}{basis === 'flat' ? t.flat : 'EIR'}{totals && !basic ? `, ${t.years(pickYears)}` : ''}
+                {/* What the rate means: hover on a mouse, tap on a phone. */}
+                <button type="button" className="lc-i" aria-label={t.rateInfoLabel} aria-expanded={rateInfo}
+                  onClick={() => setRateInfo((v) => !v)}
+                  onPointerEnter={(e) => { if (e.pointerType === 'mouse') setRateInfo(true); }}
+                  onPointerLeave={(e) => { if (e.pointerType === 'mouse') setRateInfo(false); }}>
+                  <Info size={12} />
+                </button>
+              </td>
+              {totals && !basic ? <><td className="lc-op">+ RM</td><td>{fmt(totals.totalInterest)}</td></> : <><td className="lc-op" /><td /></>}
+            </tr>
+            {totals && !basic && (<>
+              {picked.down > 0 && <tr><td>{t.depositFirst}</td><td className="lc-op">+ RM</td><td>{fmt(picked.down)}</td></tr>}
+              <tr className="lc-total"><td>{t.totalPay}</td><td className="lc-op">= RM</td><td>{fmt(picked.down + totals.totalRepayment)}</td></tr>
+            </>)}
+          </>)}
+        </tbody>
+      </table>
+      {rateInfo && <p className="lp-tip lc-tip" role="tooltip">{t.rateInfo(fmtRate(rate), basis === 'flat')}</p>}
+    </div>
+  );
+  // A typed rate that is probably a mistake: a flat number on the EIR switch, or above the cap.
+  const carWarn = rateWarn && (
+      <p className="lp-warn lc-wide">
+        {rateWarn === 'looksFlat'
+          ? <>{t.looksFlat}<button type="button" onClick={() => (ownRate
+              ? setCarRates((m) => ({ ...m, [car.id]: { ...m[car.id], b: 'flat' } }))
+              : setRate(rateGroup, { basis: 'flat' }))}>{t.switchFlat}</button></>
+          : t.aboveCap(eirCap(pickYears))}
+      </p>
+    );
+  // The salary guide always prints its 35% rule; the bank decides, never us.
+  const carSalary = (
+    <p className="lc-sal">
+      {!basic && salary ? <>{t.salaryShort(`RM ${fmt(salary)}`, Math.round(SALARY_SHARE * 100))}{' '}</> : null}
+      <button type="button" className="lc-i" aria-label={t.noteInfo} aria-expanded={noteInfo} onClick={() => setNoteInfo((v) => !v)}><Info size={12} /></button>
+    </p>
+  );
+  const carBank = (
+    <p className="lc-bank">{highValue ? t.highValue : <><span className="lc-ph">{t.bankDecides}</span><span className="lc-dk">{t.bankDecidesLong}</span></>}</p>
+  );
+  // The small print behind the (i) by the salary line; a capped tenure is always said.
+  const smallPrint = <>
+    {!basic && salary ? `${t.salary(pickYears)}${t.about(`RM ${fmt(salary)}`)}${t.salaryRule(Math.round(SALARY_SHARE * 100))} ` : ''}
+    {officialNew && car.condition === 'new' && car.is_model_card !== false ? `${t.newPriceNote} ` : ''}{t.reducing}{basis === 'flat' ? t.flatAsEir(pickYears, fmtRate(rateFor(pickYears))) : ''}. {highValue ? t.highValue : t.subjectBank}
+  </>;
+  const capText = tenureCapped ? t.tenureCap(Math.max(...tenures), MAX_CAR_AGE_AT_END) : '';
+  const carNote = (noteInfo || tenureCapped) && (
+    <p className="lp-note lc-note lc-wide">{capText ? `${capText} ` : ''}{noteInfo ? smallPrint : null}</p>
+  );
+  const carOffer = !basic && offer.trim() ? <p className="lc-offer"><b>{t.offer}</b>{offer.trim()}</p> : null;
+  // The cars that fit the viewer's number: the same block on a phone and a computer.
+  const budgetResults = mode === 'budget' && (
+    <div className="lp-res">
+      {revealOn ? (
+        <BudgetReveal reveal={reveal} on={budgetOn} amount={amount} viewer={viewer} queue={viewerQueue}
+          onViewer={(v) => setViewer(String(v).slice(0, HANDLE_MAX))} onViewerDone={() => setViewer((v) => viewerHandle(v))}
+          draft={viewerDraft} onDraft={setViewerDraft} onAdd={addToQueue} onNext={nextViewer} onOpen={openFromBudget} t={t}
+          onSave={canSaveLead && (reveal?.best || reveal?.next) ? () => openLeadSave(leadFromReveal()) : null}
+          note={(
+            <p className="lp-note">
+              {maxMonthly === 0 ? `${t.noRoom(Math.round(SALARY_SHARE * 100))} ` : ''}
+              {t.budgetNote}{anyHighValue ? t.budgetHigh : ''} {t.dsrRule(Math.round(SALARY_SHARE * 100))}
+            </p>
+          )} />
+      ) : !budgetOn ? (
+        <p className="lp-empty">{t.budgetEmpty}</p>
+      ) : (<>
+        {payMode && maxMonthly === 0 && <p className="lp-warn">{t.noRoom(Math.round(SALARY_SHARE * 100))}</p>}
+        {/* Every car on one screen: fits on the left, tight / just above
+            and over on the right. A long column pages, it never scrolls. */}
+        <div className="lp-bcols">
+          {['fit', 'side'].map((st) => {
+            const { p, pages, rows } = pageOf(st);
+            const head = (g) => <h3><i aria-hidden="true" />{stLabel(g)} · {groups[g].length}</h3>;
+            const more = pages > 1 && (
+              <button type="button" className="lp-bmore" aria-label={t.morePage} onClick={() => nextPage(st, pages)}>
+                {p + 1}/{pages}<ChevronRight size={14} aria-hidden="true" />
+              </button>
+            );
+            const rowOf = (m) => (
+              <BudgetRow key={`${m.car.id}-${m.car._variantId || ''}`} m={m} over={m.status !== 'fit'} years={budgetYears} dsrFor={dsrFor}
+                pay={payMode} pick={budgetPick[m.n]} onPick={pickBudgetVariant} onOpen={openFromBudget} t={t} />
+            );
+            if (st === 'fit') {
+              return (
+                <div key={st} className="lp-bcolr lp-s-fit">
+                  <div className="lp-bh">{head('fit')}{more}</div>
+                  {rows.map(rowOf)}
+                </div>
+              );
+            }
+            // Right column: tight rows, then over-budget rows, as full
+            // rows (owner, 2026-10-24: the over list was only #N chips).
+            const near = rows.filter((m) => m.status === 'near');
+            const over = rows.filter((m) => m.status === 'over');
+            return (
+              <div key={st} className="lp-bcolr">
+                <div className="lp-s-near lp-bh">{head('near')}{more}</div>
+                {near.map(rowOf)}
+                {groups.over.length > 0 && (near.length < rows.length || p === pages - 1) && (
+                  <div className="lp-s-over lp-bh">{head('over')}</div>
+                )}
+                {over.map(rowOf)}
+              </div>
+            );
+          })}
+        </div>
+        <p className="lp-note">
+          {t.budgetNote}
+          {anyHighValue ? t.budgetHigh : ''}
+          {budgetKind === 'pay' ? ` ${t.dsrRule(Math.round(SALARY_SHARE * 100))}` : ''}
+        </p>
+      </>)}
+    </div>
+  );
+  const budgetDepGroup = (
+    <div className="lp-chips lp-chips4 lp-ink" role="group" aria-label={t.deposit}>
+      <DepositChip editing={budgetDepEdit} value={budgetCustom} pressed={budgetDep === 'c'}
+        label={Number(budgetCustom) > 0 ? `RM ${fmt(budgetCustom)}` : t.other} aria={t.customDeposit}
+        onOpen={() => setBudgetDepEdit(true)} onType={typeBudgetDeposit} onClose={closeBudgetDeposit} />
+      {BUDGET_DOWNS.map((d) => (
+        <button key={d} type="button" className="lp-chip" aria-pressed={budgetDep === d}
+          onClick={() => { setBudgetDepEdit(false); setBudgetDep(d); }}>
+          {d === 0 ? t.none : `RM ${d / 1000}k`}
+        </button>
+      ))}
+    </div>
+  );
+  const budgetYearsGroup = (
+    <div className="lp-chips lp-chips3 lp-ink" role="group" aria-label={t.yearsAria}>
+      {[...TENURES].reverse().map((y) => (
+        <button key={y} type="button" className="lp-chip" aria-pressed={budgetYears === y} onClick={() => setBudgetYears(y)}>{t.years(y)}</button>
+      ))}
+    </div>
+  );
+  const docsChips = (
+    <div className="lp-chips lp-chips2 lp-ink" role="group" aria-label={t.docsTitle}>
+      <button type="button" className="lp-chip" aria-pressed={docsKind === 'employee'} onClick={() => setDocsKind('employee')}>{t.docsEmployee}</button>
+      <button type="button" className="lp-chip" aria-pressed={docsKind === 'self'} onClick={() => setDocsKind('self')}>{t.docsSelf}</button>
+    </div>
+  );
+  const docsBody = (
+    <>
+      <p className="lp-privacy"><Lock size={18} aria-hidden="true" />{t.docsPrivacy}</p>
+      <ol>
+        {t.docsList[docsKind].map((d, i) => <li key={d}><span>{i + 1}</span>{d}</li>)}
+      </ol>
+      <p className="lp-note">{t.docsAnyCar} {t.docsNote}</p>
+    </>
+  );
+  // The top bar's parts. A phone lays them in one bar; a computer in the controller.
+  const topSeg = report ? <span className="lp-count">{t.liveEnded}</span> : !budgetOk ? <span className="lp-count">{t.cars}</span> : (
+      <div className="lp-seg" role="group" aria-label="Show">
+        <button type="button" aria-pressed={mode === 'cars'} onClick={() => setMode('cars')}>{t.cars}</button>
+        <button type="button" aria-pressed={mode === 'budget'} onClick={() => setMode('budget')}>{t.budget}</button>
+        {/* Docs stays Premium: Lite's full Live opens Budget only (LITE-FULL-LIVE). */}
+        {!basic && <button type="button" aria-pressed={mode === 'docs'} onClick={() => setMode('docs')}>{t.docs}</button>}
+      </div>
+    );
+  const lookBtn = canLook && !report && (
+      <button type="button" className="lp-look" onClick={() => changeDark(true)} aria-label={`${t.lookLabel}: ${t.lookDark}`}>
+        <LayoutTemplate size={15} />{t.lookDark}
+      </button>
+    );
+  const topTools = (
+    <>
+      {/* Shows the language on screen now; tap to switch. */}
+      <button className="lp-iconbtn lp-lang" onClick={toggleLang} aria-label={t.langLabel}>
+        {lang === 'ms' ? 'BM' : 'EN'}
+      </button>
+      {deskZoom && (
+        <button className="lp-iconbtn" onClick={() => changeClassicTheme(classicTheme === 'light' ? 'dark' : 'light')}
+          aria-label={classicTheme === 'light' ? STUDIO_COPY[lang].themeDark : STUDIO_COPY[lang].themeLight}>
+          {classicTheme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
+        </button>
+      )}
+      {!report && mode === 'cars' && contact && (
+        <button className="lp-iconbtn" onClick={() => setShowContact((v) => !v)}
+          aria-label={showContact ? t.hideContact : t.showContact} aria-pressed={showContact}>
+          <Contact size={17} />
+        </button>
+      )}
+      {!report && mode === 'cars' && qrOk && (
+        <button className="lp-iconbtn" onClick={() => setShowQr((v) => !v)}
+          aria-label={showQr ? t.hideQr : t.showQr} aria-pressed={showQr}>
+          <QrCode size={17} />
+        </button>
+      )}
+      {deskZoom && canFull && (
+        <button className="lp-iconbtn" onClick={toggleFull} aria-label={isFull ? t.exitFullScreen : t.fullScreen} aria-pressed={isFull}>
+          {isFull ? <Shrink size={17} /> : <Expand size={17} />}
+        </button>
+      )}
+      {!report && mode !== 'docs' && (
+        <button data-adjust-open="" className="lp-iconbtn" onClick={() => setAdjustOpen((v) => !v)} aria-label={t.adjust} aria-pressed={adjustOpen}>
+          <SlidersHorizontal size={17} />
+        </button>
+      )}
+      {!embedded && (
+        <button className="lp-iconbtn" onClick={report ? onClose : requestExit}
+          aria-label={!report && adjustOpen ? t.closeAdjust : t.exit}><X size={18} /></button>
+      )}
+    </>
+  );
+
+  // CLASSIC-DESK: the computer layout of the Classic look (ClassicDesk.jsx). It is handed these
+  // blocks and figures; nothing is worked out there.
+  const typedNote = typedNo ? (typedOk ? t.jumpGo(typedNo) : t.jumpNoCar(typedNo)) : null;
+  const deskEl = classicDesk ? (
+    <ClassicDesk
+      lang={lang} t={t} mode={mode} n={idx + 1}
+      typed={typedNote}
+      head={carHead} answer={carAnswer}
+      cap={capText ? <p className="lp-note lc-note">{capText}</p> : null}
+      side={carSide} pick={carPick} photo={carPhoto} gifts={carGiftRow} offer={carOffer}
+      tens={carTens}
+      money={[
+        [t.carPrice, price > 0 ? `RM ${fmt(price)}` : t.onRequest],
+        ...(price > 0 && (rebate > 0 || shown.condition === 'new') ? [[t.rebate, rebate > 0 ? `RM ${fmt(rebate)}` : t.none]] : []),
+        ...(financeable ? [[!picked.custom && picked.key > 0 ? `${t.deposit} ${picked.key}%` : t.deposit, picked.down > 0 ? `RM ${fmt(picked.down)}` : t.none]] : []),
+        ...(financeable && totals && !basic ? [[t.totalPay, `RM ${fmt(picked.down + totals.totalRepayment)}`, true]] : []),
+      ]}
+      working={carWorking} workLabel={t.noteInfo}
+      cta={carCta}
+      salary={financeable ? carSalary : null} bank={financeable ? carBank : null}
+      note={financeable && noteInfo ? <p className="lp-note lc-note">{smallPrint}</p> : null}
+      onCloseNote={() => setNoteInfo(false)}
+      seg={topSeg} look={lookBtn} tools={topTools}
+      name={[car.brand, car.model].filter(Boolean).join(' ') || carName(car)}
+      sub={[titleVar, shown.condition === 'new' ? t.newTag : shown.year].filter(Boolean).join(' · ')}
+      canNext={listings.length > 1} onPrev={() => go(-1)} onNext={() => go(1)}
+      prevN={listings.length > 1 ? stepNo(-1) : null} nextN={listings.length > 1 ? stepNo(1) : null}
+      onList={canPick ? () => setPickOpen(true) : null}
+      acts={(canSaveLead || canLiteQuote) && (
+        <div className="cd-acts">
+          {/* LIVE-LEADS: save the viewer who asked, with this car and these figures. */}
+          {canSaveLead && (
+            <button type="button" className="cd-act" onClick={() => openLeadSave(leadFromCar())} aria-label={t.saveLeadAria}>
+              <UserPlus size={18} /> {t.saveLead}{savedLeads.length > 0 ? ` · ${savedLeads.length}` : ''}
+            </button>
+          )}
+          {canLiteQuote && (
+            <button type="button" className="cd-act" onClick={openLiteQuote}>
+              <Receipt size={18} /> {i18n.t('liteTaste.liveQuote.title', { lng: lang })}
+            </button>
+          )}
+        </div>
+      )}
+      deposit={carDeposit} ncd={carNcd} warn={carWarn}
+      fin={{ ins: finProps.ins, rate: canLoan ? finProps.rate : null }}
+      insLabel={insIsTyped ? t.insurance : t.insuranceEst} insNow={ins > 0 ? `RM ${fmt(ins)}` : '-'}
+      rateLabel={`${t.rate} ${basis === 'flat' ? t.flat : 'EIR'}`} rateNow={`${fmtRate(rate)}%`}
+      rebate={price > 0 && (rebate > 0 || shown.condition === 'new') ? {
+        shown: rebate > 0 ? `RM ${fmt(rebate)}` : t.none, text: rebates[rk] ?? '',
+        onFocus: () => rememberRebate(rk), onBlur: () => checkRebate(rk, price),
+        onChange: (v) => { const d = String(v).replace(/\D/g, '').slice(0, 6); setRebates((r) => ({ ...r, [rk]: d })); },
+      } : null}
+      gift={!basic ? {
+        keys: carGifts, count: carGifts.length + (offer.trim() ? 1 : 0),
+        onToggle: (k) => flipGift(rk, k), onAll: variants.length > 1 ? () => giftsEveryVariant(car.id, carGifts) : null,
+        other: offer, onOther: changeOffer,
+      } : null}
+      compare={compareProps ? { label: cmpText.open, open: () => setCmpCar(car.id) } : null}
+      budget={<>
+        <header className="cd-head">
+          <div>
+            <p className="lc-lbl">{t.monthlyBudget}</p>
+            {budgetOn && <p className="cd-big"><span className="lp-rm">RM</span>{fmt(maxMonthly)}<small>{t.perMonth}</small></p>}
+            {budgetOn && payMode && (
+              <p className="lp-work">RM {fmt(amount)} <em>×</em> {Math.round(SALARY_SHARE * 100)}%{commit > 0 && <> <em>−</em> RM {fmt(commit)} {t.commitWord}</>}</p>
+            )}
+          </div>
+          <div className="cd-head-r">
+            <span className="cd-brand" aria-hidden="true">Drevo</span>
+            <p className="lp-cta">{t.budgetCta}</p>
+          </div>
+        </header>
+        <div className="lp-body"><div className="lp-fit" ref={fitRef}><div className="lp-card lp-bud">{budgetResults}</div></div></div>
+      </>}
+      budgetControls={<>
+        {budgetKindSwitch}
+        {moneyIn}
+        {budgetKind === 'pay' && commitIn}
+        <div><span className="lp-lbl">{t.deposit}</span>{budgetDepGroup}</div>
+        <div><span className="lp-lbl">{t.yearsAria}</span>{budgetYearsGroup}</div>
+        {budgetViewSwitch}
+        <div style={{ marginTop: 'auto' }}>{budgetSetLine}</div>
+      </>}
+      docs={<div className="lp-card lp-docs">
+        <div className="lp-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <h2 className="lp-name">{t.docsTitle}</h2>
+          <span className="cd-brand" aria-hidden="true">Drevo</span>
+        </div>
+        {docsBody}
+      </div>}
+      docsControls={docsChips}
+    />
+  ) : null;
+
   const screen = (
-    <div className={`lp${embedded ? ' lp-embed' : ''}${deskZoom ? ' lp-desk' : ''}${studioOn ? ' lp-studio-on' : ` lp-cl lp-cl-${classicTheme}`} lp-th-${classicTheme}`} style={{ '--lp-a': theme.accent, '--lp-a2': theme.dark, '--lp-rgb': theme.rgb, paddingRight: deskZoom && !studioOn && !report && gutter ? gutter : undefined }}>
+    <div className={`lp${embedded ? ' lp-embed' : ''}${deskZoom ? ' lp-desk' : ''}${studioOn ? ' lp-studio-on' : ` lp-cl lp-cl-${classicTheme}`} lp-th-${classicTheme}${deskZoom && !studioOn ? ' lp-cd' : ''}`} style={{ '--lp-a': theme.accent, '--lp-a2': theme.dark, '--lp-rgb': theme.rgb }}>
       {/* Phones and tablets: ONE portrait stage, 9:16 at most, sized in
           container units so it fits a 375px phone with no scroll.
           Desktop (mouse, 1024px+): the phone's height, TWICE its width
@@ -2293,10 +2795,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-saved-btns .lp-copy { margin-top: 0; height: 36px; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; }
         .lp-saved-btns .lp-copy-ghost { background: #fff; color: #0f1115; border: 1.5px solid #0f1115; }
         .lp-saved-msg { width: 100%; min-height: 128px; padding: 8px; border: 1.5px solid #d1d5db; border-radius: 8px; font: inherit; font-size: 13px; }
-        /* Jump to a car. Desktop: a card in the margin right of the stage (not
-           zoomed with it, so it never grows into the camera's frame). Phone: a
-           sheet over the stage that closes after a pick. */
-        .lp-pick { position: absolute; top: 16px; right: 16px; bottom: 16px; z-index: 1; display: flex; flex-direction: column; background: #fff; border: 1px solid rgba(33,31,30,.08); border-radius: 16px; box-shadow: 0 1px 2px rgba(17,24,39,.06); overflow: hidden; }
+        /* Jump to a car: a sheet over the stage that closes after a pick (a computer sets it at the right). */
         .lp-pickwrap { position: absolute; inset: 0; z-index: 6; display: flex; align-items: flex-end; background: rgba(15,17,21,.35); }
         .lp-picksheet { width: 100%; max-height: 78%; display: flex; flex-direction: column; background: #fff; border-radius: 18px 18px 0 0; box-shadow: 0 -10px 40px rgba(0,0,0,.18); padding-bottom: env(safe-area-inset-bottom); animation: lp-sheet-up .3s cubic-bezier(.22,1,.36,1) both; }
         @keyframes lp-sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -2330,7 +2829,6 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-pick-acts { display: inline-flex; align-items: center; gap: 6px; }
         .lp-pick-btn { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px; border: none; border-radius: 8px; background: #F4F3F1; color: #111827; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
         .lp-pick-btn[aria-pressed="true"] { background: #111827; color: #fff; }
-        .lp-pick-ic { width: 30px; padding: 0; justify-content: center; color: #6b7280; }
         .lp-pick-hint { margin: 0 14px 8px; font-size: 12px; line-height: 1.4; color: #6b7280; }
         .lp-pick-focus { display: flex; align-items: center; gap: 6px; margin: 0 12px 8px; padding: 7px 10px; border: none; border-radius: 10px; background: #F4F3F1; color: #374151; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
         .lp-pick-focus span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2339,12 +2837,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-pick-arr .lp-brand-mv { width: 28px; }
         .lp-pick-h { flex-wrap: wrap; row-gap: 6px; }
         .lp-pick-h > b { flex: 1 1 auto; }
-        .lp-pick .lp-brand-mv { width: 28px; }
-        .lp-pick .lp-brand-t { padding: 0 2px; gap: 4px; }
         .lp-pick-arr:hover { background: none; }
         .lp-bgrp-off .lp-brand-t b, .lp-bgrp-off .lp-brand-rows { opacity: .45; }
         .lp-brand-mv[aria-pressed="false"] { color: #9ca3af; }
-        .lp-pick-unfold { position: absolute; top: 16px; right: 16px; z-index: 1; width: 40px; height: 40px; display: grid; place-items: center; border: none; border-radius: 12px; background: #fff; color: #6b7280; box-shadow: 0 1px 2px rgba(17,24,39,.08); cursor: pointer; }
         .lp-pick-none { margin: 12px 8px; font-size: 14px; color: #6b7280; }
         .lp-pick-f { margin: 0; padding: 10px 14px; border-top: 1px solid rgba(33,31,30,.08); font-size: 12px; line-height: 1.4; color: #6b7280; }
         .lp-pick-f b { color: #111827; font-size: 14px; }
@@ -2500,8 +2995,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp.lp-cl .lp-navbtn.lp-next { margin-left: auto; background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 60%), var(--lp-a); border-color: transparent; color: #fff; box-shadow: 0 4px 14px rgba(var(--lp-rgb), .45); }
         .lp.lp-cl .lp-navn { top: -7px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; }
 
-        /* Desktop stage (owner, 2026-12-31): three columns, big figures. Title across the top, then
-           the car | the monthly and the viewer's choices | the working. */
+        /* The car screen's groups and the contact card. Where a computer puts them: ClassicDesk.jsx. */
         .lc-top, .lc-m { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
         .lc-side { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; }
         .lc-who { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; min-width: 0; text-align: center; color: var(--c-ink); }
@@ -2518,15 +3012,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp.lp-cl.lp-desk .lp-lang { font-size: 14px; }
         .lp.lp-cl.lp-desk .lp-look { height: 38px; font-size: 13px; }
         .lp.lp-cl.lp-desk .lp-brand { font-size: 22px; }
-        .lp.lp-cl.lp-desk .lp-body { padding: 4px 18px 2px; }
         .lp-desk .lp-fit { flex: 1 0 auto; }
-        .lp.lp-cl.lp-desk .lp-sheet.lc { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(0, 1fr);
-          grid-template-rows: auto 1fr; grid-template-areas: "top top top" "car ans work"; column-gap: 18px; row-gap: 8px; align-items: stretch; }
-        .lp-desk .lc-top { grid-area: top; align-items: center; text-align: center; gap: 2px; }
-        .lp-desk .lc-l { grid-area: car; gap: 8px; }
-        .lp-desk .lc-m { grid-area: ans; gap: 9px; }
-        .lp-desk .lc-r { grid-area: work; gap: 9px; }
-        .lp-desk .lc-head { justify-content: center; max-width: 100%; }
         .lp-desk .lc-tt { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 12px; }
         .lp-desk .lc-name { font-size: 28px; font-weight: 700; }
         .lp-desk .lc-spec { font-size: 14px; }
@@ -2575,10 +3061,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-desk .lc-ph { display: none; }
         .lp-desk .lc-dk { display: inline; }
         .lp.lp-cl.lp-desk .lc-note { font-size: 12px; }
-        .lp.lp-cl.lp-desk .lp-nav { padding: 4px 18px 10px; }
         .lp.lp-cl.lp-desk .lp-navbtn { flex-basis: 110px; height: 46px; font-size: 17px; }
-        .lp.lp-cl.lp-desk .lp-navbtn.lp-navlist { flex-basis: 56px; }
-        .lp.lp-cl.lp-desk .lp-nav > .lp-navbtn.lp-navlist + .lp-navbtn.lp-navlist { margin-right: 120px; }
 
         /* ── Classic Budget and Documents in the same look as the Cars card (owner, 2026-12-31). ── */
         .lp.lp-cl .lp-bud, .lp.lp-cl .lp-docs { background: transparent; border: none; box-shadow: none; padding: 4px 0; color: var(--c-ink); }
@@ -2644,6 +3127,19 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp.lp-cl.lp-desk .lp-privacy { font-size: 18px; }
         .lp.lp-cl.lp-desk .lp-docs .lp-note { font-size: 15px; }
 
+        /* The end-of-Live report in the same look (owner, 2026-12-31: on the dark stage the heading
+           could not be read and the cards glared white). Both looks end on this screen. */
+        .lp.lp-cl .lp-report h2 { color: var(--c-ink); }
+        .lp.lp-cl .lp-report .lp-card { background: var(--c-panel); border: 1px solid var(--c-pline); box-shadow: none; color: var(--c-ink); }
+        .lp.lp-cl .lp-report .lp-tile b { color: var(--c-ink); }
+        .lp.lp-cl .lp-report .lp-tile span { color: var(--c-ink); opacity: .8; }
+        .lp.lp-cl .lp-report .lp-note b { color: var(--c-ink); }
+        .lp.lp-cl .lp-report .lp-copy { background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); border: 1.5px solid var(--lp-a); color: var(--c-ink); }
+        .lp.lp-cl .lp-report .lp-saved-row { border-top-color: var(--c-rule); }
+        .lp .lp-err, .lp .lp-confirm-card p.lp-err, .lp.lp-cl .lp-report .lp-tile span.lp-err { color: #b91c1c; opacity: 1; }
+        .lp.lp-th-dark .lp-err, .lp.lp-th-dark .lp-confirm-card p.lp-err, .lp.lp-cl-dark .lp-report .lp-tile span.lp-err { color: #f87171; }
+        .lp.lp-th-dark .lp-lq-x { color: #d1d5db; }
+
         /* ── Offers tab: brand, model, then each variant (owner, 2026-12-31). ── */
         .lp-off-h { display: flex; align-items: center; gap: 8px; margin: 4px 0 2px; font-size: 12px; color: #4b5563; }
         .lp-off-i { width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 1px solid currentColor; background: none; color: inherit; font-size: 12px; font-weight: 700; display: grid; place-items: center; cursor: pointer; }
@@ -2685,355 +3181,62 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
 
       `}</style>
 
-      <div className="lp-stage" style={studioOn ? { width: '100%', background: '#05070c' } : deskZoom ? { width: deskW, height: STAGE_H, zoom: deskZoom } : undefined}>
+      {/* The computer layout's and the computer report's styles come after the block above, so they win. */}
+      {deskZoom && !studioOn && <style>{CD_CSS}</style>}
+      <div className="lp-stage" style={studioOn ? { width: '100%', background: '#05070c' } : deskZoom ? { width: deskW, height: CD_H, zoom: deskZoom } : undefined}>
       {studioOn ? studioEl : (<>
+      {classicDesk ? deskEl : (<>
       {/* Top bar: mode + controls. Contact only shows when the seller turns it on. */}
       <div className="lp-top">
-        {report ? <span className="lp-count">{t.liveEnded}</span> : !budgetOk ? <span className="lp-count">{t.cars}</span> : (
-          <div className="lp-seg" role="group" aria-label="Show">
-            <button type="button" aria-pressed={mode === 'cars'} onClick={() => setMode('cars')}>{t.cars}</button>
-            <button type="button" aria-pressed={mode === 'budget'} onClick={() => setMode('budget')}>{t.budget}</button>
-            {/* Docs stays Premium: Lite's full Live opens Budget only (LITE-FULL-LIVE). */}
-            {!basic && <button type="button" aria-pressed={mode === 'docs'} onClick={() => setMode('docs')}>{t.docs}</button>}
-          </div>
-        )}
+        {topSeg}
         {/* The site's name in the empty middle of the bar (owner, 2026-10-26). Plain text, never
             a link, URL or QR code (TikTok LIVE rules). Desktop stage only: on a phone the bar is already full.
             Rename with everything else on the Drevo switch day (BRAND-1). */}
         <span className="lp-brand" aria-hidden="true">Drevo</span>
-        {canLook && !report && (
-          <button type="button" className="lp-look" onClick={() => changeDark(true)} aria-label={`${t.lookLabel}: ${t.lookDark}`}>
-            <LayoutTemplate size={15} />{t.lookDark}
-          </button>
-        )}
+        {lookBtn}
         <div className="lp-tools">
-          {/* Shows the language on screen now; tap to switch. */}
-          <button className="lp-iconbtn lp-lang" onClick={toggleLang} aria-label={t.langLabel}>
-            {lang === 'ms' ? 'BM' : 'EN'}
-          </button>
-          {!report && mode === 'cars' && contact && (
-            <button className="lp-iconbtn" onClick={() => setShowContact((v) => !v)}
-              aria-label={showContact ? t.hideContact : t.showContact} aria-pressed={showContact}>
-              <Contact size={17} />
-            </button>
-          )}
-          {!report && mode === 'cars' && qrOk && (
-            <button className="lp-iconbtn" onClick={() => setShowQr((v) => !v)}
-              aria-label={showQr ? t.hideQr : t.showQr} aria-pressed={showQr}>
-              <QrCode size={17} />
-            </button>
-          )}
-          {deskZoom && canFull && (
-            <button className="lp-iconbtn" onClick={toggleFull} aria-label={isFull ? t.exitFullScreen : t.fullScreen} aria-pressed={isFull}>
-              {isFull ? <Shrink size={17} /> : <Expand size={17} />}
-            </button>
-          )}
-          {!report && mode !== 'docs' && (
-            <button data-adjust-open="" className="lp-iconbtn" onClick={() => setAdjustOpen((v) => !v)} aria-label={t.adjust} aria-pressed={adjustOpen}>
-              <SlidersHorizontal size={17} />
-            </button>
-          )}
-          {!embedded && (
-            <button className="lp-iconbtn" onClick={report ? onClose : requestExit}
-              aria-label={!report && adjustOpen ? t.closeAdjust : t.exit}><X size={18} /></button>
-          )}
+          {topTools}
         </div>
       </div>
 
-      {report ? <LiveReport report={report} onDone={onClose} t={t} slug={slug} basic={basic} fullTaste={liteFull} lang={lang} canInvite={canInvite} panelPath={panelPath} saved={savedLeads} me={me} /> : (<>
+      {report ? <LiveReport desk={!!deskZoom} report={report} onDone={onClose} t={t} slug={slug} basic={basic} fullTaste={liteFull} lang={lang} canInvite={canInvite} panelPath={panelPath} saved={savedLeads} me={me} /> : (<>
       <div className="lp-body" onTouchStart={mode === 'cars' ? onTouchStart : undefined} onTouchEnd={mode === 'cars' ? onTouchEnd : undefined}>
         <div className="lp-fit" ref={fitRef}>
         {mode === 'cars' ? (
         <div className={`lp-card lp-sheet lc${showQr && qrOk ? ' lp-qr-on' : ''}`} key={car?.id || idx} data-in={dir > 0 ? 'next' : dir < 0 ? 'prev' : 'fade'}>
-          {/* LIVE-CLASSIC-2 (owner's mockup, 2026-12-24): phone = one column. Desktop (2026-12-31) = the
-              title across the top, then car | monthly and choices | working (grid areas in the styles). */}
+          {/* LIVE-CLASSIC-2 (owner's mockup, 2026-12-24): phone = one column. A computer draws the same
+              blocks in another order (ClassicDesk.jsx, CLASSIC-DESK). */}
           <div className="lc-top">
-          <div className="lc-head">
-            <span className="lp-num lc-num">#{idx + 1}</span>
-            <div className="lc-tt">
-              {/* The variant sits in the title (owner, 2026-10-18); on a model card its short chip name. */}
-              <h2 className="lc-name">{carName(car)}{titleVar ? <span> {titleVar}</span> : null}</h2>
-              <p className="lc-spec">
-                {(shown.condition === 'new'
-                  ? [t.newTag, shown.transmission]
-                  : [shown.mileage ? `${fmt(shown.mileage)} km` : null, shown.transmission]
-                ).filter(Boolean).join(' · ') || ' '}
-                {/* What this variant adds (variantExtras), read out by the seller: a strip on the photo. */}
-                {(extras?.items.length > 0 || extras?.seats) && (
-                  <button type="button" className="lc-i" aria-label={extrasOver ? t.extrasOver(extrasOver) : t.extrasTop} aria-pressed={showExtras}
-                    onClick={() => setShowExtras((v) => !v)}><Info size={12} /></button>
-                )}
-                {canCompare && <button type="button" className="lc-cmp" onClick={() => setCmpCar(car.id)}>{cmpText.open}</button>}
-              </p>
-            </div>
+          {carHead}
+          {carCta}
           </div>
-          {/* The comment line sits at the top: the bottom of the stream is under TikTok's comments. */}
-          <p className="lc-cta"><b>{ctaLine(basic ? '' : ctaCustom, idx + 1, t.cta(idx + 1))}</b>{(basic || bioOn) && <span>{t.bioShort}</span>}</p>
-          </div>
-
           <div className="lc-l">
-
-          <div className={`lp-photo lc-photo keep-alpha${carGifts.length ? ' lc-photo-g' : ''}`}>
-            {images[imgIdx]
-              ? <PhotoFit key={images[imgIdx]} src={images[imgIdx]} alt={carLabel(shown)} onError={imgFallback(images[imgIdx])} />
-              : <div className="lc-nophoto">{t.noPhoto}</div>}
-            {images.length > 1 && (
-              <>
-                <button aria-label={t.prevPhoto} className="lc-half" onClick={() => setImgIdx((i) => (i - 1 + images.length) % images.length)} style={{ left: 0 }} />
-                <button aria-label={t.nextPhoto} className="lc-half" onClick={() => setImgIdx((i) => (i + 1) % images.length)} style={{ right: 0 }} />
-                <div className="lp-dots lc-dots">
-                  {images.slice(0, 12).map((_, i) => <span key={i} data-on={i === imgIdx ? '1' : '0'} />)}
-                </div>
-              </>
-            )}
-            {showExtras && (extras?.items.length > 0 || extras?.seats) && (
-              <div className="lp-extras lc-extras">
-                <b>{extrasOver ? t.extrasOver(extrasOver) : t.extrasTop}</b>
-                <span>{[
-                  ...(extras.seats ? [t.seatsN(extras.seats)] : []),
-                  ...extras.items.map((x) => (extrasOver ? `+ ${x}` : x)),
-                ].join('  ·  ')}</span>
-              </div>
-            )}
-            {images[imgIdx] && (
-              <button type="button" className="lp-expand lc-round" aria-label={t.fullPhoto} onClick={() => setPhotoFull(true)}>
-                <Maximize2 size={14} />
-              </button>
-            )}
+          {carPhoto}
+          {carGiftRow}
+          {carPick}
           </div>
-
-          <GiftRow keys={carGifts} lang={lang} t={t} />
-
-          {(variants.length > 1 || palette.length > 0) && (
-            <div className="lc-pick">
-              {variants.length > 1 && (
-                <div className="lc-vars" role="group" aria-label={t.variant}>
-                  {variants.map((v, i) => (
-                    <button key={v.model_id} type="button" className="lc-chip" aria-pressed={v.model_id === variant?.model_id}
-                      onClick={() => chooseVariant(v.model_id)}>{variantChips[i]}</button>
-                  ))}
-                </div>
-              )}
-              {palette.length > 0 && (
-                <div className="lc-pal" role="radiogroup" aria-label={t.carColourPick}>
-                  {!pickedColour && <span className="lc-pal-lbl">{t.carColourPick}</span>}
-                  {palette.map((r) => {
-                    const on = pickedColour?.colour === r.colour;
-                    const x = colourExtra(r, colourExtras);
-                    return (
-                      <button key={r.colour} type="button" role="radio" aria-checked={on} className="lc-dot"
-                        aria-label={`${r.colour}, ${x > 0 ? t.carColourPlus(fmt(x)) : t.carColourStd}`} title={r.colour}
-                        style={{ background: swatchFor(r.colour, r.hex) }}
-                        onClick={() => setColourPick((m) => ({ ...m, [car.id]: on ? undefined : r.colour }))} />
-                    );
-                  })}
-                </div>
-              )}
-              {/* A picked colour's name gets its own row: a long one (Honda's two-tone names) ran over
-                  the variant pills (owner, 2026-12-24). */}
-              {palette.length > 0 && pickedColour && (
-                <p className="lc-pal-name">{pickedColour.colour}{colourPlus > 0 ? <em> {t.carColourPlus(fmt(colourPlus))}</em> : null}</p>
-              )}
-            </div>
-          )}
-
-          </div>
-
           <div className="lc-m">
-          {/* The answer: the Live QR (LIVE-QR) on the left, the picked monthly big on the right.
-              Desktop: the seller's contact sits on top of the QR (owner, 2026-12-31). */}
-          <div className={`lc-ans${(showQr && qrOk) || (deskZoom && showContact && contact) ? ' lc-has-qr' : ''}`}>
-            {((showQr && qrOk) || (deskZoom && showContact && contact)) && (
-              <div className="lc-side">
-                {deskZoom && showContact && contact && (
-                  <div className="lc-who">
-                    <span className="ph">{contact.photo ? <img src={cdnImg(contact.photo, 160, 80)} alt="" /> : <i>{(contact.name || 'D').charAt(0).toUpperCase()}</i>}</span>
-                    <small>{t.contactMe}</small>
-                    {contact.name && <b>{contact.name}</b>}
-                    {contact.phone && <span className="no">{contact.phone}</span>}
-                  </div>
-                )}
-                {showQr && qrOk && <SectionBoundary name="live-qr" silent><LiveQr slug={slug} card scanLabel={liveQrHasOffer({ pageOffers, rebates, gifts: carGifts, offer: basic ? '' : offer }) ? t.scanOfferShort : t.scanMeShort} alt={t.qrAlt} /></SectionBoundary>}
-              </div>
-            )}
-            <div className="lc-ans-n">
-              {!financeable ? (price > 0 && rebate >= price ? <p className="lc-msg">{t.rebateCovers}</p> : <p className="lc-msg">{price > 0 ? null : t.onRequest}</p>)
-                : noLoan ? <p className="lc-msg">{t.depositCovers}</p>
-                : !tenures.length ? <p className="lc-msg">{t.tooOld(MAX_CAR_AGE_AT_END)}</p> : (<>
-                  <p className="lc-lbl">{t.monthlyEst}</p>
-                  <p className="lp-big lc-big" style={{ '--n': fmt(answer).length }}><span className="lp-rm">RM</span><RollingNumber value={answer} snapKey={car?.id} /><small>{t.perMonth}</small></p>
-                  <p className="lc-for">{tenuresDesc.length === 1 && tenureCapped ? t.yearsMax(pickYears) : t.forYears(pickYears)}</p>
-                </>)}
-            </div>
+          {/* The answer: the Live QR (LIVE-QR) on the left, the picked monthly big on the right. */}
+          <div className={`lc-ans${showQr && qrOk ? ' lc-has-qr' : ''}`}>
+            {carSide}
+            {carAnswer}
           </div>
-
-          {financeable && tenures.length > 0 && !noLoan && (
-            <div className="lc-tens" role="group" aria-label={t.tenure}
-              style={{ gridTemplateColumns: `repeat(${tenuresDesc.length}, minmax(0, 1fr))` }}>
-              {tenuresDesc.map((y) => (
-                <button key={y} type="button" className="lc-chip lc-ten" aria-pressed={y === pickYears}
-                  onClick={() => setPick((p) => ({ ...p, years: y }))}>
-                  <span>{tenuresDesc.length === 1 && tenureCapped ? t.yearsMax(y) : t.years(y)}</span>
-                  <b>RM {fmt(monthlyFor(picked.down, y))}</b>
-                </button>
-              ))}
-            </div>
-          )}
-
-          {financeable && (
-            <div className="lc-row lc-dep" role="group" aria-label={t.deposit}>
-              <span className="lc-tag">{t.deposit}</span>
-              <DepositChip editing={depEdit} value={customDown} pressed={picked.custom === true}
-                label={custom > 0 ? `RM ${fmt(custom)}` : t.other} aria={t.customDeposit}
-                onOpen={() => setDepEdit(true)} onType={typeDeposit} onClose={closeDeposit} />
-              {rows.filter((r) => !r.custom).map((r) => (
-                <button key={r.key} type="button" className="lp-chip" aria-pressed={r.key === picked.key}
-                  onClick={() => { setDepEdit(false); setPick((p) => ({ ...p, row: r.key })); }}>
-                  {r.key === 0 ? t.none : `${r.key}%`}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {/* The viewer's NCD: tap, never type. ALWAYS shown on a priced car (owner, 2026-10-31). */}
-          {price > 0 && (
-            <div className="lc-row lc-ncd" role="group" aria-label={t.ncd}>
-              <span className="lc-tag">{t.ncd}</span>
-              {NCD_TIERS.map((n) => (
-                <button key={n} type="button" className="lp-chip" aria-pressed={n === ncd} onClick={() => setNcd(n)}>{ncdLabel(n)}</button>
-              ))}
-            </div>
-          )}
-
+          {carTens}
+          {carDeposit}
+          {carNcd}
           </div>
-
           <div className="lc-r">
-          {/* The working, one table: price + insurance - rebate - deposit = loan, then the interest
-              and the deposit back on top = what the buyer pays in all. Insurance, rebate and rate are
-              typed in place (the underlined figures). */}
-          <div className="lc-brk">
-            <table>
-              <tbody>
-                <tr><td>{t.carPrice}</td>{price > 0 ? <><td className="lc-op">RM</td><td>{fmt(price - colourPlus)}</td></> : <td colSpan={2}>{t.onRequest}</td>}</tr>
-                {pickedColour && colourPlus > 0 && (
-                  <tr><td>{t.carColourRow(pickedColour.colour)}</td><td className="lc-op">+ RM</td><td>{fmt(colourPlus)}</td></tr>
-                )}
-                {price > 0 && (
-                  insEdit ? (
-                    <tr>
-                      <td>{t.insuranceBeforeNcd}</td>
-                      <td colSpan={2}>
-                        <input className="lp-cellin" autoFocus type="text" inputMode="numeric" placeholder={ins ? String(ins) : '0'}
-                          aria-label={t.insuranceEdit} value={insTyped[insK] ?? ''}
-                          onChange={(e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 6); setInsTyped((m) => ({ ...m, [insK]: d })); }}
-                          onBlur={() => setInsEdit(false)}
-                          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur(); }} />
-                      </td>
-                    </tr>
-                  ) : (
-                    <tr className="lp-tap" role="button" tabIndex={0} aria-label={t.insuranceEdit}
-                      onClick={() => setInsEdit(true)}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setInsEdit(true); } }}>
-                      <td>{insIsTyped ? t.insurance : t.insuranceEst}</td>
-                      {ins > 0 ? <><td className="lc-op">+ RM</td><td><u>{fmt(ins)}</u></td></> : <><td className="lc-op" /><td><u>-</u></td></>}
-                    </tr>
-                  )
-                )}
-                {/* New cars always show the Rebate line (brands run promos every month). */}
-                {price > 0 && (rebate > 0 || shown.condition === 'new' || rebateEdit) && (
-                  rebateEdit ? (
-                    <tr className="lp-r-reb">
-                      <td>{t.rebate}</td>
-                      <td colSpan={2}>
-                        <input className="lp-cellin" autoFocus type="text" inputMode="numeric" placeholder="0"
-                          aria-label={t.rebateEdit} value={rebates[rk] ?? ''}
-                          onFocus={() => rememberRebate(rk)}
-                          onChange={(e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 6); setRebates((r) => ({ ...r, [rk]: d })); }}
-                          onBlur={() => { setRebateEdit(false); checkRebate(rk, price); }}
-                          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur(); }} />
-                      </td>
-                    </tr>
-                  ) : (
-                    <tr className="lp-r-reb lp-tap" role="button" tabIndex={0} aria-label={t.rebateEdit}
-                      onClick={() => setRebateEdit(true)}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setRebateEdit(true); } }}>
-                      <td>{t.rebate}</td>
-                      {rebate > 0 ? <><td className="lc-op">- RM</td><td><u>{fmt(rebate)}</u></td></> : <><td className="lc-op" /><td><u>{t.none}</u></td></>}
-                    </tr>
-                  )
-                )}
-                {financeable && (<>
-                  <tr><td>{t.deposit}</td>{picked.down > 0 ? <><td className="lc-op">- RM</td><td>{fmt(picked.down)}</td></> : <><td className="lc-op" /><td>{t.none}</td></>}</tr>
-                  <tr className="lc-loan"><td>{t.loan}</td><td className="lc-op">= RM</td><td>{fmt(loanAmt)}</td></tr>
-                  <tr className="lc-r-rate">
-                    <td>
-                      {totals && !basic ? `${t.interest} ` : `${t.rate} `}
-                      {/* The rate, typed in place: this car's own rate, kept on the device (owner, 2026-10-24). */}
-                      {rateEdit ? (
-                        <input className="lp-cellin lc-ratein" autoFocus type="text" inputMode="decimal"
-                          placeholder={fmtRate(rates[rateGroup].eir)} aria-label={t.rateEdit}
-                          value={carRates[car.id]?.r ?? ''}
-                          onChange={(e) => typeCarRate(e.target.value)}
-                          onBlur={() => { setRateEdit(false); if (ownRate) askIfFlat({ carId: car.id }, rate, basis); }}
-                          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur(); }} />
-                      ) : (
-                        <span className="lp-tap lc-rate" role="button" tabIndex={0} aria-label={t.rateEdit}
-                          onClick={() => setRateEdit(true)}
-                          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setRateEdit(true); } }}>
-                          <u>{fmtRate(rate)}%</u>
-                        </span>
-                      )}
-                      {' '}{basis === 'flat' ? t.flat : 'EIR'}{totals && !basic ? `, ${t.years(pickYears)}` : ''}
-                      {/* What the rate means: hover on a mouse, tap on a phone. */}
-                      <button type="button" className="lc-i" aria-label={t.rateInfoLabel} aria-expanded={rateInfo}
-                        onClick={() => setRateInfo((v) => !v)}
-                        onPointerEnter={(e) => { if (e.pointerType === 'mouse') setRateInfo(true); }}
-                        onPointerLeave={(e) => { if (e.pointerType === 'mouse') setRateInfo(false); }}>
-                        <Info size={12} />
-                      </button>
-                    </td>
-                    {totals && !basic ? <><td className="lc-op">+ RM</td><td>{fmt(totals.totalInterest)}</td></> : <><td className="lc-op" /><td /></>}
-                  </tr>
-                  {totals && !basic && (<>
-                    {picked.down > 0 && <tr><td>{t.depositFirst}</td><td className="lc-op">+ RM</td><td>{fmt(picked.down)}</td></tr>}
-                    <tr className="lc-total"><td>{t.totalPay}</td><td className="lc-op">= RM</td><td>{fmt(picked.down + totals.totalRepayment)}</td></tr>
-                  </>)}
-                </>)}
-              </tbody>
-            </table>
-            {rateInfo && <p className="lp-tip lc-tip" role="tooltip">{t.rateInfo(fmtRate(rate), basis === 'flat')}</p>}
-          </div>
-
+          {carWorking}
           <div className="lc-foot">
-            {/* A typed rate that is probably a mistake: a flat number on the EIR switch, or above the cap. */}
-            {rateWarn && (
-              <p className="lp-warn lc-wide">
-                {rateWarn === 'looksFlat'
-                  ? <>{t.looksFlat}<button type="button" onClick={() => (ownRate
-                      ? setCarRates((m) => ({ ...m, [car.id]: { ...m[car.id], b: 'flat' } }))
-                      : setRate(rateGroup, { basis: 'flat' }))}>{t.switchFlat}</button></>
-                  : t.aboveCap(eirCap(pickYears))}
-              </p>
-            )}
+            {carWarn}
             {financeable && (<>
-              {/* The salary guide always prints its 35% rule; the bank decides, never us. */}
-              <p className="lc-sal">
-                {!basic && salary ? <>{t.salaryShort(`RM ${fmt(salary)}`, Math.round(SALARY_SHARE * 100))}{' '}</> : null}
-                <button type="button" className="lc-i" aria-label={t.noteInfo} aria-expanded={noteInfo} onClick={() => setNoteInfo((v) => !v)}><Info size={12} /></button>
-              </p>
-              <p className="lc-bank">{highValue ? t.highValue : <><span className="lc-ph">{t.bankDecides}</span><span className="lc-dk">{t.bankDecidesLong}</span></>}</p>
-              {(noteInfo || tenureCapped) && (
-                <p className="lp-note lc-note lc-wide">
-                  {tenureCapped ? `${t.tenureCap(Math.max(...tenures), MAX_CAR_AGE_AT_END)} ` : ''}{noteInfo ? <>
-                    {!basic && salary ? `${t.salary(pickYears)}${t.about(`RM ${fmt(salary)}`)}${t.salaryRule(Math.round(SALARY_SHARE * 100))} ` : ''}
-                    {officialNew && car.condition === 'new' && car.is_model_card !== false ? `${t.newPriceNote} ` : ''}{t.reducing}{basis === 'flat' ? t.flatAsEir(pickYears, fmtRate(rateFor(pickYears))) : ''}. {highValue ? t.highValue : t.subjectBank}
-                  </> : null}
-                </p>
-              )}
+              {carSalary}
+              {carBank}
+              {carNote}
             </>)}
-            {!basic && offer.trim() && <p className="lc-offer"><b>{t.offer}</b>{offer.trim()}</p>}
-            {/* Contact: the top-bar contact button is the one switch (off when a Live starts). Desktop draws it above the QR. */}
-            {!deskZoom && showContact && contact && (
+            {carOffer}
+            {/* Contact: the top-bar contact button is the one switch (off when a Live starts). */}
+            {showContact && contact && (
               <p className="lc-contact">{contact.name && <b>{contact.name}</b>}{contact.phone && <span>{contact.phone}</span>}</p>
             )}
           </div>
@@ -3046,16 +3249,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         <div className="lp-card lp-docs">
           <div className="lp-head">
             <h2 className="lp-name">{t.docsTitle}</h2>
-            <div className="lp-chips lp-chips2 lp-ink" role="group" aria-label={t.docsTitle}>
-              <button type="button" className="lp-chip" aria-pressed={docsKind === 'employee'} onClick={() => setDocsKind('employee')}>{t.docsEmployee}</button>
-              <button type="button" className="lp-chip" aria-pressed={docsKind === 'self'} onClick={() => setDocsKind('self')}>{t.docsSelf}</button>
-            </div>
+            {docsChips}
           </div>
-          <p className="lp-privacy"><Lock size={18} aria-hidden="true" />{t.docsPrivacy}</p>
-          <ol>
-            {t.docsList[docsKind].map((d, i) => <li key={d}><span>{i + 1}</span>{d}</li>)}
-          </ol>
-          <p className="lp-note">{t.docsAnyCar} {t.docsNote}</p>
+          {docsBody}
         </div>
         ) : (
         /* Budget: the viewer's number in, the cars that fit out. Take-home
@@ -3107,68 +3303,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
           {budgetKind === 'pay' ? <div className="lp-bsetrow">{budgetSetLine}{budgetViewSwitch}</div> : budgetSetLine}
           </>)}
 
-          <div className="lp-res">
-            {revealOn ? (
-              <BudgetReveal reveal={reveal} on={budgetOn} amount={amount} viewer={viewer} queue={viewerQueue}
-                onViewer={(v) => setViewer(String(v).slice(0, HANDLE_MAX))} onViewerDone={() => setViewer((v) => viewerHandle(v))}
-                draft={viewerDraft} onDraft={setViewerDraft} onAdd={addToQueue} onNext={nextViewer} onOpen={openFromBudget} t={t}
-                onSave={canSaveLead && (reveal?.best || reveal?.next) ? () => openLeadSave(leadFromReveal()) : null}
-                note={(
-                  <p className="lp-note">
-                    {maxMonthly === 0 ? `${t.noRoom(Math.round(SALARY_SHARE * 100))} ` : ''}
-                    {t.budgetNote}{anyHighValue ? t.budgetHigh : ''} {t.dsrRule(Math.round(SALARY_SHARE * 100))}
-                  </p>
-                )} />
-            ) : !budgetOn ? (
-              <p className="lp-empty">{t.budgetEmpty}</p>
-            ) : (<>
-              {payMode && maxMonthly === 0 && <p className="lp-warn">{t.noRoom(Math.round(SALARY_SHARE * 100))}</p>}
-              {/* Every car on one screen: fits on the left, tight / just above
-                  and over on the right. A long column pages, it never scrolls. */}
-              <div className="lp-bcols">
-                {['fit', 'side'].map((st) => {
-                  const { p, pages, rows } = pageOf(st);
-                  const head = (g) => <h3><i aria-hidden="true" />{stLabel(g)} · {groups[g].length}</h3>;
-                  const more = pages > 1 && (
-                    <button type="button" className="lp-bmore" aria-label={t.morePage} onClick={() => nextPage(st, pages)}>
-                      {p + 1}/{pages}<ChevronRight size={14} aria-hidden="true" />
-                    </button>
-                  );
-                  const rowOf = (m) => (
-                    <BudgetRow key={`${m.car.id}-${m.car._variantId || ''}`} m={m} over={m.status !== 'fit'} years={budgetYears} dsrFor={dsrFor}
-                      pay={payMode} pick={budgetPick[m.n]} onPick={pickBudgetVariant} onOpen={openFromBudget} t={t} />
-                  );
-                  if (st === 'fit') {
-                    return (
-                      <div key={st} className="lp-bcolr lp-s-fit">
-                        <div className="lp-bh">{head('fit')}{more}</div>
-                        {rows.map(rowOf)}
-                      </div>
-                    );
-                  }
-                  // Right column: tight rows, then over-budget rows, as full
-                  // rows (owner, 2026-10-24: the over list was only #N chips).
-                  const near = rows.filter((m) => m.status === 'near');
-                  const over = rows.filter((m) => m.status === 'over');
-                  return (
-                    <div key={st} className="lp-bcolr">
-                      <div className="lp-s-near lp-bh">{head('near')}{more}</div>
-                      {near.map(rowOf)}
-                      {groups.over.length > 0 && (near.length < rows.length || p === pages - 1) && (
-                        <div className="lp-s-over lp-bh">{head('over')}</div>
-                      )}
-                      {over.map(rowOf)}
-                    </div>
-                  );
-                })}
-              </div>
-              <p className="lp-note">
-                {t.budgetNote}
-                {anyHighValue ? t.budgetHigh : ''}
-                {budgetKind === 'pay' ? ` ${t.dsrRule(Math.round(SALARY_SHARE * 100))}` : ''}
-              </p>
-            </>)}
-          </div>
+          {budgetResults}
         </div>
         )}
         </div>
@@ -3191,12 +3326,13 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
               <Receipt size={20} />
             </button>
           )}
-          {canPick && !pickRail && (
+          {canPick && (
             <button className="lp-navbtn lp-navlist" onClick={() => setPickOpen(true)} aria-label={t.jumpTitle}><List size={20} /></button>
           )}
           {listings.length > 1 && <button className="lp-navbtn lp-next" onClick={() => go(1)}>#{stepNo(1)} <ChevronRight size={20} /></button>}
         </div>
       )}
+      </>)}
       </>)}
 
       {/* Variant comparison over the Classic stage (Drevo Live draws its own inside LiveStudio). */}
@@ -3245,28 +3381,16 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
                 <X size={20} />
               </button>
             </div>
-            <div className="lp-wide">
-              <span className="lp-lbl">{t.deposit}</span>
-              <div className="lp-chips lp-chips4 lp-ink" role="group" aria-label={t.deposit}>
-                <DepositChip editing={budgetDepEdit} value={budgetCustom} pressed={budgetDep === 'c'}
-                  label={Number(budgetCustom) > 0 ? `RM ${fmt(budgetCustom)}` : t.other} aria={t.customDeposit}
-                  onOpen={() => setBudgetDepEdit(true)} onType={typeBudgetDeposit} onClose={closeBudgetDeposit} />
-                {BUDGET_DOWNS.map((d) => (
-                  <button key={d} type="button" className="lp-chip" aria-pressed={budgetDep === d}
-                    onClick={() => { setBudgetDepEdit(false); setBudgetDep(d); }}>
-                    {d === 0 ? t.none : `RM ${d / 1000}k`}
-                  </button>
-                ))}
+            {!classicDesk && (<>
+              <div className="lp-wide">
+                <span className="lp-lbl">{t.deposit}</span>
+                {budgetDepGroup}
               </div>
-            </div>
-            <div className="lp-wide">
-              <span className="lp-lbl">{t.yearsAria}</span>
-              <div className="lp-chips lp-chips3 lp-ink" role="group" aria-label={t.yearsAria}>
-                {[...TENURES].reverse().map((y) => (
-                  <button key={y} type="button" className="lp-chip" aria-pressed={budgetYears === y} onClick={() => setBudgetYears(y)}>{t.years(y)}</button>
-                ))}
+              <div className="lp-wide">
+                <span className="lp-lbl">{t.yearsAria}</span>
+                {budgetYearsGroup}
               </div>
-            </div>
+            </>)}
             {/* Which brands Budget shows. Tap to hide or show; the last one stays. */}
             {brands.length > 1 && (
               <div className="lp-wide">
@@ -3578,23 +3702,13 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
           </div>
         </div>
       )}
-      {pickOpen && canPick && (!pickRail || studioOn) && (
+      {pickOpen && canPick && (
         <div className="lp-pickwrap" role="dialog" aria-modal="true" aria-label={t.jumpTitle}
           onClick={(e) => { if (e.target === e.currentTarget) setPickOpen(false); }}>
           <div className="lp-picksheet">{pickBody}</div>
         </div>
       )}
       </div>
-      {pickRail && !studioOn && !listFolded && (
-        <aside className="lp-pick" style={{ width: Math.min(300, gutter - 32) }} aria-label={t.jumpTitle}>{pickBody}</aside>
-      )}
-      {pickRail && !studioOn && listFolded && (
-        // Folded: one small button, so a customer at the screen sees no other models.
-        <button type="button" className="lp-pick-unfold" aria-label={t.unfoldList} title={t.unfoldList}
-          onClick={() => { setListFolded(false); try { localStorage.removeItem(LIST_FOLDED_KEY); } catch { /* private mode */ } }}>
-          <List size={18} />
-        </button>
-      )}
     </div>
   );
   return embedded ? screen : createPortal(screen, document.body);
@@ -3732,9 +3846,10 @@ function BudgetReveal({ reveal, on, amount, viewer, queue, onViewer, onViewerDon
 // (owner, 2026-12-21 "more than 10 minutes", then 2026-12-22 "make it 5 minutes"). Same number as the in-Live hint.
 const LITE_QUOTE_INTRO_MS = LITE_QUOTE_HINT_MS;
 
-function LiveReport({ report, onDone, t, slug, basic, fullTaste = false, lang, canInvite, panelPath, saved = [], me = null }) {
+function LiveReport({ desk = false, report, onDone, t, slug, basic, fullTaste = false, lang, canInvite, panelPath, saved = [], me = null }) {
   const [copied, setCopied] = useState(false);
   const [carCopied, setCarCopied] = useState(false);
+  const [about, setAbout] = useState(false);
   const fc = report.focus;
   // The car's own page, credited to this seller (?ref) and counted as a share.
   const carLink = fc?.slug ? `${SITE_URL}/showroom/${fc.slug}?ref=${slug}&src=share` : null;
@@ -3753,7 +3868,13 @@ function LiveReport({ report, onDone, t, slug, basic, fullTaste = false, lang, c
   const n = (v) => (v === null || v === undefined ? '-' : fmt(v));
   return (
     <div className="lp-report">
-      <h2>{t.yourLive(report.minutes)}</h2>
+      <div className="lp-rep-h">
+        <h2>{t.yourLive(report.minutes)}</h2>
+        {desk && (
+          <button type="button" className="lp-rep-i" aria-label={t.noteInfo} aria-expanded={about} onClick={() => setAbout((v) => !v)}><Info size={18} /></button>
+        )}
+      </div>
+      {desk && about && <p className="lp-note">{t.reportNote}</p>}
       <div className="lp-tiles">
         <div className="lp-card lp-tile"><b>{report.eventsFailed ? '-' : n(report.visitors)}</b><span>{t.openedPage}</span></div>
         <div className="lp-card lp-tile"><b>{report.eventsFailed ? '-' : n(report.carTaps)}</b><span>{t.carTaps}</span></div>
@@ -3813,9 +3934,7 @@ function LiveReport({ report, onDone, t, slug, basic, fullTaste = false, lang, c
           <button type="button" className="lp-copy" onClick={() => runInviteShare(slug, lang)} style={{ alignSelf: 'flex-start' }}>{t.inviteBtn}</button>
         </div>
       )}
-      <p className="lp-note">
-        {t.reportNote}
-      </p>
+      {!desk && <p className="lp-note">{t.reportNote}</p>}
       {/* LITE-TASTE (owner, 2026-12-21: "introduce it only after the user has been doing live for more than
           10 minutes"; 2026-12-22: 5 minutes): a Lite seller whose Live ran past LITE_QUOTE_INTRO_MS meets Live Quote here, on the report
           (off camera; never on the stage, LIVE-BASIC rule). It takes the Premium card's slot: one ask per screen.
@@ -3914,7 +4033,7 @@ function LiveSavedList({ saved, t, lang, me }) {
               )}
               {path && <a className="lp-copy lp-copy-ghost" href={path}>{t.savedOpen}</a>}
             </div>
-            {err === v.id && <span style={{ color: '#b91c1c' }}>{t.savedQuoteFail}</span>}
+            {err === v.id && <span className="lp-err">{t.savedQuoteFail}</span>}
             {m?.manual && (
               <>
                 <span>{t.savedQuoteManual}</span>
