@@ -192,7 +192,7 @@ export default async function handler(req) {
     : [
         { path: "/",             changefreq: "daily",   priority: "1.0" },
         { path: "/showroom",     changefreq: "daily",   priority: "0.9" },
-        { path: "/shiftos",      changefreq: "weekly",  priority: "0.9" },
+        { path: "/dms",          changefreq: "weekly",  priority: "0.9" },
         { path: "/for-salesmen", changefreq: "weekly",  priority: "0.8", lastmod: SALESMEN_REVIEWED },
         { path: "/sensus-ai",    changefreq: "monthly", priority: "0.6" },
         { path: "/compare",      changefreq: "weekly",  priority: "0.6" },

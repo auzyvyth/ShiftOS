@@ -64,7 +64,7 @@ const aboutDrevoHtml = () => {
   const one = (A, lang) => `<section${lang ? ` lang="${lang}"` : ""}>
     <h2>${esc(A.h)}</h2>
     <p>${esc(A.p)}</p>
-    <p><a href="${SITE_URL}/find-me">${esc(A.findMe)}</a> · <a href="${SITE_URL}/for-salesmen">${esc(A.salesmen)}</a> · <a href="${SITE_URL}/shiftos">${esc(A.dealers)}</a> · <a href="${SITE_URL}/calculator">${esc(A.calc)}</a> · <a href="${SITE_URL}/plans">${esc(A.plans)}</a> · <a href="${SITE_URL}/articles">${esc(A.articles)}</a></p>
+    <p><a href="${SITE_URL}/find-me">${esc(A.findMe)}</a> · <a href="${SITE_URL}/for-salesmen">${esc(A.salesmen)}</a> · <a href="${SITE_URL}/dms">${esc(A.dealers)}</a> · <a href="${SITE_URL}/calculator">${esc(A.calc)}</a> · <a href="${SITE_URL}/plans">${esc(A.plans)}</a> · <a href="${SITE_URL}/articles">${esc(A.articles)}</a></p>
     </section>`;
   return `${one(ABOUT_DREVO.ms)}\n    ${one(ABOUT_DREVO.en, "en")}`;
 };
@@ -1153,25 +1153,26 @@ function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0, adv = nul
 }
 
 // ── Static content pages (mirror SPA Helmet) ──────────────────────────────────
-const SHIFTOS_DESC = "DrevoOS ialah software dealer kereta Malaysia & used car DMS untuk urus stok kereta terpakai, lead CRM, rekod jualan dan komisen salesman. Sistem urus stok kereta terpakai untuk dealer & salesman — mula percuma.";
+const SHIFTOS_DESC = "Drevo DMS ialah software dealer kereta Malaysia & used car DMS untuk urus stok kereta terpakai, lead CRM, rekod jualan dan komisen salesman. Sistem urus stok kereta terpakai untuk dealer & salesman.";
 
 const SHIFTOS_FAQS = [
-  { q: "Apa itu DrevoOS?", a: "DrevoOS ialah sistem urus stok kereta terpakai (used car DMS Malaysia) yang direka khas untuk dealer kereta di Malaysia. Ia satu app urus stok kereta dan app untuk dealer kereta terpakai yang menggabungkan CRM lead, rekod jualan, komisen salesman dan analitik keuntungan." },
-  { q: "Berapa harga DrevoOS?", a: "Harga DrevoOS bermula RM0 untuk Drevo Spark (percuma) dan RM35/bulan untuk Drevo Drive. Untuk dealer: Dealer Starter RM299/bulan, Dealer Growth RM599/bulan dan Dealer Pro RM1,199/bulan. Ia software dealer kereta murah berbanding kos rekod manual." },
-  { q: "Adakah DrevoOS sesuai untuk dealer kecil?", a: "Ya. DrevoOS sesuai untuk dealer kereta terpakai kecil dan besar. Dealer kecil boleh mula dengan Dealer Starter RM299/bulan, manakala salesman individu boleh guna Drevo Spark percuma — app salesman kereta Malaysia untuk urus listing, lead dan komisen sendiri." },
-  { q: "Boleh ke guna DrevoOS dengan Mudah dan Carlist?", a: "Boleh. DrevoOS melengkapkan Mudah dan Carlist, bukan menggantikannya. Anda urus stok, lead dan jualan dalam DrevoOS dan masih boleh iklan di Mudah atau Carlist. Setiap dealer juga dapat storefront Drevo sendiri." },
-  { q: "What is the best app for Malaysian used car dealers?", a: "DrevoOS is a purpose-built used car dealer software Malaysia — combining car inventory management Malaysia, a car dealer CRM Malaysia, salesman commission tracking, F&I and revenue analytics, designed for local workflows." },
-  { q: "Is there a DMS for used car dealers in Malaysia?", a: "Yes. DrevoOS is a used car DMS Malaysia (dealer management system) and car dealer management app Malaysia built for independent dealers, replacing spreadsheets with one system for stock, leads, sales and reporting." },
+  { q: "Apa itu Drevo DMS?", a: "Drevo DMS ialah sistem urus stok kereta terpakai (used car DMS Malaysia) yang direka khas untuk dealer kereta di Malaysia. Ia satu app urus stok kereta dan app untuk dealer kereta terpakai yang menggabungkan CRM lead, rekod jualan, komisen salesman dan analitik keuntungan." },
+  { q: "Berapa harga Drevo DMS?", a: "Harga Drevo DMS bermula RM0 untuk Drevo Spark (percuma) dan RM35/bulan untuk Drevo Drive. Untuk dealer: Dealer Starter RM299/bulan, Dealer Growth RM599/bulan dan Dealer Pro RM1,199/bulan. Ia software dealer kereta murah berbanding kos rekod manual." },
+  { q: "Adakah Drevo DMS sesuai untuk dealer kecil?", a: "Ya. Drevo DMS sesuai untuk dealer kereta terpakai kecil dan besar. Dealer kecil boleh mula dengan Dealer Starter RM299/bulan, manakala salesman individu boleh guna Drevo Spark percuma — app salesman kereta Malaysia untuk urus listing, lead dan komisen sendiri." },
+  { q: "Boleh ke guna Drevo DMS dengan Mudah dan Carlist?", a: "Boleh. Drevo DMS melengkapkan Mudah dan Carlist, bukan menggantikannya. Anda urus stok, lead dan jualan dalam Drevo DMS dan masih boleh iklan di Mudah atau Carlist. Setiap dealer juga dapat storefront Drevo sendiri." },
+  { q: "Berapa kereta boleh saya senaraikan, dan adakah saya dapat laman web?", a: "Dealer Starter memuatkan 100 kereta, Dealer Growth 300 dan Dealer Pro 800. Setiap pelan pengedar disertakan laman web anda sendiri." },
+  { q: "What is the best app for Malaysian used car dealers?", a: "Drevo DMS is a purpose-built used car dealer software Malaysia — combining car inventory management Malaysia, a car dealer CRM Malaysia, salesman commission tracking, F&I and revenue analytics, designed for local workflows." },
+  { q: "Is there a DMS for used car dealers in Malaysia?", a: "Yes. Drevo DMS is a used car DMS Malaysia (dealer management system) and car dealer management app Malaysia built for independent dealers, replacing spreadsheets with one system for stock, leads, sales and reporting." },
 ];
 
 const SOFTWARE_LD = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "DrevoOS",
+  name: "Drevo DMS",
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web",
-  url: `${SITE_URL}/shiftos`,
-  description: "DrevoOS is a used car dealer software Malaysia (used car DMS) for inventory management, leads CRM, sales records, salesman commission tracking and profit analytics. Built for Malaysian used car dealers.",
+  url: `${SITE_URL}/dms`,
+  description: "Drevo DMS is a used car dealer software Malaysia (used car DMS) for inventory management, leads CRM, sales records, salesman commission tracking and profit analytics. Built for Malaysian used car dealers.",
   inLanguage: ["ms-MY", "en-MY"],
   offers: [
     { "@type": "Offer", name: "Drevo Spark", price: "0", priceCurrency: "MYR" },
@@ -1254,8 +1255,8 @@ function buildFeatureHtml(slug) {
     <h2>What it does</h2>
     ${f.capabilities.map((c) => `<h3>${esc(c.title)}</h3><p>${esc(c.desc)}</p>`).join("\n    ")}
     ${steps}
-    <h2>More DrevoOS features</h2><ul>${others}</ul>
-    <p><a href="${SITE_URL}/shiftos">DrevoOS for dealers</a> · <a href="${SITE_URL}/plans">Plans &amp; pricing</a></p>
+    <h2>More Drevo DMS features</h2><ul>${others}</ul>
+    <p><a href="${SITE_URL}/dms">Drevo DMS for dealers</a> · <a href="${SITE_URL}/plans">Plans &amp; pricing</a></p>
   </main>`,
   });
 }
@@ -1267,20 +1268,20 @@ function legalHtml(doc) {
 
 // Static non-listing, non-article pages.
 const STATIC_PAGES = {
-  "/shiftos": () => {
+  "/dms": () => {
     const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: SHIFTOS_FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) };
     const body = `  <main>
     <h1>Software dealer kereta Malaysia (Used Car DMS)</h1>
     <p>${esc(SHIFTOS_DESC)}</p>
     <h2>Soalan Lazim (FAQ)</h2>
     ${SHIFTOS_FAQS.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("\n    ")}
-    <p><a href="${SITE_URL}/shiftos">Mula guna DrevoOS</a></p>
+    <p><a href="${SITE_URL}/dms">Mula guna Drevo DMS</a></p>
   </main>`;
     return htmlShell({
       lang: "ms",
-      title: "DrevoOS — Software Dealer Kereta Malaysia | Used Car DMS & Sistem Urus Stok Kereta",
+      title: "Drevo DMS — Software Dealer Kereta Malaysia | Used Car DMS & Sistem Urus Stok Kereta",
       description: SHIFTOS_DESC,
-      canonical: `${SITE_URL}/shiftos`,
+      canonical: `${SITE_URL}/dms`,
       image: OG_IMAGES.dealers,
       jsonLd: [SOFTWARE_LD, faqLd],
       body,
@@ -1325,7 +1326,7 @@ const STATIC_PAGES = {
     <h2>${esc(SL.landingCopy("en").crawler.faq)} (English)</h2>
     ${SL.FAQS_EN.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("\n    ")}
     </section>
-    <p><a href="${SITE_URL}/showroom">${esc(c.crawler.browse)}</a> · <a href="${SITE_URL}/articles/cara-kira-komisen-salesman-kereta">Cara kira komisen salesman kereta</a> · <a href="${SITE_URL}/articles/cara-kira-loan-kereta-excel">Cara kira loan kereta guna Excel</a> · <a href="${SITE_URL}/articles/template-excel-rekod-prospek-salesman-kereta">Template Excel rekod prospek</a> · <a href="${SITE_URL}/shiftos">${esc(c.crawler.dealers)}</a></p>
+    <p><a href="${SITE_URL}/showroom">${esc(c.crawler.browse)}</a> · <a href="${SITE_URL}/articles/cara-kira-komisen-salesman-kereta">Cara kira komisen salesman kereta</a> · <a href="${SITE_URL}/articles/cara-kira-loan-kereta-excel">Cara kira loan kereta guna Excel</a> · <a href="${SITE_URL}/articles/template-excel-rekod-prospek-salesman-kereta">Template Excel rekod prospek</a> · <a href="${SITE_URL}/dms">${esc(c.crawler.dealers)}</a></p>
   </main>`;
     return htmlShell({
       lang: "ms",
@@ -1400,7 +1401,7 @@ const STATIC_PAGES = {
     <p>You run a lot and a team. Adds the dealer dashboard, a shared lead pipeline, stock and profit tracking, and seats for your salesmen.</p>
     ${DEALER_PLANS.map(planHtml).join("\n    ")}
     <p>Browsing, saving and messaging sellers are free for buyers and need no plan.</p>
-    <p><a href="${SITE_URL}/for-salesmen">For salesmen</a> · <a href="${SITE_URL}/shiftos">DrevoOS for dealers</a></p>
+    <p><a href="${SITE_URL}/for-salesmen">For salesmen</a> · <a href="${SITE_URL}/dms">Drevo DMS for dealers</a></p>
   </main>`,
   }); },
   "/terms": () => htmlShell({

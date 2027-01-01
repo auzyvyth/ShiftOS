@@ -184,7 +184,7 @@ export default function FindMePage() {
           </p>
           <div style={{ display: 'grid', gap: 10 }}>
             <Link className="fm-btn red" to="/for-salesmen">{t('fm.joinAgent')}</Link>
-            <Link className="fm-btn" to="/shiftos">{t('fm.joinDealer')}</Link>
+            <Link className="fm-btn" to="/dms">{t('fm.joinDealer')}</Link>
             {!viewer.user && <Link className="fm-btn" to="/login">{t('fm.sellerSignIn')}</Link>}
           </div>
         </Sheet>

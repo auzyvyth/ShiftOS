@@ -10,10 +10,10 @@ test('homepage renders with Drevo title', async ({ page }) => {
   await expect(page).toHaveTitle(/Drevo/i, { timeout: 15_000 });
 });
 
-test('DrevoOS landing page renders with its own title', async ({ page }) => {
-  await page.goto('/shiftos');
-  // The seller software was renamed DrevoOS (owner, 2026-11-20); the route stays /shiftos.
-  await expect(page).toHaveTitle(/DrevoOS/i, { timeout: 15_000 });
+test('Drevo DMS landing page renders with its own title', async ({ page }) => {
+  await page.goto('/dms');
+  // Renamed Drevo DMS and moved from /shiftos (owner, 2027-01-01); the old link forwards.
+  await expect(page).toHaveTitle(/Drevo DMS/i, { timeout: 15_000 });
 });
 
 // The app opens in Malay by default (I18N-3), so the title is Banding/Perbandingan; English says Compare.

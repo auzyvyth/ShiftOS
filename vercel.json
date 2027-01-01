@@ -18,6 +18,7 @@
     }
   },
   "redirects": [
+    { "source": "/shiftos", "destination": "/dms", "permanent": true },
     { "source": "/xdrivelogo.png", "destination": "/drevo-mark-512.png", "permanent": true },
     { "source": "/logo-xdrive.png", "destination": "/drevo-logo-dark.png", "permanent": true },
     {

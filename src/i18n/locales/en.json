@@ -2767,34 +2767,34 @@
       "pricing": "Pricing",
       "marketplace": "Marketplace",
       "login": "Log in",
-      "startFree": "Start Free"
+      "startFree": "See Plans"
     },
     "hero": {
-      "eyebrow": "THE DEALER OS · PENANG · KL · JB",
+      "eyebrow": "DEALER MANAGEMENT SYSTEM · PENANG · KL · JB",
       "title1": "Run Your Entire Dealership",
       "title2lead": "From",
       "title2accent": "One Dashboard",
-      "subtitle": "Inventory, leads, financing, post-sale transfers and real profit — in a single system built for Malaysian car dealers. Replace Excel, scattered WhatsApp groups and manual paperwork.",
-      "startFree": "Start Free",
+      "subtitle": "A dealership dashboard with your own website, from stock to handover.",
+      "startFree": "See Plans",
       "talkToUs": "Talk to Us",
       "trust": "Setup in 30 minutes · No contract · Cancel anytime"
     },
     "stats": {
       "s1": "Dashboard replaces 5+ tools",
       "s2": "Step handover checklist",
-      "s3": "Setup fee · no contract",
+      "s3": "Dealer plans start at, per month",
       "s4": "To go live"
     },
     "pain": {
       "eyebrow": "Real problems, solved",
       "title": "Every Dealer Hits The Same Walls",
-      "subtitle": "DrevoOS was built around the problems Malaysian dealers actually lose money to.",
+      "subtitle": "Drevo DMS was built around the problems Malaysian dealers actually lose money to.",
       "items": {
         "p1": {
           "tag": "Live P&L",
           "quote": "What's the real profit on each unit? After recon, commission and transfer costs, I never really know.",
           "title": "Real per-unit gross profit, automatically",
-          "desc": "DrevoOS computes front gross (sale - purchase - recon - services - commission - handover costs) AND back gross (F&I add-ons) for every unit. Open the P&L modal and see exactly what each car made - no spreadsheet, no guessing."
+          "desc": "Drevo DMS computes front gross (sale - purchase - recon - services - commission - handover costs) AND back gross (F&I add-ons) for every unit. Open the P&L modal and see exactly what each car made - no spreadsheet, no guessing."
         },
         "p2": {
           "tag": "Auto handover",
@@ -2806,7 +2806,7 @@
           "tag": "Accountability",
           "quote": "Salesmen report on themselves. It's hard to know who's actually productive and who's slow to reply to leads.",
           "title": "Every lead logged against the salesman who owns it",
-          "desc": "No more relying on WhatsApp screenshots. DrevoOS shows each salesman’s reply time, deals won and profit side by side, so you can see who is slow to answer."
+          "desc": "No more relying on WhatsApp screenshots. Drevo DMS shows each salesman’s reply time, deals won and profit side by side, so you can see who is slow to answer."
         },
         "p4": {
           "tag": "F&I engine",
@@ -2934,6 +2934,15 @@
             "12-month trend, colour and fuel split",
             "Counts new registrations only, not used-car transfers"
           ]
+        },
+        "social": {
+          "title": "Social Media Connections",
+          "desc": "Easy marketing, no manual jobs. TikTok asks you to approve each post.",
+          "bullets": [
+            "Connect your Facebook Page, Instagram and TikTok",
+            "Post a car without copying and pasting",
+            "Coming soon"
+          ]
         }
       },
       "soon": "Coming soon",
@@ -2968,17 +2977,17 @@
     },
     "pricing": {
       "eyebrow": "Simple pricing",
-      "title": "Plans That Scale With You",
-      "subtitle": "Start solo or build a full team. No setup fee, no lock-in.",
+      "title": "Choose Your Plan",
+      "subtitle": "No long contract. Cancel anytime.",
       "forDealers": "For Dealerships",
       "forSalesmen": "For Salesmen",
       "perMonth": "/mo",
       "unlimited": "Unlimited",
-      "listings": "listings",
+      "listings": "cars",
       "seat": "seat",
       "seats": "team seats",
       "unlimitedTeam": "Unlimited team",
-      "needMore": "Need more than 150 listings or 15 seats?",
+      "needMore": "Need more than 800 cars or 15 seats?",
       "talkToTeam": "Talk to our team",
       "plans": {
         "salesman_lite": {
@@ -3003,27 +3012,29 @@
         "dealer_starter": {
           "cta": "Get Started",
           "features": [
+            "Your own dealer website",
             "Full inventory + per-unit P&L",
             "Lead CRM pipeline",
-            "Branded storefront + Telegram auto-post",
+            "Telegram auto-post",
             "Document generator (SA / DR / HC)",
-            "TikTok content studio"
+            "TikTok content studio",
+            "Social media connections (coming soon)"
           ]
         },
         "dealer_growth": {
           "cta": "Get Started",
           "features": [
             "Everything in Starter",
-            "80 listings and 8 team seats",
+            "300 cars and 8 team seats",
             "Priority WhatsApp support",
-            "Assisted onboarding & stock import"
+            "Help with onboarding and importing your stock list"
           ]
         },
         "dealer_pro": {
           "cta": "Talk to Sales",
           "features": [
             "Everything in Growth",
-            "150 listings and 15 team seats",
+            "800 cars and 15 team seats",
             "AI Sales Manager chat (coming soon)",
             "Dedicated account manager"
           ]
@@ -3038,12 +3049,16 @@
         "title": "I'm a salesman",
         "desc": "Your own storefront, pipeline and commission tracking. Start free."
       },
-      "comingSoon": "Coming soon"
+      "comingSoon": "Coming soon",
+      "deposit": "Start with a 50% deposit",
+      "depositHint": "Half of your plan's monthly fee. It comes off your first month.",
+      "web": "Dealer dashboard + your own website",
+      "perCar": "RM{{price}} for {{cars}} cars is about RM{{per}} a car a month when full. Sold and hidden cars do not count."
     },
     "finalCta": {
       "title": "Ready To Scale Your Dealership?",
       "subtitle": "Run leaner, sell more, and finally know your real numbers.",
-      "startFree": "Start Free",
+      "startFree": "See Plans",
       "whatsappUs": "WhatsApp Us"
     },
     "footer": {
@@ -3051,7 +3066,7 @@
       "features": "Features",
       "pricing": "Pricing",
       "login": "Log in",
-      "copyright": "DrevoOS. Built for Malaysian dealers.",
+      "copyright": "Drevo DMS. Built for Malaysian dealers.",
       "poweredBy": "Powered by"
     },
     "journey": {
@@ -3059,58 +3074,62 @@
     },
     "faq": {
       "title": "Frequently asked questions",
-      "sub": "Common questions about DrevoOS — Malaysian used car dealer software for dealers and salesmen.",
-      "title_tag": "DrevoOS — Used Car Dealer Software Malaysia | Dealer Management System (DMS)",
-      "og_title": "DrevoOS — Used Car Dealer Software Malaysia (DMS)",
-      "desc": "DrevoOS is used car dealer software and a DMS for Malaysian dealers: stock management, lead CRM, sales records and salesman commission in one system. Start free.",
+      "sub": "Common questions about Drevo DMS — Malaysian used car dealer software for dealers and salesmen.",
+      "title_tag": "Drevo DMS — Used Car Dealer Software Malaysia | Dealer Management System (DMS)",
+      "og_title": "Drevo DMS — Used Car Dealer Software Malaysia (DMS)",
+      "desc": "Drevo DMS is used car dealer software and a DMS for Malaysian dealers: stock management, lead CRM, sales records and salesman commission in one system.",
       "items": [
         {
-          "q": "What is DrevoOS?",
-          "a": "DrevoOS is a used car dealer management system (used car DMS Malaysia) built for car dealers in Malaysia. It is one app for stock management and dealer operations that brings lead CRM, sales records, salesman commission and profit analytics together in a single platform."
+          "q": "What is Drevo DMS?",
+          "a": "Drevo DMS is a used car dealer management system (used car DMS Malaysia) built for car dealers in Malaysia. It is one app for stock management and dealer operations that brings lead CRM, sales records, salesman commission and profit analytics together in a single platform."
         },
         {
-          "q": "How much does DrevoOS cost?",
-          "a": "DrevoOS starts at RM0 for Drevo Spark (free) and RM35/month for Drevo Drive. For dealers: Dealer Starter RM299/month, Dealer Growth RM599/month and Dealer Pro RM1,199/month. It is affordable dealer software compared with the cost of manual Excel records or extra staff."
+          "q": "How much does Drevo DMS cost?",
+          "a": "Drevo DMS starts at RM0 for Drevo Spark (free) and RM35/month for Drevo Drive. For dealers: Dealer Starter RM299/month, Dealer Growth RM599/month and Dealer Pro RM1,199/month. It is affordable dealer software compared with the cost of manual Excel records or extra staff."
         },
         {
-          "q": "Is DrevoOS suitable for small dealers?",
-          "a": "Yes. DrevoOS suits small and large used car dealers. A small dealer can start on Dealer Starter at RM299/month, while an individual salesman can use Drevo Spark for free to manage their own listings, leads and commission."
+          "q": "How many cars can I list, and do I get a website?",
+          "a": "Dealer Starter holds 100 cars, Dealer Growth 300 and Dealer Pro 800. Every dealer plan comes with your own website."
         },
         {
-          "q": "Can I use DrevoOS with Mudah and Carlist?",
-          "a": "Yes. DrevoOS complements Mudah and Carlist, it does not replace them. You manage stock, leads and sales in DrevoOS and can still advertise on Mudah or Carlist. Every dealer also gets their own Drevo storefront for free."
+          "q": "Is Drevo DMS suitable for small dealers?",
+          "a": "Yes. Drevo DMS suits small and large used car dealers. A small dealer can start on Dealer Starter at RM299/month, while an individual salesman can use Drevo Spark for free to manage their own listings, leads and commission."
         },
         {
-          "q": "How do I manage my dealership's stock with DrevoOS?",
+          "q": "Can I use Drevo DMS with Mudah and Carlist?",
+          "a": "Yes. Drevo DMS complements Mudah and Carlist, it does not replace them. You manage stock, leads and sales in Drevo DMS and can still advertise on Mudah or Carlist. Every dealer also gets their own Drevo storefront with their plan."
+        },
+        {
+          "q": "How do I manage my dealership's stock with Drevo DMS?",
           "a": "Record each unit (purchase cost, recon, selling price), watch how long each car has been in stock, and see the profit on every car automatically. You no longer need Excel or WhatsApp to manage your dealer stock."
         },
         {
           "q": "Is there software to record car sales and profit?",
-          "a": "Yes. DrevoOS records every sale with front gross, back gross (F&I add-ons) and handover costs, so you see the real profit on each unit."
+          "a": "Yes. Drevo DMS records every sale with front gross, back gross (F&I add-ons) and handover costs, so you see the real profit on each unit."
         },
         {
-          "q": "How does DrevoOS track salesman commission?",
-          "a": "DrevoOS records salesman commission automatically. Every deal a salesman closes has its commission worked out without manual calculation, which suits teams with many reps."
+          "q": "How does Drevo DMS track salesman commission?",
+          "a": "Drevo DMS records salesman commission automatically. Every deal a salesman closes has its commission worked out without manual calculation, which suits teams with many reps."
         },
         {
           "q": "Is there a system for enquiries and test drive bookings?",
-          "a": "Yes. DrevoOS has a CRM that handles enquiries from every source (WhatsApp, walk-in, Mudah, Carlist) and a test drive booking system, so every appointment and lead stays organised."
+          "a": "Yes. Drevo DMS has a CRM that handles enquiries from every source (WhatsApp, walk-in, Mudah, Carlist) and a test drive booking system, so every appointment and lead stays organised."
         },
         {
           "q": "What is a Dealer Management System (DMS) for cars?",
-          "a": "A Dealer Management System (DMS) brings stock, leads, sales, documents and reports into one system. DrevoOS is a DMS built specifically for used car dealers in Malaysia."
+          "a": "A Dealer Management System (DMS) brings stock, leads, sales, documents and reports into one system. Drevo DMS is a DMS built specifically for used car dealers in Malaysia."
         },
         {
           "q": "What is the best app for Malaysian used car dealers?",
-          "a": "DrevoOS is a purpose-built used car dealer software Malaysia. It combines car inventory management Malaysia, a car dealer CRM Malaysia, salesman commission tracking, F&I and revenue analytics — designed for local workflows like Puspakom B5/B7, JPJ pindah milik and HP financing."
+          "a": "Drevo DMS is a purpose-built used car dealer software Malaysia. It combines car inventory management Malaysia, a car dealer CRM Malaysia, salesman commission tracking, F&I and revenue analytics — designed for local workflows like Puspakom B5/B7, JPJ pindah milik and HP financing."
         },
         {
           "q": "Is there a DMS for used car dealers in Malaysia?",
-          "a": "Yes. DrevoOS is a used car DMS Malaysia (dealer management system) and car dealer management app Malaysia built for independent dealers. It replaces spreadsheets with one system for stock, leads, sales, documents and reporting."
+          "a": "Yes. Drevo DMS is a used car DMS Malaysia (dealer management system) and car dealer management app Malaysia built for independent dealers. It replaces spreadsheets with one system for stock, leads, sales, documents and reporting."
         },
         {
           "q": "How do I manage my car dealer inventory in Malaysia?",
-          "a": "Use a car inventory management Malaysia tool like DrevoOS: log each unit's purchase, recon and asking price, track days-in-stock, and get automatic per-unit profit. It is faster and far more accurate than a manual stock list or WhatsApp."
+          "a": "Use a car inventory management Malaysia tool like Drevo DMS: log each unit's purchase, recon and asking price, track days-in-stock, and get automatic per-unit profit. It is faster and far more accurate than a manual stock list or WhatsApp."
         }
       ]
     },

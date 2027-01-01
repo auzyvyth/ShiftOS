@@ -80,8 +80,8 @@ Each new car model page above has official prices with the date checked, monthly
 - [Compare cars](${SITE}/compare): Compare up to 4 used cars side by side on price, monthly instalment, mileage, running costs and an overall value score.
 - [Loan calculator](${SITE}/calculator): Estimate monthly hire-purchase instalments for a used car (interest, tenure, down payment).
 
-## For dealers — ShiftOS software
-- [ShiftOS for dealers](${SITE}/shiftos): Used-car dealer software (DMS) for Malaysia — inventory management, leads CRM, sales records, salesman commission tracking, per-unit profit (P&L), F&I and the full Malaysian handover checklist. 14-day free trial, no card required.
+## For dealers — Drevo DMS software
+- [Drevo DMS for dealers](${SITE}/dms): Used-car dealer software (DMS) for Malaysia — inventory management, leads CRM, sales records, salesman commission tracking, per-unit profit (P&L), F&I and the full Malaysian handover checklist. Every dealer plan comes with its own website.
 - What it replaces: Excel stock sheets, WhatsApp lead chats, manual JPJ/Puspakom tracking, printed paperwork and scattered Telegram posts — in one platform.
 ${ORDER.map((slug) => `- [${FEATURES[slug].kicker}](${SITE}/features/${slug}): ${FEATURES[slug].seo}`).join("\n")}
 - [Plans & pricing](${SITE}/plans): Every salesman and dealer plan side by side, with listing caps and seats.
@@ -101,15 +101,15 @@ ${ARTICLES.map(([url, desc]) => `- [${url.split("/").pop()}](${SITE}${url}): ${d
 ## Pricing (RM/month, prices in Malaysian Ringgit)
 - Drevo Spark — RM0 (free): up to ${LITE_CAP} listings, 1 seat.
 - Drevo Drive — RM35/month, first 7 days free: up to ${PREMIUM_CAP} listings, 1 seat, plus a TikTok / Facebook Live instalment presenter, a follow-up call list, follow-up reminders and call logging, a loan desk, the post-sale handover checklist, AI captions and chat reply drafts, and commission tracking.
-- Dealer Starter — RM299/month: up to 30 listings, 4 seats. 14-day free trial.
-- Dealer Growth — RM599/month: up to 80 listings, 8 seats.
-- Dealer Pro — RM1,199/month: up to 150 listings, 15 seats.
+- Dealer Starter — RM299/month: up to 100 cars, 4 seats.
+- Dealer Growth — RM599/month: up to 300 cars, 8 seats.
+- Dealer Pro — RM1,199/month: up to 800 cars, 15 seats.
 - Dealer Group — RM2,999/month: unlimited listings and seats (multi-branch).
 
 ## About
 - Drevo is based in Malaysia and built for the Malaysian used-car market.
 - The marketplace lives at ${SITE}; each dealer also gets a storefront at <dealer>.drevo.my.
-- ShiftOS is the dealer/salesman software product; Drevo is the consumer marketplace brand.
+- Drevo DMS is the dealer software; salesmen have Drevo Spark, Drive and Apex; Drevo is the consumer marketplace brand.
 `;
 
 function main() {

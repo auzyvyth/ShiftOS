@@ -2,6 +2,7 @@ import { Check, Sparkles, ShieldCheck, FileText, Search, Bell } from "lucide-rea
 import { useTranslation } from "react-i18next";
 import { Frame, Pill } from "./PainPreviews";
 import StorefrontScreen from "./StorefrontScreen";
+import SocialScreen from "./SocialScreen";
 
 // ─── Feature screens ──────────────────────────────────────────────────────────
 // One coded screen per feature section on /shiftos (keys in shiftos.features.items).
@@ -352,5 +353,6 @@ export const FEATURE_SCREENS = {
   ai: AiScreen,
   ownerpnl: OwnerScreen,
   storefront: StorefrontScreen,
+  social: SocialScreen,
   security: SecurityScreen,
 };

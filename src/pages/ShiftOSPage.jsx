@@ -1,9 +1,13 @@
+// The Drevo DMS page, /dms (the old /shiftos link redirects there, App.jsx + vercel.json).
+// Reads PLAN_CONFIG (prices, car limits, seats) and the shiftos.* strings in i18n/locales.
+// Writes one page view, still counted under "/shiftos" so the console's numbers carry on.
+// The crawler copy of this page is STATIC_PAGES["/dms"] in api/og.js.
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Helmet } from "react-helmet";
 import { useTranslation } from "react-i18next";
 import {
-  Wallet, Users, Bot, Globe, MessageCircle, ArrowRight, Check, ClipboardCheck, Landmark, BellRing, LineChart, ShieldCheck, Receipt, UserCheck, Calculator, Briefcase, ChevronRight, Car, Building2, ChevronDown, TrendingUp,
+  Share2, Wallet, Users, Bot, Globe, MessageCircle, ArrowRight, Check, ClipboardCheck, Landmark, BellRing, LineChart, ShieldCheck, Receipt, UserCheck, Calculator, Briefcase, ChevronRight, Car, Building2, ChevronDown, TrendingUp,
 } from "lucide-react";
 import { PLAN_CONFIG, OPS_WHATSAPP } from "../utils/planConfig";
 import { supabase } from "../supabaseClient";
@@ -12,9 +16,10 @@ import HeroShowcase from "../components/shiftos/HeroShowcase";
 import { PAIN_PREVIEWS } from "../components/shiftos/PainPreviews";
 import { FEATURE_SCREENS } from "../components/shiftos/FeatureScreens";
 import { OG_IMAGES } from "../config/ogImages";
+import InfoHint from "../components/ui/InfoHint";
 
 // ─── SEO / AEO (GEO) ─────────────────────────────────────────────────────────
-// Keyword-dense meta, schema markup and an FAQ block so DrevoOS surfaces for the
+// Keyword-dense meta, schema markup and an FAQ block so Drevo DMS surfaces for the
 // vocabulary Malaysian used-car dealers actually search (BM/Manglish first), and
 // so AI answer engines can extract clean Q&A passages.
 const SEO_KEYWORDS = [
@@ -30,12 +35,12 @@ const SEO_KEYWORDS = [
 const SOFTWARE_LD = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "DrevoOS",
+  name: "Drevo DMS",
   applicationCategory: "BusinessApplication",
   operatingSystem: "Web",
-  url: "https://drevo.my/shiftos",
+  url: "https://drevo.my/dms",
   description:
-    "DrevoOS is a used car dealer software Malaysia (used car DMS) — sistem urus stok kereta terpakai for inventory management, leads CRM, sales records, salesman commission tracking and profit analytics. Built for Malaysian used car dealers and salesmen.",
+    "Drevo DMS is a used car dealer software Malaysia (used car DMS) — sistem urus stok kereta terpakai for inventory management, leads CRM, sales records, salesman commission tracking and profit analytics. Built for Malaysian used car dealers and salesmen.",
   inLanguage: ["ms-MY", "en-MY"],
   offers: Object.values(PLAN_CONFIG).map((c) => ({
     "@type": "Offer",
@@ -336,6 +341,7 @@ const FEATURES = [
   { Icon: Wallet, key: "ownerpnl" },
   { Icon: TrendingUp, key: "market" },
   { Icon: Globe, key: "storefront" },
+  { Icon: Share2, key: "social" },
   { Icon: ShieldCheck, key: "security" },
   { Icon: Bot, key: "ai" },
 ];
@@ -407,16 +413,23 @@ function Reveal({ children, delay = 0, style }) {
 // ─── Logo ─────────────────────────────────────────────────────────────────────
 function Logo({ size = 34 }) {
   return (
-    <Link to="/shiftos" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 10 }}>
+    <Link to="/dms" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 8 }}>
       <div>
         {/* The Drevo wordmark (one image). Height tracks the
             size prop so the nav (34) and the footer (28) stay proportional. */}
         <img src="/drevo-logo-white.png" alt="Drevo" width="688" height="120"
              style={{ height: Math.round(size * 0.62), width: "auto", display: "block" }} />
       </div>
+      <span style={{ color: "#fff", fontSize: 13, fontWeight: 800, letterSpacing: ".08em" }}>DMS</span>
     </Link>
   );
 }
+
+// RM per car a month on a full plan, to the nearest 50 sen (3, 2, 1.50).
+const perCar = (cfg) => {
+  const v = Math.round((cfg.price / cfg.listingCap) * 2) / 2;
+  return Number.isInteger(v) ? String(v) : v.toFixed(2);
+};
 
 // ─── Pricing card ─────────────────────────────────────────────────────────────
 function PriceCard({ planKey }) {
@@ -440,7 +453,13 @@ function PriceCard({ planKey }) {
       </div>
       <p style={{ fontSize: 12, color: "#6b7280", marginBottom: 24, lineHeight: 1.5 }}>
         {cfg.listingCap ?? t("shiftos.pricing.unlimited")} {t("shiftos.pricing.listings")} · {cfg.seatCap ? `${cfg.seatCap} ${cfg.seatCap === 1 ? t("shiftos.pricing.seat") : t("shiftos.pricing.seats")}` : t("shiftos.pricing.unlimitedTeam")}
+        {cfg.isDealer && cfg.listingCap ? (
+          <InfoHint light text={t("shiftos.pricing.perCar", { price: cfg.price.toLocaleString("en-MY"), cars: cfg.listingCap, per: perCar(cfg) })} />
+        ) : null}
       </p>
+      {cfg.isDealer && (
+        <p style={{ fontSize: 13, fontWeight: 700, color: "#0b0d12", border: "1px solid #c2142b", borderRadius: 12, padding: "9px 12px", marginBottom: 18 }}>{t("shiftos.pricing.web")}</p>
+      )}
       <ul className="sos-list" style={{ flex: 1, marginBottom: 20 }}>
         {featList.map((f) => (
           <li key={f} style={{ fontSize: 13.5 }}><Check size={15} strokeWidth={3} />{f}</li>
@@ -552,7 +571,7 @@ function FeatureApp() {
     <div className="sos-app">
       <div className="sos-side">
         <nav className="sos-rail" ref={railRef} aria-label={t("shiftos.nav.features")}>
-          <div className="sos-rail-brand"><span className="sos-orb"><Car size={20} /></span>DrevoOS</div>
+          <div className="sos-rail-brand"><span className="sos-orb"><Car size={20} /></span>Drevo DMS</div>
           {FEATURES.map(({ Icon, key }) => (
             <button key={key} type="button" className={`sos-tab${active === key ? " on" : ""}`}
               aria-current={active === key ? "true" : undefined} aria-label={t(`shiftos.features.items.${key}.title`)}
@@ -656,13 +675,13 @@ export default function ShiftOSPage() {
         <meta name="description" content={SEO_DESC} />
         <meta name="keywords" content={SEO_KEYWORDS} />
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-        <link rel="canonical" href="https://drevo.my/shiftos" />
+        <link rel="canonical" href="https://drevo.my/dms" />
         <meta property="og:type" content="website" />
         <meta property="og:title" content={t("shiftos.faq.og_title")} />
         <meta property="og:locale" content={isEn ? "en_MY" : "ms_MY"} />
         <meta property="og:description" content={SEO_DESC} />
-        <meta property="og:url" content="https://drevo.my/shiftos" />
-        <meta property="og:site_name" content="DrevoOS by Drevo" />
+        <meta property="og:url" content="https://drevo.my/dms" />
+        <meta property="og:site_name" content="Drevo DMS" />
         <meta property="og:image" content={OG_IMAGES.dealers} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
@@ -735,7 +754,7 @@ export default function ShiftOSPage() {
           {[
             { num: "1",     label: t("shiftos.stats.s1") },
             { num: "8",     label: t("shiftos.stats.s2") },
-            { num: "RM0",   label: t("shiftos.stats.s3") },
+            { num: `RM${PLAN_CONFIG.dealer_starter.price}`, label: t("shiftos.stats.s3") },
             { num: "< 30m", label: t("shiftos.stats.s4") },
           ].map(({ num, label }) => (
             <div key={label} style={{ textAlign: "center", padding: "0 12px" }}>
@@ -832,6 +851,11 @@ export default function ShiftOSPage() {
           <Reveal delay={60}>
             <PathChooser track={track} setTrack={setTrack} />
           </Reveal>
+          {track === "dealer" && (
+            <div className="sos-glass" style={{ maxWidth: 760, margin: "0 auto 26px", padding: "16px 20px", textAlign: "center", fontSize: 15, fontWeight: 700 }}>
+              {t("shiftos.pricing.deposit")} <InfoHint text={t("shiftos.pricing.depositHint")} />
+            </div>
+          )}
           <div style={{ maxWidth: track === "salesman" ? 680 : "100%", margin: "0 auto" }}>
             <PricingSection track={track} />
           </div>

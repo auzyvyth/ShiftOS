@@ -191,7 +191,7 @@ function Site() {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 40px", background: "#4a2410", color: "#f6e7db" }}>
         <span style={{ fontSize: 14, fontWeight: 800 }}>YOUR DEALERSHIP</span>
         <span style={{ fontSize: 11.5, opacity: 0.75 }}>Browse Cars · Calculator · How It Works · Sign In</span>
-        <span style={{ fontSize: 11.5, opacity: 0.75 }}>Powered by DrevoOS</span>
+        <span style={{ fontSize: 11.5, opacity: 0.75 }}>Powered by Drevo DMS</span>
       </div>
     </div>
   );
