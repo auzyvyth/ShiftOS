@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n/config';
@@ -160,7 +160,9 @@ export default function ComparePage() {
   const [listed, setCars] = useState([]);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [scrolled, setScrolled] = useState(false); // subdomain only: its header floats away on scroll
+  const [showMini, setShowMini] = useState(false);
+  const cardsRef = useRef(null);
   const [diffOnly, setDiffOnly] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   // NEWCAR-CMP (owner 2026-12-31): a model card in the tray is compared as the MODEL: the buyer picks the
@@ -192,37 +194,26 @@ export default function ComparePage() {
     };
   });
 
-  // Hysteresis: collapse the strip only once scrolled well past where it sticks
-  // (~82px), and re-expand only near the top. A single threshold at the sticky
-  // boundary made collapsing shift the layout back across it → expand → collapse
-  // in an infinite flicker.
-  //
-  // The dead zone alone does NOT break that loop, and this page shipped
-  // flickering because of it. Collapsing the strip removes ~200-500px of
-  // height from the flow, and Chrome's SCROLL ANCHORING then rewinds
-  // window.scrollY by that much to keep the content under the cursor still.
-  // That drop is far larger than the 110px dead zone, so it lands back below
-  // the re-expand threshold, the strip reopens, anchoring pushes scrollY
-  // forward again, and it oscillates on the spot for as long as you leave it
-  // there. Measured in Chromium: 32 state flips from a single scroll to y=240.
-  // The cure is `overflowAnchor: 'none'` on the page wrapper below (32 flips
-  // -> 1), because the trigger has to stop reacting to a scroll position that
-  // the collapse itself is moving. Do not remove it thinking it is cosmetic;
-  // widening the dead zone here cannot substitute for it.
+  // The car cards scroll away like the rest of the page, and the small names-and-prices bar shows once they are
+  // gone. The bar takes no room, so showing it moves nothing. It used to be the other way round: the cards stuck
+  // to the top and covered "Keputusan Kami" under them, then collapsed and the page jumped past it (owner,
+  // 2027-01-01). Do not make the cards sticky again.
   useEffect(() => {
     let ticking = false;
     const evaluate = () => {
       ticking = false;
-      const y = window.scrollY;
-      setScrolled(prev => (prev ? y > 110 : y > 220));
+      setScrolled(window.scrollY > 110);
+      const el = cardsRef.current;
+      setShowMini(!!el && el.getBoundingClientRect().bottom < 80);
     };
     const onScroll = () => {
       if (!ticking) { ticking = true; window.requestAnimationFrame(evaluate); }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
     evaluate();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
+  }, [loading, listed.length]);
 
   const ids = [...new Set(PARAM_KEYS.map(k => (searchParams.get(k) || '').trim().toLowerCase()).filter(v => CAR_ID.test(v)))];
 
@@ -401,13 +392,9 @@ export default function ComparePage() {
 
       <HeaderC />
 
-      {/* overflowAnchor:'none' is what stops the strip flickering between its
-          expanded and collapsed forms, and it is not cosmetic -- see the
-          `scrolled` effect above for the mechanism. Scoped to this wrapper
-          rather than <html> so the rest of the app keeps scroll anchoring.
-          Top padding only on a subdomain: its header floats over the page, the
-          marketplace header already takes its own space. */}
-      <div style={{ minHeight: '100vh', background: pageBg, color: 'var(--cp-text)', fontFamily: 'var(--xd-font-body)', paddingTop: sub ? 72 : 0, paddingBottom: 64, overflowAnchor: 'none', ...cpVars }}>
+      {/* Top padding only on a subdomain: its header floats over the page, the marketplace header already
+          takes its own space. */}
+      <div style={{ minHeight: '100vh', background: pageBg, color: 'var(--cp-text)', fontFamily: 'var(--xd-font-body)', paddingTop: sub ? 72 : 0, paddingBottom: 64, ...cpVars }}>
 
         {/* ── Page title ── */}
         <div className="cp-wrap" style={{ paddingTop: 20, paddingBottom: 6, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
@@ -429,34 +416,56 @@ export default function ComparePage() {
           </div>
         </div>
 
-        {/* ── Sticky car strip ── */}
-        {/* Both headers slide away on scroll-down, so the strip has to rise into
-            the space each one leaves or it hangs there with the page scrolling
-            past above it.
+        {/* ── Sticky mini bar ── */}
+        {/* Height 0: it lies over the page and shows only once the cards below have scrolled away.
+            Both headers slide away on scroll-down, so the bar rises into the space each one leaves.
             - subdomain: Header is a floating pill, tracked by local `scrolled`.
-            - marketplace: MarketplaceHeader publishes its live height as
-              --mh-h (its measured height, 0 while hidden). This used to be a
-              hardcoded 64, which was 6px short of the real 70px desktop bar and
-              did not move at all when the header hid.
-            The two headers animate on DIFFERENT curves, so the strip has to
-            borrow whichever one is above it — a single shared curve leaves the
-            strip leading or trailing the chrome it is supposed to sit under. */}
+            - marketplace: MarketplaceHeader publishes its live height as --mh-h (0 while hidden).
+            The two headers animate on DIFFERENT curves, so the bar borrows whichever is above it. */}
         <div style={{
-          position: 'sticky', top: sub ? (scrolled ? 0 : 80) : 'var(--mh-h, 64px)', zIndex: 40,
-          background: 'var(--cp-page)', borderBottom: '1px solid var(--cp-line)',
+          position: 'sticky', top: sub ? (scrolled ? 0 : 80) : 'var(--mh-h, 64px)', zIndex: 40, height: 0,
           transition: sub
             ? 'top 0.38s cubic-bezier(0.16, 1, 0.3, 1)'  // matches Header
             : 'top 0.28s ease',                          // matches MarketplaceHeader
         }}>
-
-          {/* ── Expanded strip (at top): one column per car, lined up with the values below ── */}
+          {/* ── Collapsed mini bar (on scroll) ── */}
           <div style={{
-            maxHeight: scrolled ? 0 : 600,
-            opacity: scrolled ? 0 : 1,
-            overflow: 'hidden',
-            transition: 'max-height 0.35s ease, opacity 0.2s ease',
-            pointerEvents: scrolled ? 'none' : 'auto',
+            background: 'var(--cp-page)', borderBottom: '1px solid var(--cp-line)',
+            opacity: showMini ? 1 : 0,
+            visibility: showMini ? 'visible' : 'hidden',
+            transition: 'opacity 0.2s ease, visibility 0.2s',
           }}>
+            <div className="cp-wrap cp-grid" style={{ paddingTop: 8, paddingBottom: 8 }}>
+              {cars.map(car => {
+                const img = car.images?.[0];
+                const isVerdict = verdict?.car.id === car.id;
+                return (
+                  <div key={car.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, minWidth: 0 }}>
+                    <div className="cp-thumb" style={{ width: 48, height: 36, borderRadius: 6, overflow: 'hidden', flexShrink: 0, background: 'var(--cp-imgbg)' }}>
+                      {img
+                        ? <img src={img} alt={car.model} style={{ width: '100%', height: '100%', objectFit: car.nc ? 'contain' : 'cover', padding: car.nc ? '10px 4px' : 0 }} loading="lazy" />
+                        : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>🚗</div>
+                      }
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <p className="cp-mini-name" style={{ margin: 0, fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.25, display: 'flex', alignItems: 'center', gap: 4 }}>
+                        {isVerdict && <Trophy className="cp-mini-trophy" size={11} color="#dc2626" style={{ flexShrink: 0 }} />}
+                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}><span className="cp-mini-year">{car.year} </span>{car.model}</span>
+                      </p>
+                      <p className="cp-mini-price" style={{ margin: 0, fontSize: 12, fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{isSold(car) ? t('cmp.sold') : fmtAsk(car.selling_price)}</p>
+                    </div>
+                    <button className="cp-mini-x" onClick={() => removeCar(car.id)} aria-label="×" style={{ background: 'none', border: 'none', color: 'var(--cp-muted)', cursor: 'pointer', padding: 2, display: 'flex', flexShrink: 0 }}>
+                      <X size={12} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* ── Car cards: one column per car, lined up with the values below ── */}
+        <div ref={cardsRef} style={{ borderBottom: '1px solid var(--cp-line)' }}>
             <div className="cp-wrap cp-grid" style={{ paddingTop: 10, paddingBottom: 18 }}>
               {cars.map(car => {
                 const img = car.images?.[0];
@@ -527,44 +536,6 @@ export default function ComparePage() {
                 );
               })}
             </div>
-          </div>
-
-          {/* ── Collapsed mini bar (on scroll) ── */}
-          <div style={{
-            maxHeight: scrolled ? 80 : 0,
-            opacity: scrolled ? 1 : 0,
-            overflow: 'hidden',
-            transition: 'max-height 0.35s ease, opacity 0.2s ease 0.1s',
-            pointerEvents: scrolled ? 'auto' : 'none',
-          }}>
-            <div className="cp-wrap cp-grid" style={{ paddingTop: 8, paddingBottom: 8 }}>
-              {cars.map(car => {
-                const img = car.images?.[0];
-                const isVerdict = verdict?.car.id === car.id;
-                return (
-                  <div key={car.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, minWidth: 0 }}>
-                    <div className="cp-thumb" style={{ width: 48, height: 36, borderRadius: 6, overflow: 'hidden', flexShrink: 0, background: 'var(--cp-imgbg)' }}>
-                      {img
-                        ? <img src={img} alt={car.model} style={{ width: '100%', height: '100%', objectFit: car.nc ? 'contain' : 'cover', padding: car.nc ? '10px 4px' : 0 }} loading="lazy" />
-                        : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>🚗</div>
-                      }
-                    </div>
-                    <div style={{ minWidth: 0 }}>
-                      <p className="cp-mini-name" style={{ margin: 0, fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.25, display: 'flex', alignItems: 'center', gap: 4 }}>
-                        {isVerdict && <Trophy className="cp-mini-trophy" size={11} color="#dc2626" style={{ flexShrink: 0 }} />}
-                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}><span className="cp-mini-year">{car.year} </span>{car.model}</span>
-                      </p>
-                      <p className="cp-mini-price" style={{ margin: 0, fontSize: 12, fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{isSold(car) ? t('cmp.sold') : fmtAsk(car.selling_price)}</p>
-                    </div>
-                    <button className="cp-mini-x" onClick={() => removeCar(car.id)} aria-label="×" style={{ background: 'none', border: 'none', color: 'var(--cp-muted)', cursor: 'pointer', padding: 2, display: 'flex', flexShrink: 0 }}>
-                      <X size={12} />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
         </div>
 
         {/* ── Comparison rows ── */}
