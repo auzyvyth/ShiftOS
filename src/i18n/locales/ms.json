@@ -8697,6 +8697,18 @@
     "dismiss": "Tutup"
   },
   "sellerSocial": {
+    "ended": {
+      "title": "Apex dah tamat",
+      "goneTitle": "Akaun dah diputuskan",
+      "line": "Siaran automatik dan balasan komen dah berhenti. Akaun diputuskan sendiri pada {{date}}.",
+      "soonLine": "Siaran automatik dan balasan komen dah berhenti. Akaun akan diputuskan tak lama lagi.",
+      "goneLine": "Apex tamat pada {{date}}. Siaran di Halaman kekal ada.",
+      "info": "Akaun kekal disambung 7 hari supaya mudah aktifkan Apex semula. Boleh putuskan sendiri bila-bila masa. Siaran yang dah ada di Halaman tidak dipadam.",
+      "goneInfo": "Drevo putuskan akaun 7 hari selepas Apex tamat. Aktifkan Apex semula, kemudian sambung akaun sekali lagi.",
+      "notLinked": "Tak disambung",
+      "renew": "Aktifkan Apex semula di WhatsApp",
+      "waText": "Salam, saya nak aktifkan semula Drevo Apex."
+    },
     "stats": {
       "title": "Prestasi siaran",
       "period": "30 hari lepas",

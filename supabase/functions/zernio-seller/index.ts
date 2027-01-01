@@ -6,6 +6,8 @@ import { sendCarPost, PLATFORMS, DAY_LIMIT } from "./publish.ts";
 import { brokerSlugFor } from "./dealerCar.ts";
 import { sellerContext, sellerAccess } from "./context.ts";
 import { runSweep } from "./sweep.ts";
+import { runCleanup, endedState } from "./ended.ts";
+import { SHOW_DAYS } from "../_shared/apexEnd.js";
 import { addCommentDm } from "./comments.ts";
 import { inboxThread, inboxSend, inboxMedia, inboxRead } from "./inbox.ts";
 import { postStats } from "./stats.ts";
@@ -55,8 +57,12 @@ import { connectScopes } from "../_shared/commentDm.js";
 //   dm_log                          did the comment auto DM go: Zernio's send log (dmlog.ts)
 //   sweep                           NOT a seller call: the 15-minute cron (migration 20261228a),
 //                                   Vault cron key only. Posts queued cars (sweep.ts).
+//   cleanup                         NOT a seller call: the daily cron (migration 20270122a), same
+//                                   key. Disconnects accounts of ended / deleted sellers (ended.ts).
+// A seller whose Apex ended may still call `status` and `disconnect`, and nothing else.
 // Files: publish.ts (one post, same rules for hand and queue), context.ts (the seller's Zernio
-// profile, accounts, posts), sweep.ts (the queue run), comments.ts (COMMENT-DM: a comment on the
+// profile, accounts, posts), sweep.ts (the queue run), ended.ts (after Apex ends), comments.ts
+// (COMMENT-DM: a comment on the
 // post gets the car link by DM). Reconnect and failed-post alerts: also zernio-webhook.
 // Limits: 10 live posts per seller per 24h; a car goes to a network once per 24h; at most one
 // account per network (Facebook Page, Instagram, TikTok), so at most 3 per seller.
@@ -83,14 +89,14 @@ serve(async (req) => {
 
     // The cron run (migration 20261228a): no user, the Vault cron key or the service key. Fails closed.
     const peek = await req.clone().json().catch(() => ({}));
-    if (peek?.action === "sweep") {
+    if (peek?.action === "sweep" || peek?.action === "cleanup") {
       const svc = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
       const token = authHeader.replace(/^Bearer\s+/i, "").trim();
       let cronKey = "";
       try { const { data } = await svc.rpc("get_cron_edge_key"); cronKey = String(data || "").trim(); } catch { /* none */ }
       const accepted = [cronKey, (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "").trim()].filter((k) => k.length > 0);
       if (!token || !accepted.includes(token)) return json({ error: "unauthorized" }, 401, origin);
-      return json({ ok: true, ...(await runSweep(svc)) }, 200, origin);
+      return json({ ok: true, ...(await (peek.action === "cleanup" ? runCleanup(svc) : runSweep(svc))) }, 200, origin);
     }
     const anon = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!);
     const { data: { user }, error: authErr } = await anon.auth.getUser(authHeader.replace("Bearer ", ""));
@@ -107,14 +113,24 @@ serve(async (req) => {
     try { body = await req.json(); } catch { /* empty */ }
     const action = String(body.action || "");
 
+    // Apex ended (APEX-END): the seller can still see and disconnect their own accounts.
+    const ended = !allowed && me && (action === "status" || action === "disconnect") ? await endedState(admin, user.id) : null;
     // `status` answers politely for everyone, so the app can hide the section and menu item.
-    if (action === "status" && !allowed) return json({ allowed: false }, 200, origin);
-    if (!allowed) return json({ error: "forbidden" }, 403, origin);
+    if (action === "status" && !allowed && !ended) return json({ allowed: false }, 200, origin);
+    if (!allowed && !ended) return json({ error: "forbidden" }, 403, origin);
 
     const ctx = await sellerContext(user.id, slug || user.id.slice(0, 8), action === "connect");
     const { profileId, getMine } = ctx;
     const myAccounts = ctx.accounts;
     const listMine = ctx.listMine;
+
+    if (ended && action === "status") {
+      const acc = await myAccounts();
+      const accounts = PLATFORMS.filter((p) => acc[p]).map((p) => ({ platform: p, name: acc[p].name, state: acc[p].state }));
+      // Long after, with nothing left to disconnect, the screen goes away.
+      const old = Date.now() - Date.parse(ended.ended_at) > SHOW_DAYS * 86400000;
+      return json(!accounts.length && old ? { allowed: false } : { allowed: false, ended, accounts }, 200, origin);
+    }
 
     if (action === "status") {
       const acc = await myAccounts();

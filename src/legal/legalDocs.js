@@ -1,4 +1,6 @@
 // Single source of truth for ShiftOS / Drevo legal copy.
+// Section 3A (Apex) promises the 7-day disconnect in supabase/functions/_shared/apexEnd.js:
+// change both together.
 // Rendered by src/pages/TermsPage.jsx, src/pages/PrivacyPage.jsx (Privacy + DPA),
 // and src/components/onboarding/LegalContent.jsx — so a policy edit happens ONCE here
 // and never drifts between the public pages and the onboarding consent wall.
@@ -12,7 +14,7 @@ export const LEGAL_META = {
   brand: "ShiftOS / drevo.my",
   website: "https://drevo.my",
   email: "legal@drevo.my",
-  effectiveDate: "13 November 2026",
+  effectiveDate: "1 January 2027",
   // Privacy Policy last changed (saved-car sold emails, SAVED-SOLD).
   privacyUpdated: "30 December 2026",
 };
@@ -29,7 +31,16 @@ export const TERMS = {
       "To access the dealer dashboard you must register and provide accurate, complete information. You agree to: provide truthful registration information including your name, IC number, and business details; maintain the security of your login credentials and not share them with unauthorised persons; notify us immediately of any unauthorised access; ensure your use complies with all applicable Malaysian laws and regulations. We reserve the right to suspend or terminate accounts that provide false information or violate these Terms.",
     ] },
     { h: "3. SUBSCRIPTION PLANS AND PAYMENT", p: [
-      "Drevo Spark: Free (limited features, subject to fair use). Drevo Drive: RM 35/month. Dealer Starter: RM 299/month. Dealer Growth: RM 599/month. Dealer Pro: RM 1,199/month. Dealer Group: RM 2,999/month. All prices are in MYR and exclusive of applicable taxes. New dealer accounts receive a 14-day free trial with full platform access. No payment information is required during the trial. Subscriptions are billed monthly in advance. You may cancel at any time by contacting legal@drevo.my. Cancellation takes effect at the end of the current billing period. No refunds for partial months. If you pay twice or pay by mistake, we refund the extra payment in full: email legal@drevo.my within 30 days of paying. Data remains accessible for 30 days after cancellation before deletion.",
+      "Drevo Spark: Free (limited features, subject to fair use). Drevo Drive: RM 35/month. Drevo Apex: RM 129/month (section 3A). Dealer Starter: RM 299/month. Dealer Growth: RM 599/month. Dealer Pro: RM 1,199/month. Dealer Group: RM 2,999/month. All prices are in MYR and exclusive of applicable taxes. New dealer accounts receive a 14-day free trial with full platform access. No payment information is required during the trial. Subscriptions are billed monthly in advance. You may cancel at any time by contacting legal@drevo.my. Cancellation takes effect at the end of the current billing period. No refunds for partial months. If you pay twice or pay by mistake, we refund the extra payment in full: email legal@drevo.my within 30 days of paying. Data remains accessible for 30 days after cancellation before deletion.",
+    ] },
+    { h: "3A. DREVO APEX (SOCIAL MEDIA POSTING)", p: [
+      "What you get. Drevo Apex is a plan for individual sellers at RM 129 a month. It includes everything in Drevo Drive and up to 3 of your own social accounts: one Facebook Page, one Instagram business or creator account and one TikTok account. Dealership accounts cannot buy it.",
+      "Payment. You pay in advance, one or more months at a time, as arranged with us on WhatsApp. Apex does not renew or charge you by itself. We switch it on within 1 day of receiving payment. Prices are in MYR and exclude applicable taxes. There are no refunds for part of a month. If you pay twice or by mistake, we refund the extra payment in full: email legal@drevo.my within 30 days of paying.",
+      "What Apex does. Each feature runs only when you switch it on. It posts your own live cars and price drops to your Facebook Page and Instagram; lets you post a car by hand, including to TikTok, where you approve every post; sends one direct message with the car's link to a person who comments a word such as harga, loan, minat or info; and adds comments and messages that ask about buying to your leads. With auto-posting on, it takes down the Facebook posts of your own cars when you mark them sold; you remove Instagram and TikTok posts yourself. You can send up to 10 posts a day, and the same car once a day on each network.",
+      "Other companies' platforms. Apex works through Facebook, Instagram, TikTok and Zernio, a posting service. They may refuse, delay, limit or remove a post, restrict an account or change their rules, and Apex features may change as a result. You must follow their rules. We do not guarantee views, enquiries or sales.",
+      "Your responsibility. Connect only accounts that you own or are allowed to manage. Posts and replies go out in your name, so check your car details, prices and photos, and use only photos you have the right to use.",
+      "When Apex ends. Posting, comment replies and buyer questions stop. Your social accounts stay connected for 7 days so that you can start Apex again. After that we disconnect them. You can disconnect them yourself at any time, and deleting your Drevo account also disconnects them. Posts already on your accounts stay until you delete them. Drive time that came with your Apex payments is not taken back.",
+      "Your data. Our Privacy Policy explains what is shared with Zernio, Meta and TikTok. Questions: legal@drevo.my.",
     ] },
     { h: "4. ACCEPTABLE USE", p: [
       "You agree not to: upload fraudulent, stolen, or non-existent vehicle listings; misrepresent vehicle condition, mileage, ownership history, or specifications; collect or process customer data without appropriate consent; violate any applicable Malaysian law including the Road Transport Act 1987, Consumer Protection Act 1999, or PDPA 2010; attempt to circumvent, reverse engineer, or compromise the Platform's security; use the Platform to harass, defraud, or deceive any person; upload defamatory, obscene, or intellectual-property-infringing content. Violation may result in immediate account suspension without refund.",

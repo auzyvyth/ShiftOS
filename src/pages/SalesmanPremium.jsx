@@ -102,6 +102,7 @@ const CarForm = lazyRetry(() => import("../components/CarForm"));
 // SELLER-SOCIAL step 1: the seller's own Facebook Page / Instagram / TikTok (Settings > Media sosial).
 // Shown only when the zernio-seller edge function allows this login (useSellerSocial).
 const SellerSocialSettings = lazyRetry(() => import("../components/autopost/SellerSocialSettings"));
+const ApexEnded = lazyRetry(() => import("../components/autopost/ApexEnded"));
 // SELLER-SOCIAL step 3 (Pro): which platform brought each car's views, in the car pop-up.
 const CarPlatformViews = lazyRetry(() => import("../components/pro/CarPlatformViews"));
 import { useSellerSocial } from "../components/autopost/sellerZernioApi";
@@ -6296,7 +6297,7 @@ export default function SalesmanPremium() {
  // dealership (already joined) and new-car price cards (solo listings) are hidden.
  const LINKED_HIDDEN = new Set(["refer", "dealership", "newcars"]);
  const settingsGroups = SETTINGS_GROUPS
- .map((g) => ({ ...g, items: g.items.filter((i) => !(isLinked && LINKED_HIDDEN.has(i.key)) && (i.key !== "socials" || (!isLinked && socialAccess?.allowed))) }))
+ .map((g) => ({ ...g, items: g.items.filter((i) => !(isLinked && LINKED_HIDDEN.has(i.key)) && (i.key !== "socials" || (!isLinked && (socialAccess?.allowed || socialAccess?.ended)))) }))
  .filter((g) => g.items.length);
  const navItem = settingsGroups.flatMap((g) => g.items).find((i) => i.key === nav);
 
@@ -6712,6 +6713,10 @@ export default function SalesmanPremium() {
  {nav === "refer" && !isLinked && <ReferralCard slug={profile?.slug} theme="premium" />}
  {nav === "socials" && !isLinked && socialAccess?.allowed && (
  <SectionBoundary name="social-settings"><React.Suspense fallback={null}><SellerSocialSettings access={socialAccess} reload={reloadSocial} userId={profile?.id} /></React.Suspense></SectionBoundary>
+ )}
+ {/* APEX-END: Apex lapsed, only their accounts and Disconnect. */}
+ {nav === "socials" && !isLinked && socialAccess?.ended && (
+   <SectionBoundary name="apex-ended"><React.Suspense fallback={null}><ApexEnded access={socialAccess} reload={reloadSocial} /></React.Suspense></SectionBoundary>
  )}
  {nav === "newcars" && !isLinked && <MyNewModels theme="premium" profile={profile} onProfileChange={(patch) => setProfile((p) => ({ ...p, ...patch }))} onCardsAdded={(cars) => setMyListings((p) => [...cars, ...p])} />}
  {nav === "dealership" && !isLinked && (
