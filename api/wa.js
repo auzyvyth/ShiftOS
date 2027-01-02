@@ -1,6 +1,7 @@
 /* eslint-env node */
 // Public redirect: /api/wa?car=<id>&slug=<rep>&seller=<id>&text=<msg>
 // -> 302 to https://wa.me/<the right seller's number>?text=<msg>
+// (&format=json answers { url } instead: src/utils/openWhatsApp.js, installed app only).
 // Rate-limited at the edge by middleware.js (per IP).
 //
 // CDP-3: a WhatsApp number in the page payload, or in an RPC that answers for
@@ -79,6 +80,10 @@ export default async function handler(req, res) {
     return page(res, 404, 'No WhatsApp number', "This seller hasn't added a WhatsApp number yet.");
   }
 
-  res.setHeader('Location', `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ''}`);
+  const url = `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+  // WA-APP: the installed app asks for the link itself, so it can open WhatsApp
+  // without a web page in between. Same lookup, same rate limit as the redirect.
+  if (q.format === 'json') return res.status(200).json({ url });
+  res.setHeader('Location', url);
   return res.status(302).end();
 }

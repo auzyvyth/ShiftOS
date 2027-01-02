@@ -10,6 +10,11 @@ the chat notes and not checked against code.
 
 ## 2 Jan 2027
 
+- WhatsApp links in the installed app (owner, on their phone: a WhatsApp tap opened a web page first, and its "open
+  app" button went to the WhatsApp download page). Installed on a phone, links now go straight into WhatsApp. Browser
+  tabs and computers are unchanged. Tested with a headless browser acting as a phone, not yet on a real phone.
+  Security: the seller-number route gained a JSON answer with the same lookup and rate limit. No migration, no edge
+  function. Staging only.
 - Apex seller page, third pass (owner: on computer leave the size as it was, drop the burger menu there and list
   the pages in the header, and take layout ideas from the Drive Showroom). The smaller sizes now apply to phones
   only. From 761px wide the header lists the five pages. The top of Home is a Showroom-style stage: brand and

@@ -37,6 +37,7 @@ import {
   savedQuoteTokens, saveQuoteToken,
 } from "../../utils/quoteMaths";
 import Select from '../../components/popups/Select';
+import { openWhatsApp, opensWhatsAppDirectly } from "../../utils/openWhatsApp";
 
 const QUOTE_SELECT = "id, listing_id, variant_id, car, price, rebate, insurance, deposit, years, rate, basis, buyer_label, created_at, opened_count, first_opened_at, last_opened_at, wa_taps, loan_taps, last_tap_at";
 const digits = (v, max = 7) => String(v ?? "").replace(/\D/g, "").slice(0, max);
@@ -137,7 +138,8 @@ export default function QuoteTab({ userId, myListings, isMobile, refreshKey, all
     setSending(true); setSendErr(""); setLast(null);
     // Open the WhatsApp window inside the tap, so a pop-up blocker lets it through; it gets its
     // address once the link exists.
-    const w = window.open("", "_blank");
+    const direct = opensWhatsAppDirectly();
+    const w = direct ? null : window.open("", "_blank");
     try {
       const { data, error } = await supabase.rpc("create_quote", {
         p_listing_id: car.id, p_variant_id: isCard && variant ? variant.model_id : null,
@@ -153,7 +155,7 @@ export default function QuoteTab({ userId, myListings, isMobile, refreshKey, all
       const text = quoteMessage({ lang, car: carLabel(shown), monthly: fx.monthly, years: fx.years, url, buyer: buyer.trim() });
       const wa = `https://wa.me/?text=${encodeURIComponent(text)}`;
       setLast({ url, text, wa });
-      if (w) w.location.href = wa;
+      if (w) w.location.href = wa; else if (direct) openWhatsApp(wa);
       setBuyer("");
       load();
       onQuoted?.();

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { isStandalone } from "../utils/installPrompt";
+import { isWhatsAppLink, openWhatsApp, opensWhatsAppDirectly } from "../utils/openWhatsApp";
 
 // Inside the INSTALLED app (home-screen PWA), a link that opens a "new tab"
 // cannot open a tab: Android opens Chrome's in-app browser instead, with a
@@ -12,9 +13,10 @@ import { isStandalone } from "../utils/installPrompt";
 //
 // So, only in the installed app, a new-tab open of one of OUR pages is turned
 // into a normal in-app page change; Back returns to where they were. In a
-// normal browser tab nothing changes. Left alone on purpose: other websites
-// (wa.me opens WhatsApp itself; Facebook etc. need their own page), /api/*
-// (e.g. /api/wa redirects out to WhatsApp), files (anything with an
+// normal browser tab nothing changes. WhatsApp links (wa.me and /api/wa) are the
+// other case: on a phone they are sent straight to the WhatsApp app (WA-APP,
+// utils/openWhatsApp.js). Left alone on purpose: other websites (Facebook etc.
+// need their own page), other /api/* routes, files (anything with an
 // extension), blob:/data: downloads, and window.open('') (print windows).
 
 function inAppPath(raw) {
@@ -34,6 +36,23 @@ export default function StayInApp() {
 
   useEffect(() => {
     if (!isStandalone()) return undefined;
+    const direct = opensWhatsAppDirectly();
+
+    // WA-APP. Runs in the capture phase, so a card that stops the click is still
+    // covered; a handler that cancels the click (ContactGate asks for a name
+    // first) still wins, and then opens WhatsApp itself through window.open.
+    const onWhatsApp = (e) => {
+      if (e.defaultPrevented || e.button !== 0) return;
+      const a = e.target?.closest?.("a[href]");
+      const href = a?.getAttribute("href");
+      if (!href || !isWhatsAppLink(href)) return;
+      const prevent = e.preventDefault.bind(e);
+      let cancelled = false;
+      prevent();
+      e.preventDefault = () => { cancelled = true; };
+      window.setTimeout(() => { if (!cancelled) openWhatsApp(a.href); }, 0);
+    };
+    if (direct) document.addEventListener("click", onWhatsApp, true);
 
     const onClick = (e) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -48,6 +67,10 @@ export default function StayInApp() {
 
     const original = window.open;
     window.open = function patchedOpen(url, target, features) {
+      if (direct && typeof url === "string" && isWhatsAppLink(url)) {
+        openWhatsApp(new URL(url, window.location.href).href);
+        return window;
+      }
       const path = (!target || target === "_blank") ? inAppPath(url) : null;
       if (!path) return original.call(window, url, target, features);
       navigate(path);
@@ -58,6 +81,7 @@ export default function StayInApp() {
 
     return () => {
       document.removeEventListener("click", onClick, true);
+      document.removeEventListener("click", onWhatsApp, true);
       window.open = original;
     };
   }, [navigate]);

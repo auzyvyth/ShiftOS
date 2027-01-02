@@ -312,6 +312,7 @@ import DateField from '../components/popups/DateField';
 import Select from '../components/popups/Select';
 import { showCopyText } from '../components/popups/dialog';
 import { pinsFirst } from '../utils/liveMaths';
+import { openWhatsApp } from "../utils/openWhatsApp";
 
 // Cache namespace for this panel (keys look like `sp_leads_<uid>`).
 const PANEL_CACHE_KEY = "sp";
@@ -2920,7 +2921,7 @@ export default function SalesmanPremium() {
  await autoUpsertLeadFromAppt(apt);
  scheduleAptReminder(apt);
  toast.success(t("salesmanPremium.bookings.confirmed"));
- window.location.href = waUrl;
+ openWhatsApp(waUrl);
  };
 
  // Confirm + advance without messaging, for when the buyer was already reached
@@ -5430,7 +5431,7 @@ export default function SalesmanPremium() {
  await supabase.from("whatsapp_enquiries").update({ status: "responded" }).eq("id", enq.id);
  setEnquiries((p) => p.map((e) => e.id === enq.id? { ...e, status: "responded" } : e));
  await autoCreateLeadFromEnq(enq);
- window.location.href = `https://wa.me/${phone.startsWith("6")? phone : "6" + phone}?text=${msg}`;
+ openWhatsApp(`https://wa.me/${phone.startsWith("6")? phone : "6" + phone}?text=${msg}`);
  }}
  style={{ ...enqBtn, background: undefined, color: PD.onAccent, display: "inline-flex", alignItems: "center", gap: 6 }}
  >
@@ -5650,7 +5651,7 @@ export default function SalesmanPremium() {
  <button onClick={() => {
  const p = apt.buyer_phone.replace(/\D/g, "");
  const msg = buildReminderMessage(apt);
- window.location.href = `https://wa.me/${p.startsWith("6")? p : "6" + p}?text=${encodeURIComponent(msg)}`;
+ openWhatsApp(`https://wa.me/${p.startsWith("6")? p : "6" + p}?text=${encodeURIComponent(msg)}`);
  }} title={t("salesmanPremium.bookings.sendReminderTitle")}
  style={{ ...bkBtn, flex: 1 }}>
  <MessageCircle size={13} /> {t("salesmanPremium.bookings.message")}

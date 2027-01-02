@@ -3155,6 +3155,8 @@ page on another origin in Chrome's in-app browser: a black bar with X, title and
   same-origin page into an in-app page change, only when installed. Never add a per-button fix.
 - Never send a signed-in user to another origin: the dealer dashboard is `drevo.my/dashboard`
   (`postAuthRoute.js`), never `<sub>.drevo.my/dashboard`. A dealer subdomain is the buyers' storefront.
+- WhatsApp (2027-01-02): on a phone the installed app sends WhatsApp links straight to the app
+  (`utils/openWhatsApp.js`). Never set `window.location` to a wa.me link; call `openWhatsApp()`.
 - Still opens the bar, by design: the storefront subdomain, Facebook share, other websites.
 
 ## Red buttons are raised keys, Lite AND Premium (owner, 2026-11-01)

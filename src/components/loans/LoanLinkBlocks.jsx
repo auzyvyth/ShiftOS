@@ -7,6 +7,7 @@ import { assessReadiness, QUESTIONS, isSalaried, appliedElsewhere } from "../../
 import { buyerMessage } from "./loanCheckCopy";
 import { useCardVariants, RebateAskSheet } from "../newcar/LeadVariantPick";
 import { netOfRebate } from "../../utils/loanLinkSubmit";
+import { openWhatsApp, opensWhatsAppDirectly } from "../../utils/openWhatsApp";
 
 /*
  * LOANCHECK-1 v2 (2026-12-11), Salesman Premium, premiumDark only.
@@ -162,7 +163,8 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
     setAskRebate(false);
     setConfirmReplace(false);
     // Opened inside the tap (popup blockers), filled once the link exists.
-    const win = phone ? window.open("", "_blank") : null;
+    const direct = opensWhatsAppDirectly();
+    const win = phone && !direct ? window.open("", "_blank") : null;
     setMaking(true);
     if (opts.rebate) {
       const saved = await onSaveRebate(opts.rebate, listPrice);
@@ -182,6 +184,8 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
     if (win) {
       win.opener = null;
       win.location.href = waUrl(linkMsg(msgLang, linkFor(data)));
+    } else if (phone && direct) {
+      openWhatsApp(waUrl(linkMsg(msgLang, linkFor(data))));
     }
     onLinkMade?.(linkFor(data));
     reload();

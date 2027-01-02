@@ -16,6 +16,7 @@ import { SITE_URL } from "../../config/site";
 import { liveFiguresFromNote, leadQuoteArgs } from "../../utils/liveLeads";
 import { quoteFigures, quoteMessage, saveQuoteToken, fmtRM } from "../../utils/quoteMaths";
 import { waLink } from "../../utils/thisWeek";
+import { opensWhatsAppDirectly } from "../../utils/openWhatsApp";
 
 const STORE = "xd_lead_quotes"; // { [leadId]: { key, id, token, text } }, this device only
 const readStore = () => { try { return JSON.parse(localStorage.getItem(STORE) || "{}") || {}; } catch { return {}; } };
@@ -78,7 +79,7 @@ export default function LeadQuoteBlock({ lead, carLabel, userId, lang = "ms", PD
   const sendWa = async () => {
     setErr("");
     // Open the window inside the tap (pop-up blockers), then point it at WhatsApp.
-    const w = made ? null : window.open("", "_blank");
+    const w = made || opensWhatsAppDirectly() ? null : window.open("", "_blank");
     setBusy(true);
     try {
       const row = await make();

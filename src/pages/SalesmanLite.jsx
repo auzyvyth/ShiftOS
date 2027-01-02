@@ -178,6 +178,7 @@ import SectionBoundary, { Deferred } from "../components/SectionBoundary";
 import DateField from '../components/popups/DateField';
 import Select from '../components/popups/Select';
 import { showCopyText } from '../components/popups/dialog';
+import { openWhatsApp } from "../utils/openWhatsApp";
 // The add/edit form (with photo drag-and-drop and the chassis decoder) loads
 // when it opens, not with the dashboard.
 const CarForm = lazyRetry(() => import("../components/CarForm"));
@@ -2832,7 +2833,7 @@ export default function SalesmanLite() {
     }
     const phone = (enq.buyer_phone || "").replace(/\D/g, "");
     if (phone) {
-      window.location.href = `https://wa.me/${phone.startsWith("6") ? phone : "6" + phone}?text=${encodeURIComponent(msg)}`;
+      openWhatsApp(`https://wa.me/${phone.startsWith("6") ? phone : "6" + phone}?text=${encodeURIComponent(msg)}`);
     }
   };
 
@@ -2991,7 +2992,7 @@ export default function SalesmanLite() {
     await autoUpsertLeadFromAppt(apt);
     scheduleAptReminder(apt);
     toast.success(t("salesmanLite.toast.bookingConfirmed"));
-    window.location.href = waUrl;
+    openWhatsApp(waUrl);
   };
 
   // Confirm-booking modal "Move to Pipeline" — confirms the booking and
@@ -4368,7 +4369,7 @@ export default function SalesmanLite() {
                         await supabase.from("whatsapp_enquiries").update({ status: "responded" }).eq("id", enq.id);
                         setEnquiries((p) => p.map((x) => x.id === enq.id ? { ...x, status: "responded" } : x));
                         await autoCreateLeadFromEnq(enq);
-                        window.location.href = `https://wa.me/${phone.startsWith("6") ? phone : "6" + phone}?text=${msg}`;
+                        openWhatsApp(`https://wa.me/${phone.startsWith("6") ? phone : "6" + phone}?text=${msg}`);
                       }}
                       style={{ ...smallBtn, color: PD.onAccent }}
                     >
@@ -4594,7 +4595,7 @@ export default function SalesmanLite() {
               <button onClick={() => {
                   const p = apt.buyer_phone.replace(/\D/g, "");
                   const msg = buildReminderMessage(apt);
-                  window.location.href = `https://wa.me/${p.startsWith("6") ? p : "6" + p}?text=${encodeURIComponent(msg)}`;
+                  openWhatsApp(`https://wa.me/${p.startsWith("6") ? p : "6" + p}?text=${encodeURIComponent(msg)}`);
                 }} title={t("salesmanLite.ui.sendReminderTip")}
                 style={{ ...btn, flex: 1, minWidth: 0 }}>
                 <MessageCircle size={13} /> {t("salesmanLite.inbox.message")}
@@ -5814,7 +5815,7 @@ export default function SalesmanLite() {
               });
               const phone = (waModalLead.phone || "").replace(/\D/g, "");
               if (phone) {
-                window.location.href = `https://wa.me/${phone.startsWith("6") ? phone : "6" + phone}?text=${encodeURIComponent(waModalMsg)}`;
+                openWhatsApp(`https://wa.me/${phone.startsWith("6") ? phone : "6" + phone}?text=${encodeURIComponent(waModalMsg)}`);
               }
             }}
             disabled={!waModalMsg.trim() || !waModalLead.phone}
@@ -7250,7 +7251,7 @@ export default function SalesmanLite() {
                 <button
                   onClick={() => {
                     const phone = (lead.phone || "").replace(/\D/g, "");
-                    if (phone) window.location.href = `https://wa.me/${phone.startsWith("6") ? phone : "6" + phone}?text=${encodeURIComponent(receipt)}`;
+                    if (phone) openWhatsApp(`https://wa.me/${phone.startsWith("6") ? phone : "6" + phone}?text=${encodeURIComponent(receipt)}`);
                     setDepositModal(null);
                   }}
                   style={{ padding: "10px 0", borderRadius: 10, fontSize: 12, fontWeight: 700, background: "rgba(37,211,102,0.12)", border: "1px solid rgba(37,211,102,0.3)", color: "#4ade80", cursor: "pointer" }}
