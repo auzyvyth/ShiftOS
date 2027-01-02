@@ -10,6 +10,8 @@ the chat notes and not checked against code.
 
 ## 2 Jan 2027
 
+- Seller pages: the body type tabs under the Showroom top are hidden when the seller has switched the car
+  list off (they did nothing when tapped). Staging only.
 - Apex seller page scaled down (owner: "it's too zoomed in"): smaller type, buttons, cards and spacing on phone
   and computer, including the booking form, so about a quarter more fits on a screen. Italics removed (the
   no-italics rule), the white page no longer loses to the dark body colour, and the booking pass uses the page's
