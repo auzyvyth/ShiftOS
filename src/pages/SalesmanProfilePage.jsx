@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpDown, Check, Clock, LayoutDashboard, MapPin, ChevronRight, Radio, Share2, User, X, ShieldCheck } from 'lucide-react';
 import { supabase, publicClient } from '../supabaseClient';
 import { cdnImg, cdnSrcSet } from '../utils/img';
@@ -49,9 +49,13 @@ import FitName from '../components/ui/FitName';
 import SectionBoundary from '../components/SectionBoundary';
 import { DB_RUNNING_PLATES, isStale } from '../utils/runningPlates';
 import { showCopyText } from '../components/popups/dialog';
+import { useApexPage } from '../hooks/useApexPage';
+import { DB_APEX_PAGE } from '../utils/apexPage';
 
 // Seller-only, so buyers never download it.
 const LivePresenter = lazy(() => import('../components/live/LivePresenter'));
+// APEX-PAGE: the Drevo Apex design, downloaded only by the pages that get it.
+const ApexPage = lazy(() => import('../components/agent/apex/ApexPage'));
 const LOOK_WAIT_MS = 4000;
 
 // PAGE-FAST (owner, 2026-12-07: "it shows the first layer, then the 2nd, then the 3rd"): the parts only SOME
@@ -913,6 +917,11 @@ export default function SalesmanProfilePage() {
   // never be told what the seller hasn't filled in.
   // Ordered by what actually earns them a buyer — a car first, decoration after.
   const isOwner = !heroPreviewMode && !!viewerId && !!profile && viewerId === profile.id;
+  // APEX-PAGE: a seller with Apex gets a different page. ?classic=1 (the owner's "Usual page"), ?live=1 (the
+  // dashboard's calculator button) and the Settings preview keep this one.
+  const { search } = useLocation();
+  const classicAsked = /[?&](classic|live)=1(&|$)/.test(search);
+  const apex = useApexPage({ slug, sellerId: profile?.id, isOwner, skip: heroPreviewMode || classicAsked || !profile || !!profile.page_basic });
   // LIVE-ORDER: the seller arranged their "#N" numbers in the Live presenter. The
   // page (and so the presenter, the Live now card and every viewer's page) takes
   // the new order at once; the account saves it. A failed save puts it back.
@@ -1650,6 +1659,25 @@ export default function SalesmanProfilePage() {
     </>
   );
   const hasPromos = pro && publicPromos(site).length > 0;
+
+  // APEX-PAGE: everything above is read the same way; only the drawing differs.
+  if (apex === null || (apex && loading)) return <ShowroomLoader slug={slug} />;
+  if (apex) return (
+    <Suspense fallback={<ShowroomLoader slug={slug} />}>
+      <ApexPage
+        lang={lang} profile={profile} slug={slug} listings={lockedBrand ? shownListings : listings} site={site}
+        handoverPhotos={handoverPhotos} soldCount={soldCount} firstName={firstName} locationStr={locationStr}
+        mapLocationStr={mapLocationStr} socials={socials} terms={terms} hasWa={hasWa} waUrl={pageWaUrl}
+        onWa={(source, car) => (source === 'minipage_live' ? trackLiveWhatsApp() : car ? siteWa(source, car) : trackPageWa(source))}
+        onCarClick={trackCardClick} liveCar={liveCar} liveWaHref={liveWaHref} onShare={sharePage} shareCopied={shareCopied}
+        isOwner={isOwner} ownerHref={viewerHome?.to || null} publicLive={DB_APEX_PAGE}
+        meta={{ title: pageTitle, description: metaDescription, image: agentShareImage(profile, SITE_URL) }}
+        safetyLine={t('ap.safe')}
+        report={<ReportListingButton sellerId={profile.id} th={LIGHT_SHEET_TH} lng={lang} />}
+        reviews={<ReviewsSection dealerId={profile.id} sellerName={profile.full_name || firstName || t('ap.thisSeller')} isMarket th={LIGHT_REVIEW_TH} onSummary={setReviewSummary} />}
+      />
+    </Suspense>
+  );
 
   return (
     <>

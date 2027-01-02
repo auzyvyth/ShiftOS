@@ -159,6 +159,7 @@
     "test:runningplates": "node tests/runningPlates.test.mjs",
     "test:dealscopy": "node tests/dealsCopy.test.mjs",
     "test:reconpage": "node tests/reconPage.test.mjs",
+    "test:apexpage": "node tests/apexPage.test.mjs",
     "test:configurator": "node tests/configurator.test.mjs",
     "test:modelpick": "node tests/modelPick.test.mjs",
     "test:chassisdup": "node tests/chassisDup.test.mjs",

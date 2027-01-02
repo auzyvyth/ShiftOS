@@ -10,6 +10,10 @@ the chat notes and not checked against code.
 
 ## 2 Jan 2027
 
+- Apex seller page (owner approved the mockup, then "build it into staging"): a seller with Drevo Apex paid up now
+  sees a white and blue page at their own page link, recon and used cars only, with header tabs (home, stock,
+  calculator, how to buy, about). "Usual page" returns to the old one. Buyers still see the old page until migration
+  `20270126a_apex_page_flag.sql` is run after midnight and `DB_APEX_PAGE` is set to true. Staging only.
 - Articles page (owner sent two design references: "Mix these designs into 1, then create a page in the console, I
   want to be able to add images"). `/articles` now has search, topic buttons, the newest news as a big card with three
   beside it, and picture cards. The header search icon is hidden there. New console page Marketplace > Article

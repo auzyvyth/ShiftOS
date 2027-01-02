@@ -360,3 +360,8 @@ repo, not a public link):
 6. `TODO.md` — the work list (also very long; search by key, for example `SECURITY-NOW`).
 7. `docs/HEALTH_CHECK.md` — known rough spots, worst first.
 8. `docs/VOICE.md`, `DESIGN.md`, `docs/EMAIL_DESIGN.md` — how Drevo sounds and looks.
+
+## Queued: Apex seller page (2 Jan 2027)
+
+`supabase/migrations/20270126a_apex_page_flag.sql` adds `get_agent_apex(slug)` (true or false only). Run it after midnight
+MYT, then set `DB_APEX_PAGE = true` in `src/utils/apexPage.js`. Until then only the signed-in seller sees the Apex page.
