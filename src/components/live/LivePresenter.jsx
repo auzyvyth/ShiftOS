@@ -44,7 +44,7 @@ import { buildSheet } from '../../utils/variantCompare';
 import LiveLookIntro from './LiveLookIntro';
 // LIVE-QR (owner 2026-12-22): a QR to the seller's own page, on when a Live starts.
 import LiveQr from './LiveQr';
-import { GiftRow, GiftPicker, GIFT_CSS, initialLiveGifts, saveLiveGifts, toggleGift, giftsFor, giftsToAll } from './liveGifts';
+import { GiftRow, GiftPicker, OtherGift, GIFT_CSS, initialLiveGifts, saveLiveGifts, toggleGift, giftsFor, giftsToAll } from './liveGifts';
 import SectionBoundary from '../SectionBoundary';
 import { LIVE_QR_DEFAULT_ON, liveQrUrl, liveQrHasOffer } from './liveQr';
 import { useProfile, getDealerIdFromProfile } from '../../hooks/useProfile';
@@ -3526,10 +3526,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
                         </div>
                       );
                     })}
-                    <label className="lp-off-other">
-                      {t.giftsOther}
-                      <input className="lp-in" type="text" maxLength={OFFER_MAX} value={offer} placeholder={t.giftsOtherPh} onChange={(e) => changeOffer(e.target.value)} />
-                    </label>
+                    <OtherGift className="lp-off-other" inputClass="lp-in" value={offer} onChange={changeOffer} t={t} />
                   </>);
                 })()}
               </div>
