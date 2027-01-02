@@ -41,6 +41,7 @@ import LiveStudio from './LiveStudio';
 import ClassicDesk, { CD_CSS, CD_H, cdWidth } from './ClassicDesk';
 import LiveCompare from './LiveCompare';
 import { buildSheet } from '../../utils/variantCompare';
+import LiveDepositFor, { DepositForButton } from './LiveDepositFor';
 import LiveLookIntro from './LiveLookIntro';
 // LIVE-QR (owner 2026-12-22): a QR to the seller's own page, on when a Live starts.
 import LiveQr from './LiveQr';
@@ -412,6 +413,10 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     return { rate: Math.max(0, Number(r.eir) || 0), basis: r.basis, own: false };
   };
   const [customDown, setCustomDown] = useState('');
+  // LIVE-DEPOSIT-FOR: the Monthly budget pop-up on the car. The figure stays while the seller moves between cars.
+  const [depForOpen, setDepForOpen] = useState(false);
+  const [depForAmt, setDepForAmt] = useState('');
+  const closeDepFor = useCallback(() => setDepForOpen(false), []);
   // Rebate per car, never saved to the listing (promos change monthly). Every
   // car's rebate is remembered on this device until the month ends, Malaysia
   // time (owner, 2026-10-22; it was model cards only), so the seller types
@@ -581,6 +586,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // Back closes the Settings pop-up, never the live.
   useModalHistory(!embedded && adjustOpen, () => setAdjustOpen(false));
   useModalHistory(!embedded && budgetSetOpen, () => setBudgetSetOpen(false));
+  useModalHistory(!embedded && depForOpen, closeDepFor);
   // Presenter language, separate from the app's (liveCopy.js).
   const { i18n } = useTranslation();
   // `initialLang` lets a host page (the /for-salesmen demo) start it in its own language.
@@ -999,6 +1005,8 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       if (rateAsk) { if (e.key === 'Escape') setRateAsk(null); return; }
       if (rebateAsk) { if (e.key === 'Escape') undoRebate(); return; }
       if (confirmEnd) { if (e.key === 'Escape') setConfirmEnd(false); return; }
+      // The Monthly budget pop-up closes itself on Esc; no car jumps behind it.
+      if (depForOpen) return;
       // Type a number, then Enter: the car viewers asked for by its #N.
       if (!basic && !adjustOpen && !budgetSetOpen && /^[0-9]$/.test(e.key)) { setTypedNo((v) => (v + e.key).replace(/^0+/, '').slice(-3)); return; }
       if (typedNo && e.key === 'Enter') { e.preventDefault(); goTo(Number(typedNo) - 1); setTypedNo(''); return; }
@@ -1011,7 +1019,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [go, goTo, typedNo, pickOpen, onClose, report, mode, embedded, photoFull, stepPhoto, confirmEnd, rebateAsk, rateAsk, flatNotice, adjustOpen, budgetSetOpen, basic, cmpCar]);
+  }, [go, goTo, typedNo, pickOpen, onClose, report, mode, embedded, photoFull, stepPhoto, confirmEnd, rebateAsk, rateAsk, flatNotice, adjustOpen, budgetSetOpen, basic, cmpCar, depForOpen]);
   // A typed number nobody confirmed clears itself.
   useEffect(() => {
     if (!typedNo) return undefined;
@@ -1169,6 +1177,15 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     : tenures.includes(DEFAULT_TENURE) ? DEFAULT_TENURE : tenures[tenures.length - 1];
   const canLoan = financeable && !noLoan && tenures.length > 0;
   const answer = canLoan ? monthlyFor(picked.down, pickYears) : 0;
+  // Premium only, like the old Monthly budget box in Adjust. Not on a car with no bank loan.
+  const openDepFor = !basic && !report && mode === 'cars' && financeable && tenures.length > 0 ? () => setDepForOpen(true) : null;
+  const applyDepFor = (years, deposit) => {
+    const d = Math.round(deposit);
+    setDepEdit(false);
+    setCustomDown(d > 0 ? String(d) : '');
+    setPick({ row: d > 0 ? 'c' : 0, years });
+    setDepForOpen(false);
+  };
   // Variant comparison (LiveCompare): every variant of the model on screen side by side, each priced
   // exactly as this screen prices the picked one (rebate, colour extra, insurance, deposit, years).
   // Only models with a brochure equipment list have one (utils/variantCompare.js).
@@ -1644,6 +1661,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       canFull={canFull} isFull={isFull} toggleFull={toggleFull}
       onLang={toggleLang} onAdjust={() => setAdjustOpen((v) => !v)} onExit={embedded ? null : requestExit}
       onLook={canLook ? () => changeDark(false) : null}
+      onDepFor={openDepFor}
       docsKind={docsKind} setDocsKind={setDocsKind}
       budget={{
         kind: budgetKind, setKind: setBudgetKind,
@@ -1714,6 +1732,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
           <Maximize2 size={14} />
         </button>
       )}
+      {openDepFor && <DepositForButton t={t} className="lc-bud" onClick={openDepFor} />}
     </div>
   );
   const carGiftRow = (
@@ -2265,6 +2284,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         /* With the QR on, its scan words sit over the photo's top-right corner: the expand
            button moves to the top-left. */
         .lp-qr-on .lp-expand { right: auto; left: 6px; }
+        /* LIVE-DEPOSIT-FOR: Monthly budget, on the car, beside the full-view button (both swap sides with the QR). */
+        .lc-bud { position: absolute; top: 6px; right: 44px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--c-chipline); background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); color: var(--c-ink); box-shadow: var(--c-chipsh); font-family: var(--xd-font-body); font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+        .lp-qr-on .lc-bud { right: auto; left: 44px; }
         /* Desktop: the photo fills its column's height, so no empty band sits
            under it beside a taller answer (a model card's variants). */
         .lp-desk .lp-photo { aspect-ratio: auto; align-self: stretch; min-height: 200px; }
@@ -3608,7 +3630,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
           button, so a stray Enter or second tap keeps the stream going. */}
       {canLook && !report && sellerId && (
         <SectionBoundary name="live-LiveLookIntro" silent><LiveLookIntro sellerId={sellerId} lang={lang} desk={!!deskZoom} dark={dark} adjustOpen={adjustOpen}
-          paused={confirmEnd || photoFull || pickOpen || budgetSetOpen || !!rebateAsk || !!leadAsk}
+          paused={confirmEnd || photoFull || pickOpen || budgetSetOpen || depForOpen || !!rebateAsk || !!leadAsk}
           onFinish={() => setAdjustOpen(false)} /></SectionBoundary>
       )}
       {/* LIVE-LEADS: the save sheet. The viewer's handle (already public in the comments)
@@ -3709,6 +3731,14 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         </div>
       )}
       </div>
+      {depForOpen && openDepFor && (
+        <SectionBoundary name="live-deposit-for" silent onError={closeDepFor}>
+          <LiveDepositFor t={t} lang={lang} light={classicTheme === 'light'} zoom={deskZoom ? Math.max(1, deskZoom) : undefined}
+            title={`#${idx + 1} ${carName(car)}${titleVar ? ` ${titleVar}` : ''}`}
+            value={depForAmt} onValue={setDepForAmt} net={net} ins={insAmt} tenures={tenuresDesc} rateFor={rateFor}
+            onPick={applyDepFor} onClose={closeDepFor} />
+        </SectionBoundary>
+      )}
     </div>
   );
   return embedded ? screen : createPortal(screen, document.body);

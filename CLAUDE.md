@@ -2466,10 +2466,14 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
 - **Controls and answers are kept apart (owner, 2026-10-22).** A VIEWER's question is a tap
   on stage: deposit chips, tenure tiles, variant, NCD. What the SELLER sets lives in Adjust,
   a POP-UP over the stage (`.lp-modal`: blurred backdrop, red close top right; owner,
-  2026-10-22: the in-page panel was "leceh"). Three tabs: **Financing** (the rates, then
-  "Monthly budget" right under them, insurance, this car's insurance), **Rebates** (every car),
-  **Look** (colour, comment line, offer). "Monthly budget" (BM "Bajet bulanan") fills the
-  deposit; it was "Target monthly", which confused sellers. Hints are one short line each.
+  2026-10-22: the in-page panel was "leceh"). Three tabs: **Financing** (the rates,
+  insurance, this car's insurance), **Rebates** (every car),
+  **Look** (colour, comment line, offer). Hints are one short line each.
+  **Monthly budget (LIVE-DEPOSIT-FOR, owner 2027-01-02)** is a button ON THE CAR, not in Adjust
+  (`LiveDepositFor.jsx`; beside Classic on Drevo Live, on the photo on Classic and on phones;
+  Premium only, not on a car with no bank loan): the viewer's monthly figure gives the deposit
+  for each loan length, and tapping one puts it on the car. The sum is
+  `liveMaths.depositForBudget`, never worked out in the component.
   The working is read-only. Never make a result row editable again: tapping a row to type
   (2026-10-17, `EditCell`) left nobody able to tell a setting from a result. The one
   exception is Rebate (owner, 2026-10-22, after a seller said opening Adjust for one car was

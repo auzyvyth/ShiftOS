@@ -55,7 +55,7 @@ export default function LiveLookIntro({ sellerId, lang, desk, dark, paused, adju
     : desk ? '.lp-look'
     : adjustOpen ? '.lp-looksw button:nth-child(2)' : '.lp-top [data-adjust-open]';
   const stepKey = desk ? 1 : adjustOpen ? 2 : 1;
-  const doneTarget = phase === 'done' && desk ? '.ls-look' : null;
+  const doneTarget = phase === 'done' && desk ? '.ls-look.ls-classic' : null;
   const rect = useTrackedRect(target || doneTarget);
 
   // The seller switched (any way): that is the finish.

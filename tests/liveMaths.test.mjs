@@ -4,7 +4,7 @@ import { salaryGuide, eirForTenure, liveReport, fmtRate, SALARY_SHARE, maxMonthl
   maxTenureYears, tenuresFor, savedRebates, myMonth, monthEnd, clampRateInput, depositToFit, rateWarning, eirCap, isLocalNew, LOCAL_NEW_EIR,
   dsrOf, DSR_TIGHT, tightCapFromPay, priceForMonthly, shortVariantNames, variantExtras, revealPick, viewerHandle, LADDER_MAX, HANDLE_MAX,
   orderedBrands, brandGroups, walkOrder, moveBrand, moveBrandIds, moveCarIds, applyCarOrder, brandKey, brandFromParam, pinsFirst,
-  liveFocus, focusNextStep, FOCUS_MIN_MS } from '../src/utils/liveMaths.js';
+  liveFocus, focusNextStep, FOCUS_MIN_MS, depositForBudget } from '../src/utils/liveMaths.js';
 import { monthlyPayment } from '../src/utils/financing.js';
 import { motorPremium, insuranceRegion, NCD_TIERS, ncdLabel } from '../src/utils/motorInsurance.js';
 import { accentTheme, hexToRgb, contrastWithWhite, ACCENT_PRESETS, DEFAULT_ACCENT } from '../src/utils/liveAccent.js';
@@ -371,5 +371,17 @@ is('pins: move to the front of a saved order', pinsFirst(['a', 'b', 'c'], ['c'])
 is('pins: keep the pin order, add a new car', pinsFirst(['a', 'b'], ['n', 'b']), ['n', 'b', 'a']);
 is('pins: no saved order = nothing to write', pinsFirst([], ['a']), []);
 is('pins: nothing pinned = nothing to write', pinsFirst(['a'], []), []);
+// LIVE-DEPOSIT-FOR: monthly figure -> deposit per loan length, for the Monthly budget button
+const dfNet = 75800, dfIns = 2700;
+const df = depositForBudget({ net: dfNet, ins: dfIns, budget: 500, tenures: [9, 7, 5], rateFor: () => 4.8 });
+is('deposit for: one line per length, longest first', df.map((r) => r.years), [9, 7, 5]);
+is('deposit for: never above the figure', df.every((r) => r.monthly <= 500), true);
+is('deposit for: within RM100 of the exact deposit', df.every((r) => monthlyPayment(dfNet + dfIns - (r.deposit - 100), 4.8, r.years * 12) > 500), true);
+is('deposit for: monthly is the card monthly for that deposit', df.every((r) => r.monthly === monthlyPayment(dfNet + dfIns - r.deposit, 4.8, r.years * 12)), true);
+is('deposit for: shorter loan needs more deposit', df[0].deposit < df[1].deposit && df[1].deposit < df[2].deposit, true);
+const dfBig = depositForBudget({ net: dfNet, ins: dfIns, budget: 5000, tenures: [9], rateFor: () => 4.8 })[0];
+is('deposit for: big figure = no deposit', [dfBig.deposit, dfBig.full], [0, false]);
+is('deposit for: no figure = no lines', depositForBudget({ net: dfNet, budget: 0, tenures: [9], rateFor: () => 4.8 }), []);
+
 console.log(`${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

@@ -114,6 +114,26 @@ export function depositToFit({ price, extra = 0, cap, eir, years }) {
   return need <= 0 ? 0 : Math.min(total, Math.ceil(need / 100) * 100);
 }
 
+// LIVE-DEPOSIT-FOR: one monthly figure -> the deposit for each loan length, with
+// the monthly that deposit really gives (never above the figure, because the
+// deposit rounds up to RM100). `rateFor(years)` is the car's EIR for that length.
+// `full` = the figure is so low that the deposit covers the whole price.
+export function depositForBudget({ net, ins = 0, budget, tenures = [], rateFor }) {
+  const total = (Number(net) || 0) + (Number(ins) || 0);
+  return tenures.map((years) => {
+    const eir = rateFor(years);
+    const deposit = depositToFit({ price: net, extra: ins, cap: budget, eir, years });
+    if (deposit === null) return null;
+    return {
+      years,
+      deposit,
+      full: deposit >= total,
+      monthly: monthlyPayment(total - deposit, eir, years * 12),
+      pct: net > 0 ? Math.round((deposit / net) * 100) : 0,
+    };
+  }).filter(Boolean);
+}
+
 // A typed rate that is probably a mistake. 'looksFlat': under 4% "EIR" is a
 // brochure flat rate typed on the wrong switch, which understates every
 // monthly ~9% in the buyer's favour (HP-EIR). 'aboveCap': over the Hire-

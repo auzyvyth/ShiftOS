@@ -6,6 +6,7 @@ import { specRows as newCarSpecRows } from '../newcar/NewCarListingInfo';
 import { seeThroughBox } from '../../utils/seeThrough';
 import { carSizeK } from '../../utils/carSize';
 import { GiftRow, GiftPicker, GIFT_CSS } from './liveGifts';
+import { DepositForButton } from './LiveDepositFor';
 
 // "Drevo Live" studio (LIVE-STUDIO, owner 2026-11-29): the owner's mockup
 // (docs/mockups/live-presenter-redesign) built for real, as an OPTIONAL stage style.
@@ -777,9 +778,12 @@ export default function LiveStudio(p) {
               <div className="ls-spot" style={spotStyle} /><div className="ls-floor" style={floorStyle} />
               {hero}
             </>)}
-            {p.onLook && (
-              <button type="button" className="ls-look" onClick={p.onLook} aria-label={`${p.t.lookLabel}: ${p.t.lookClassic}`}>{I.layout}{p.t.lookClassic}</button>
-            )}
+            <div className="ls-topr">
+              {p.onDepFor && !isB && <DepositForButton t={p.t} className="ls-look" onClick={p.onDepFor} />}
+              {p.onLook && (
+                <button type="button" className="ls-look ls-classic" onClick={p.onLook} aria-label={`${p.t.lookLabel}: ${p.t.lookClassic}`}>{I.layout}{p.t.lookClassic}</button>
+              )}
+            </div>
             {isB ? (
               <>{contactCard}<div className="ls-bscr"><div className="ls-eyb">{s.whatFits}</div>{budgetScreen()}</div></>
             ) : (<>
@@ -810,6 +814,8 @@ export default function LiveStudio(p) {
           {isB ? (
             <>{contactCard}<div className="ls-bscr"><div className="ls-eyb">{s.whatFits}</div>{budgetScreen()}</div></>
           ) : (<>
+            {/* LIVE-DEPOSIT-FOR: on a phone it sits on the car's top corner, clear of the name and the contact card. */}
+            {p.onDepFor && <div className="ls-topr" style={{ top: carArea.y + 8 }}><DepositForButton t={p.t} className="ls-look" onClick={p.onDepFor} /></div>}
             {carScreen(big)}
             {moneyLine}
             {ctaLine}
@@ -915,8 +921,13 @@ const CSS = `.ls { position: absolute; inset: 0; background: #05070c; color: #ff
 .ls-th { color: inherit; }
 @keyframes ls-in { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
 .ls-pill { position: absolute; height: 28px; border-radius: 14px; display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; padding: 0 12px; }
-.ls-look { position: absolute; right: 16px; top: 14px; z-index: 2; height: 30px; padding: 0 12px 0 10px; border-radius: 15px; display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: #e8eaf0; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); cursor: pointer; }
+.ls-topr { position: absolute; right: 16px; top: 14px; z-index: 2; display: flex; gap: 8px; }
+.ls-look { height: 30px; padding: 0 12px 0 10px; border-radius: 15px; display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: #e8eaf0; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); cursor: pointer; }
 .ls-look:hover { background: rgba(255,255,255,.16); }
+/* Over a photo the phone button needs its own solid ground. */
+.ls-pstage .ls-topr { z-index: 4; right: 22px; }
+.ls-pstage .ls-topr .ls-look { height: 34px; border-radius: 17px; background: rgba(10,13,20,.8); border-color: rgba(255,255,255,.3); }
+.ls-light .ls-pstage .ls-topr .ls-look { background: rgba(255,255,255,.92); border-color: rgba(15,17,21,.2); }
 .ls-logo { position: absolute; display: flex; align-items: center; gap: 5px; font-weight: 900; letter-spacing: .02em; }
 .ls-logo b { display: block; width: 10px; height: 18px; background: var(--lp-a); transform: skew(-20deg); flex: none; }
 .ls-sub { position: absolute; font-weight: 600; letter-spacing: .5em; font-size: 15px; color: #e8eaf0; white-space: nowrap; }

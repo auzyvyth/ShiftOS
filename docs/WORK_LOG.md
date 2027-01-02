@@ -10,6 +10,9 @@ the chat notes and not checked against code.
 
 ## 2 Jan 2027
 
+- Live calculator, Monthly budget button on the car (owner, from a viewer asking for a set monthly figure): type the
+  monthly, see the deposit needed for each loan length, tap one to put it on the car. Both looks, phone and computer,
+  Malay and English. Premium only. Replaces the box that used to sit in the Live settings until 30 Dec. Staging only.
 - Settings saves, say what is wrong and go there (owner): a save pressed with something missing or wrong now shows
   a toast, opens the tab or screen it is on, scrolls to the field and puts the cursor in it (page sections, handover
   list and photos, About me, WhatsApp number on Drive and Spark, nickname, booking hours). The handover photo button
