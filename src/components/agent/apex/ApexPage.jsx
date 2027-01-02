@@ -1,0 +1,393 @@
+// APEX-PAGE (owner, 2027-01-02): the page a seller with Drevo Apex gets at /s/:slug, instead of the
+// Drive page. White and blue, recon and used cars only, one page per subject behind header tabs.
+// Shown by pages/SalesmanProfilePage.jsx when useApexPage says yes; that page loads everything, this one
+// only draws it (no reads of its own; BookBlock posts to /api/booking as it does on the Drive page).
+// Everything on it is the seller's own listing, profile and page settings, plus fixed safe words
+// (config/apexPageCopy.js). Styles: apexPage.css, all under .axp.
+import React, { useEffect, useMemo, useState } from 'react';
+import { Helmet } from 'react-helmet';
+import { Link, useLocation } from 'react-router-dom';
+import { cdnImg, cdnSrcSet, imgFallback } from '../../../utils/img';
+import { publicPrice } from '../../../utils/hiddenPrice';
+import { calcMonthly, defaultEir, monthlyPayment } from '../../../utils/financing';
+import { carWarmProps } from '../../../utils/carPrefetch';
+import { visibleSections } from '../../../utils/pageSite';
+import { soldMonthLabel } from '../../../utils/agentTrust';
+import { APEX_TABS, APEX_HASH, tabFromHash, apexCars, carName, dialFill, yearFill } from '../../../utils/apexPage';
+import { apexCopy, fill } from '../../../config/apexPageCopy';
+import SiteStyle from '../site/SiteStyle';
+import BookBlock from '../site/BookBlock';
+import PromoBoard from '../site/PromoBoard';
+import './apexPage.css';
+
+const rm = (n) => `RM ${Number(n).toLocaleString('en-MY')}`;
+const FONT = 'https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@0,50..125,100..900;1,50..125,100..900&display=swap';
+const PICKS = 5;
+const DEPOSITS = [10, 20, 30];
+const YEARS = [5, 7, 9];
+const BUDGETS = [2000, 3000, 4000, 6000];
+
+function Dial({ value, label, pct }) {
+  const ring = { cx: 60, cy: 60, r: 44, pathLength: 100, transform: 'rotate(135 60 60)' };
+  return (
+    <div className="axp-dial">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle className="tick" cx="60" cy="60" r="55" pathLength="100" strokeDasharray=".1 2.4" transform="rotate(135 60 60)" />
+        <circle className="track" {...ring} strokeDasharray="75 100" />
+        <circle className="val" {...ring} strokeDasharray={`${pct * 0.75} 100`} />
+      </svg>
+      <div><b>{value}</b><span>{label}</span></div>
+    </div>
+  );
+}
+
+function Photo({ car, c, w = 640, sizes, eager }) {
+  const src = Array.isArray(car.images) ? car.images.find(Boolean) : null;
+  if (!src) return <div className="axp-ph"><span>{c.noPhoto}</span></div>;
+  return (
+    <div className="axp-ph">
+      <img src={cdnImg(src, w, 74)} srcSet={cdnSrcSet(src, [320, 480, 640, 960, 1280], 74)} sizes={sizes} onError={imgFallback(src)}
+        alt={[car.year, car.brand, carName(car)].filter(Boolean).join(' ')} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    </div>
+  );
+}
+
+const Title = ({ kick, title }) => <div className="axp-sec"><span className="axp-kick">{kick}</span><h2>{title}</h2></div>;
+
+function Chips({ label, value, options, onPick }) {
+  return (
+    <div className="axp-chips" role="group" aria-label={label}>
+      {options.map(([v, text]) => <button key={v} type="button" aria-pressed={v === value} onClick={() => onPick(v)}>{text}</button>)}
+    </div>
+  );
+}
+
+export default function ApexPage({
+  lang, profile, slug, listings, site, handoverPhotos, soldCount, firstName, locationStr, mapLocationStr, socials, terms,
+  hasWa, waUrl, onWa, onCarClick, liveCar, liveWaHref, onShare, shareCopied, isOwner, ownerHref, publicLive,
+  meta, reviews, report, safetyLine,
+}) {
+  const c = apexCopy(lang);
+  const location = useLocation();
+  const tab = tabFromHash(location.hash);
+  const thisYear = new Date().getFullYear();
+  const cars = useMemo(() => apexCars(listings), [listings]);
+  const priced = useMemo(() => cars.filter((x) => publicPrice(x)), [cars]);
+  const picks = cars.slice(0, PICKS);
+  const [picked, setPicked] = useState(null);
+  const hero = picks.find((x) => x.id === picked) || picks[0] || null;
+  const [year, setYear] = useState('');
+  const years = useMemo(() => [...new Set(cars.map((x) => x.year).filter(Boolean))].sort((a, b) => b - a), [cars]);
+  const [calc, setCalc] = useState({ id: '', dep: 10, yrs: 7, budget: 4000 });
+  const calcCar = priced.find((x) => x.id === calc.id) || priced[0] || null;
+  const monthlyOf = (car) => Math.round(monthlyPayment(publicPrice(car) * (1 - calc.dep / 100), defaultEir(car), calc.yrs * 12));
+  useEffect(() => { window.scrollTo(0, 0); }, [tab]);
+  // The app's body is dark; this page is white, so the overscroll must be too.
+  useEffect(() => {
+    const before = document.body.style.background;
+    document.body.style.background = '#fff';
+    return () => { document.body.style.background = before; };
+  }, []);
+
+  const shown = visibleSections(site, { models: false, cars: true, calculator: priced.length > 0, photos: handoverPhotos.length > 0, book: cars.some((x) => x.status === 'available' && x.dealer_id) });
+  const has = (id) => shown.includes(id);
+  const calcOn = priced.length > 0 && !(site.off || []).includes('calculator');
+  const tabs = APEX_TABS.filter((k) => k !== 'calculator' || calcOn);
+  const to = (k) => ({ search: location.search, hash: APEX_HASH[k] });
+  const isBroker = profile.seller_type === 'broker';
+  const role = isBroker ? c.broker : c.seller;
+  const url = `https://drevo.my/s/${encodeURIComponent(profile.slug || slug)}`;
+  const carUrl = (car) => `/showroom/${car.slug || car.id}?ref=${encodeURIComponent(profile.slug || slug)}`;
+  const askHref = (car, note) => (hasWa ? waUrl(note || '', car) : null);
+  const wa = (source, car) => () => onWa(source, car);
+  const monogram = (profile.full_name || 'A').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+
+  const WaButton = ({ car, source, className, children, note }) => (hasWa
+    ? <a className={className} href={askHref(car, note)} target="_blank" rel="noopener noreferrer" onClick={wa(source, car)}>{children}</a>
+    : null);
+
+  const priceBlock = (car) => (publicPrice(car)
+    ? <div className="axp-price"><b>{rm(publicPrice(car))}</b><span>{c.from} {rm(calcMonthly(publicPrice(car), car))} {c.perMonth}*</span></div>
+    : <div className="axp-price"><b>{c.enquire}</b></div>);
+
+  const card = (car) => (
+    <article key={car.id} className="axp-card axp-unit">
+      <Link to={carUrl(car)} {...carWarmProps(car)} onClick={() => onCarClick(car)}>
+        <Photo car={car} c={c} sizes="(max-width: 760px) 100vw, 420px" />
+        <div className="axp-body">
+          <span className="axp-kick">{[car.is_recon || car.condition === 'recon' ? 'Recon' : car.brand, car.year].filter(Boolean).join(' · ')}</span>
+          <h3>{[car.brand, carName(car)].filter(Boolean).join(' ')}</h3>
+          <p>{[car.colour, car.mileage ? `${Number(car.mileage).toLocaleString('en-MY')} km` : null, car.images?.length > 1 ? `${car.images.length} ${c.photos}` : null].filter(Boolean).join(' · ')}</p>
+          {car.status === 'reserved' && <p className="axp-reserved">{c.reserved}</p>}
+          {priceBlock(car)}
+        </div>
+      </Link>
+      <div className="axp-two">
+        {calcOn && publicPrice(car) ? <Link className="axp-btn soft" to={to('calculator')} onClick={() => setCalc((x) => ({ ...x, id: car.id }))}>{c.calc}</Link> : null}
+        <WaButton car={car} source="apex_card" className="axp-btn main">{c.ask}</WaButton>
+      </div>
+    </article>
+  );
+
+  const askCard = (
+    <div className="axp-card axp-ask">
+      <div><span className="axp-kick">{c.askKick}</span><h3>{c.askTitle}</h3><p>{c.askBody}</p></div>
+      <WaButton source="apex_request" className="axp-btn main" note={c.askMsg}>{c.askBtn}</WaButton>
+    </div>
+  );
+
+  const liveCard = liveCar && (
+    <div className="axp-live">
+      <Link to={carUrl(liveCar)} onClick={() => onCarClick(liveCar)}>
+        <span className="axp-kick">{c.live}</span>
+        <b>{[liveCar.year, liveCar.brand, carName(liveCar)].filter(Boolean).join(' ')}</b>
+        {publicPrice(liveCar) && <span>{rm(publicPrice(liveCar))}</span>}
+      </Link>
+      {liveWaHref && <a className="axp-btn ivory" href={liveWaHref} target="_blank" rel="noopener noreferrer" onClick={wa('minipage_live', liveCar)}>{c.liveAsk}</a>}
+    </div>
+  );
+
+  const fit = priced.map((car) => ({ car, m: monthlyOf(car) })).filter((x) => x.m <= calc.budget).sort((a, b) => b.m - a.m).slice(0, 4);
+
+  return (
+    <div className="axp">
+      <Helmet>
+        <html lang={lang} />
+        <title>{meta.title}</title>
+        <meta name="description" content={meta.description} />
+        <link rel="canonical" href={url} />
+        <meta property="og:url" content={url} />
+        <meta property="og:type" content="profile" />
+        <meta property="og:site_name" content="Drevo" />
+        <meta property="og:title" content={meta.title} />
+        <meta property="og:description" content={meta.description} />
+        {meta.image && <meta property="og:image" content={meta.image} />}
+        <link rel="stylesheet" href={FONT} />
+      </Helmet>
+      <div className="axp-wrap">
+        {isOwner && (
+          <div className="axp-owner">
+            {!publicLive && <span>{c.onlyYou}</span>}
+            {ownerHref && <Link to={ownerHref}>{c.dashboard}</Link>}
+            <Link to={{ search: '?classic=1' }}>{c.classic}</Link>
+          </div>
+        )}
+        <header className="axp-top">
+          <Link className="axp-brand" to={to('home')}>
+            {profile.avatar_url ? <img className="axp-mono" src={cdnImg(profile.avatar_url, 128, 80)} alt="" onError={imgFallback(profile.avatar_url)} /> : <span className="axp-mono">{monogram}</span>}
+            <span><b>{profile.full_name}</b><small>{[role, locationStr].filter(Boolean).join(' · ')}</small></span>
+          </Link>
+          <nav>{tabs.map((k) => <Link key={k} to={to(k)} aria-current={k === tab ? 'page' : undefined}>{c[k]}</Link>)}</nav>
+          <WaButton source="apex_header" className="axp-btn main axp-headwa">{c.whatsapp}</WaButton>
+        </header>
+        {liveCard}
+
+        {tab === 'home' && (
+          <main>
+            {hero ? (
+              <>
+                <section className="axp-hero">
+                  <Link className="axp-lead" to={carUrl(hero)} onClick={() => onCarClick(hero)}><Photo key={hero.id} car={hero} c={c} w={1280} sizes="(max-width: 1100px) 100vw, 800px" eager /></Link>
+                  <aside className="axp-side">
+                    <span className="axp-kick">{[hero.brand, hero.is_recon || hero.condition === 'recon' ? 'Recon' : null, hero.year].filter(Boolean).join(' · ')}</span>
+                    <h1>{carName(hero)}</h1>
+                    {hero.colour && <p>{hero.colour}</p>}
+                    {publicPrice(hero) ? (
+                      <><b className="axp-big">{rm(publicPrice(hero))}</b><p>{c.from} {rm(calcMonthly(publicPrice(hero), hero))} {c.perMonth}*</p></>
+                    ) : <b className="axp-big">{c.enquire}</b>}
+                    <div className="axp-dials">
+                      {hero.mileage > 0 && <Dial value={`${Math.max(1, Math.round(hero.mileage / 1000))}k`} label={c.km} pct={dialFill(hero.mileage, 80000)} />}
+                      {hero.year && <Dial value={hero.year} label={c.year} pct={yearFill(hero.year, thisYear)} />}
+                    </div>
+                    <div className="axp-two">
+                      <WaButton car={hero} source="apex_hero" className="axp-btn ivory">{c.askCar}</WaButton>
+                      {calcOn && publicPrice(hero) ? <Link className="axp-btn ivory" to={to('calculator')} onClick={() => setCalc((x) => ({ ...x, id: hero.id }))}>{c.calc}</Link> : null}
+                    </div>
+                  </aside>
+                </section>
+                {picks.length > 1 && (
+                  <div className="axp-thumbs">
+                    {picks.map((car) => (
+                      <button key={car.id} type="button" aria-pressed={car.id === hero.id} onClick={() => setPicked(car.id)}>
+                        <Photo car={car} c={c} w={320} sizes="(max-width: 760px) 38vw, 240px" />
+                        <span>{[car.year, carName(car)].filter(Boolean).join(' ')}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {has('promos') && <><SiteStyle /><PromoBoard site={site} cars={cars} firstName={firstName} hasWa={hasWa} waUrlFor={waUrl} onWhatsApp={onWa} /></>}
+                <Title kick={c.stockKick} title={c.stockTitle} />
+                <div className="axp-grid">{cars.slice(0, 6).map(card)}</div>
+                {cars.length > 6 && <div className="axp-more"><Link className="axp-btn main" to={to('stock')}>{fill(c.seeAll, { n: cars.length })}</Link></div>}
+                <p className="axp-note">{c.estimate}</p>
+              </>
+            ) : <div className="axp-card axp-empty">{c.noCars}</div>}
+            <Title kick={c.realKick} title={c.realTitle} />
+            <div className="axp-who">
+              {profile.avatar_url ? <img className="axp-mono big" src={cdnImg(profile.avatar_url, 240, 80)} alt="" onError={imgFallback(profile.avatar_url)} /> : <span className="axp-mono big">{monogram}</span>}
+              <div>
+                <span className="axp-kick">{role}</span>
+                <h3>{profile.full_name}</h3>
+                {locationStr && <p>{locationStr}</p>}
+                <Link className="axp-btn ivory" to={to('about')}>{c.meetMe}</Link>
+              </div>
+            </div>
+            <Title kick={c.flowKick} title={c.flowTitle} />
+            <div className="axp-three">
+              {c.flow.map(([t, d], i) => (
+                <div key={t} className="axp-card"><Dial value={i + 1} label="" pct={(i + 1) / 3 * 100} /><h3>{t}</h3><p>{d}</p></div>
+              ))}
+            </div>
+            <div className="axp-gap" />
+            {askCard}
+          </main>
+        )}
+
+        {tab === 'stock' && (
+          <main>
+            <Title kick={c.stockKick} title={c.stockTitle} />
+            {years.length > 1 && <Chips label={c.year} value={year} options={[['', c.all], ...years.map((y) => [y, y])]} onPick={setYear} />}
+            {cars.length
+              ? <div className="axp-grid">{cars.filter((x) => !year || x.year === year).map(card)}</div>
+              : <div className="axp-card axp-empty">{c.noCars}</div>}
+            <p className="axp-note">{c.estimate}</p>
+            <div className="axp-gap" />
+            {askCard}
+          </main>
+        )}
+
+        {tab === 'calculator' && calcCar && (
+          <main>
+            <Title kick={c.calcKick} title={c.calcTitle} />
+            <div className="axp-calc">
+              <div className="axp-card">
+                <label htmlFor="axp-car">{c.car}</label>
+                <select id="axp-car" value={calcCar.id} onChange={(e) => setCalc((x) => ({ ...x, id: e.target.value }))}>
+                  {priced.map((car) => <option key={car.id} value={car.id}>{[car.year, carName(car), car.colour].filter(Boolean).join(' ')} · {rm(publicPrice(car))}</option>)}
+                </select>
+                <p className="axp-label">{c.deposit}</p>
+                <Chips label={c.deposit} value={calc.dep} options={DEPOSITS.map((d) => [d, `${d}%`])} onPick={(dep) => setCalc((x) => ({ ...x, dep }))} />
+                <p className="axp-label">{c.years}</p>
+                <Chips label={c.years} value={calc.yrs} options={YEARS.map((y) => [y, fill(c.yearsN, { n: y })])} onPick={(yrs) => setCalc((x) => ({ ...x, yrs }))} />
+              </div>
+              <div className="axp-result">
+                <span className="axp-kick">{c.monthly}</span>
+                <b className="axp-big">{rm(monthlyOf(calcCar))}</b>
+                <p>{carName(calcCar)} · {c.deposit} {rm(Math.round(publicPrice(calcCar) * calc.dep / 100))} · {fill(c.yearsN, { n: calc.yrs })} · EIR {defaultEir(calcCar)}%</p>
+                <p>{c.calcNote}</p>
+                <WaButton car={calcCar} source="apex_calculator" className="axp-btn ivory">{c.askCar}</WaButton>
+              </div>
+            </div>
+            <Title kick={c.budget} title={c.fit} />
+            <Chips label={c.budget} value={calc.budget} options={BUDGETS.map((b) => [b, rm(b)])} onPick={(budget) => setCalc((x) => ({ ...x, budget }))} />
+            <div className="axp-rows">
+              {fit.length ? fit.map(({ car, m }) => (
+                <Link key={car.id} className="axp-row" to={carUrl(car)} onClick={() => onCarClick(car)}>
+                  <span><b>{[car.year, carName(car)].filter(Boolean).join(' ')}</b><em>{rm(publicPrice(car))}</em></span>
+                  <strong>{rm(m)} {c.perMonth}</strong>
+                </Link>
+              )) : <div className="axp-row"><b>{c.noFit}</b></div>}
+            </div>
+          </main>
+        )}
+
+        {tab === 'buying' && (
+          <main>
+            <Title kick={c.buyKick} title={c.buyTitle} />
+            <ol className={has('steps') ? 'axp-four' : 'axp-three'}>
+              {(has('steps') ? site.steps.map((s) => [s.t, s.d]) : c.flow).map(([t, d], i, all) => (
+                <li key={`${t}${i}`} className="axp-card"><Dial value={i + 1} label="" pct={(i + 1) / all.length * 100} /><h3>{t}</h3>{d && <p>{d}</p>}</li>
+              ))}
+            </ol>
+            <div className="axp-gap" />
+            <div className="axp-pair">
+              <div className="axp-safe"><span className="axp-kick">{c.payKick}</span><h3>{c.payTitle}</h3><p>{c.payBody}</p>
+                {terms.length > 0 && <><span className="axp-kick gap">{c.terms}</span>{terms.map((x) => <p key={x}>{x}</p>)}</>}
+              </div>
+              <div className="axp-card"><span className="axp-kick">{c.docsKick}</span><h3>{c.docsTitle}</h3><p>{c.docsBody}</p></div>
+            </div>
+            {has('delivery') && (
+              <>
+                <Title kick={c.delKick} title={c.delTitle} />
+                <div className="axp-three">{site.delivery.items.map((d) => <div key={d.town} className="axp-card"><h3>{d.town}</h3><p>{d.km} km{d.min ? ` · ${d.min} min` : ''}</p></div>)}</div>
+                <p className="axp-note">{c.delNote}</p>
+              </>
+            )}
+            {has('book') && (
+              <div className="axp-book">
+                <Title kick={c.bookKick} title={c.bookTitle} />
+                <SiteStyle />
+                <BookBlock cars={cars} firstName={firstName} slug={profile.slug || slug} place={mapLocationStr} avatar={profile.avatar_url || null} />
+              </div>
+            )}
+            {has('handover') && (
+              <>
+                <Title kick={c.handKick} title={c.handTitle} />
+                <div className="axp-three">{site.handover.map((h) => <div key={h.t} className="axp-card"><h3>{h.t}</h3>{h.d && <p>{h.d}</p>}</div>)}</div>
+                {handoverPhotos.length > 0 && (
+                  <div className="axp-photos">
+                    {handoverPhotos.slice(0, 6).map((p) => (
+                      <figure key={p.id}><img src={cdnImg(p.photo_url, 640, 74)} alt={p.car_name || ''} loading="lazy" onError={imgFallback(p.photo_url)} />
+                        <figcaption>{[p.car_name, soldMonthLabel(p.delivered_month, lang)].filter(Boolean).join(' · ')}</figcaption></figure>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+            {has('faq') && (
+              <>
+                <Title kick={c.faqKick} title={c.faqTitle} />
+                {site.faq.map((f, i) => <details key={f.q} open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}
+              </>
+            )}
+            <div className="axp-gap" />
+            {askCard}
+          </main>
+        )}
+
+        {tab === 'about' && (
+          <main>
+            <Title kick={c.aboutKick} title={c.aboutTitle} />
+            <div className="axp-pair">
+              <div className="axp-safe me">
+                {profile.avatar_url ? <img className="axp-mono big" src={cdnImg(profile.avatar_url, 240, 80)} alt="" onError={imgFallback(profile.avatar_url)} /> : <span className="axp-mono big">{monogram}</span>}
+                <h3>{profile.full_name}</h3>
+                <p>{[role, locationStr].filter(Boolean).join(' · ')}</p>
+                {profile.bio && <p className="axp-bio">{profile.bio}</p>}
+                {soldCount > 0 && <p>{fill(c.sold, { n: soldCount })}</p>}
+                <WaButton source="apex_about" className="axp-btn ivory">{fill(c.whatsappName, { name: firstName })}</WaButton>
+              </div>
+              <div className="axp-card">
+                {mapLocationStr && (
+                  <><span className="axp-kick">{c.place}</span><h3>{mapLocationStr}</h3>
+                    <p><a className="axp-btn soft" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapLocationStr)}`} target="_blank" rel="noopener noreferrer">{c.directions}</a></p></>
+                )}
+                {socials.length > 0 && (
+                  <><span className="axp-kick gap">{c.links}</span>
+                    <div className="axp-chips">{socials.map((s) => <a key={s.key} href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a>)}</div></>
+                )}
+              </div>
+            </div>
+            <Title kick={c.reviewsKick} title={c.reviews} />
+            <div className="axp-card">{reviews}</div>
+          </main>
+        )}
+
+        <footer className="axp-foot">
+          <b>{profile.full_name}</b>
+          <p>{c.footLine}</p>
+          <div className="axp-two">
+            <WaButton source="apex_footer" className="axp-btn ivory">{fill(c.whatsappName, { name: firstName })}</WaButton>
+            <button type="button" className="axp-btn ghost" onClick={onShare}>{shareCopied ? c.shared : c.share}</button>
+          </div>
+        </footer>
+        <div className="axp-legal">
+          <p>{safetyLine}</p>
+          {report}
+          <p>{profile.full_name} {c.via} · <Link to="/showroom">{c.browse}</Link></p>
+        </div>
+      </div>
+      {hasWa && <a className="axp-btn main axp-wabar" href={askHref(null)} target="_blank" rel="noopener noreferrer" onClick={wa('apex_sticky')}>{fill(c.whatsappName, { name: firstName })}</a>}
+    </div>
+  );
+}
