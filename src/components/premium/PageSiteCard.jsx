@@ -13,7 +13,7 @@ import PagePreviewFrame from './PagePreviewFrame';
 import ReconTopPicker from './ReconTopPicker';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { StepHead, TipRow, NextButton, stepId, STEP_ANCHOR } from './ProfileSteps';
+import { StepHead, TipRow, NextButton, StepPanel, stepId, STEP_ANCHOR, useStepContext } from './ProfileSteps';
 import HandoverPreview from './HandoverPreview';
 import { isStockCar } from '../../utils/reconPage';
 import DateField from '../popups/DateField';
@@ -62,7 +62,8 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
   const layoutQueue = useRef(Promise.resolve());
   const [myModels, setMyModels] = useState([]);   // the seller's own model cards, to suggest names for a note
   const [hasStock, setHasStock] = useState(false); // a recon or used car with a photo: the Recon look draws its own top
-  const [photos, setPhotos] = useState([]);        // handover photos, from HandoverPhotosCard
+  const [photos, setPhotos] = useState(null);      // handover photos, from HandoverPhotosCard (null = not read yet)
+  const tabs = useStepContext();
   const today = myToday();
 
   useEffect(() => {
@@ -84,13 +85,19 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
     return () => { off = true; };
   }, [userId]);
 
-  const delivered = !!(saved?.handover?.length || photos.length);
-  useEffect(() => { onDelivered?.(delivered); }, [delivered]); // eslint-disable-line react-hooks/exhaustive-deps
+  const delivered = !!(saved?.handover?.length || photos?.length);
+  // Say "nothing delivered" only once both were read; the photos are read when that tab is opened.
+  const known = delivered || !!(saved && photos);
+  useEffect(() => { if (known) onDelivered?.(delivered); }, [delivered, known]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const unsaved = useMemo(() => (draft && saved
     ? TYPED.filter(([, keys]) => keys.some((k) => stable(draft[k]) !== stable(saved[k]))).map(([label]) => label)
     : []), [draft, saved]);
-  if (!draft) return null;
+  if (!draft) {
+    return ['look', 'delivered', 'sections'].includes(tabs.active)
+      ? <div id={stepId(tabs.active)} style={{ ...STEP_ANCHOR, minHeight: 240, fontSize: 13, color: PD.textMuted }}>{t('profileSteps.loading')}</div>
+      : null;
+  }
 
   // The draft keeps raw typed rows (so a half-typed row survives); cleanSite drops the bad ones on save.
   const set = (patch) => { setDraft((d) => ({ ...d, ...patch })); setDone(false); setError(null); };
@@ -226,9 +233,9 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
   );
 
   return (
-    <div style={{ display: 'grid', gap: 12 }}>
+    <>
+      <StepPanel step="look">
       {/* LOOK-1: everything about how the page looks, in ONE card (see the note above the component). */}
-      <div id={stepId('look')} style={STEP_ANCHOR}>
       <div id="sp-look" style={{ ...card, display: 'grid', gap: 18 }}>
         <StepHead step="look" title={t("pageSite.lookSection.title", { defaultValue: "How your page looks" })} sub={t('profileSteps.lookSub')}
           tip={t("pageSite.lookSection.hint", { defaultValue: "Light or dark, your colour, the page style and the top of your page, all in one place." })} />
@@ -287,12 +294,12 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
             )}
           </div>
         )}
-        <NextButton to="delivered" label={t('profileSteps.next', { name: t('profileSteps.s5.title') })} />
-      </div>
       </div>
       {children}
+      <NextButton to="delivered" label={t('profileSteps.next', { name: t('profileSteps.s5.title') })} />
+      </StepPanel>
       {/* Step 5: delivered cars = the page's "Handover day" (the seller's list + photos with the buyer's consent). */}
-      <div id={stepId('delivered')} style={{ ...STEP_ANCHOR, display: 'grid', gap: 12 }}>
+      <StepPanel step="delivered">
         {listCard({
           key: 'handover', title: t("pageSite.handoverDayWhatTheBuyer"), starters: HANDOVER_STARTERS, add: 'Add a line',
           head: (
@@ -321,11 +328,12 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
           <p style={sub}>{t('profileSteps.howLooks')}</p>
           {draft.off.includes('handover')
             ? <p style={{ ...hint, margin: 0 }}>{t('profileSteps.handoverOff')}</p>
-            : <HandoverPreview lines={draft.handover} photos={photos} dark={draft.mode === 'dark' || draft.style === 'profile'} />}
+            : <HandoverPreview lines={draft.handover} photos={photos || []} dark={draft.mode === 'dark' || draft.style === 'profile'} />}
           <NextButton to="sections" label={t('profileSteps.next', { name: t('profileSteps.s6.title') })} />
         </div>
-      </div>
-      <div id={stepId('sections')} style={{ ...card, ...STEP_ANCHOR }}>
+      </StepPanel>
+      <StepPanel step="sections" gap={12}>
+      <div style={card}>
         <div style={{ marginBottom: 14 }}>
           <StepHead step="sections" title={t('profileSteps.s6.title')} sub={t('profileSteps.s6.sub')} tip={recon ? t('profileSteps.reconHidden') : null} />
         </div>
@@ -493,6 +501,7 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
         </div>
       )}
       <NextButton to="look" label={t('profileSteps.checkPage')} />
-    </div>
+      </StepPanel>
+    </>
   );
 }

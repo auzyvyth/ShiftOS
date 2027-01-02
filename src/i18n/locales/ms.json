@@ -9481,7 +9481,8 @@
       "title": "Bahagian halaman",
       "sub": "Di bawah bahagian atas halaman anda"
     },
-    "reconHidden": "Gaya Recon tidak memaparkan Pilih model, Penghantaran, Cara membeli atau Tempah lawatan, jadi ia disembunyikan di sini."
+    "reconHidden": "Gaya Recon tidak memaparkan Pilih model, Penghantaran, Cara membeli atau Tempah lawatan, jadi ia disembunyikan di sini.",
+    "loading": "Memuatkan..."
   },
   "advs": {
     "title": "Tanya harga: {{car}}",

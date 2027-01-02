@@ -9503,7 +9503,8 @@
       "title": "Page sections",
       "sub": "Under the top of your page"
     },
-    "reconHidden": "Recon style never shows Pick a model, Delivery, How buying works or Book a visit, so they are hidden here."
+    "reconHidden": "Recon style never shows Pick a model, Delivery, How buying works or Book a visit, so they are hidden here.",
+    "loading": "Loading..."
   },
   "advs": {
     "title": "Ask for price: {{car}}",

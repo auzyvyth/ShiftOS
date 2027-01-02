@@ -66,7 +66,7 @@ import NicknameField from "../components/profile/NicknameField";
 import { readHandoffTokens, clearHandoffTokens } from "../lib/authHandoff";
 import { compressImageFile } from "../utils/compressImage";
 import CoverAdjuster from "../components/premium/CoverAdjuster";
-import { StepHead, StepNav, NextButton, TipRow, stepId, STEP_ANCHOR } from "../components/premium/ProfileSteps"; // PROFILE-STEPS
+import { StepHead, StepNav, NextButton, TipRow, StepPanel, StepTabsProvider, useStepTabs, FIELD_STEP } from "../components/premium/ProfileSteps"; // PROFILE-STEPS
 import LinkPicturePreview from "../components/premium/LinkPicturePreview";
 import AvatarCropper from "../components/premium/AvatarCropper";
 import { chosenPageColor, pagePalette, cleanHex, PAGE_COLOR_DEFAULT } from "../utils/pageAccent";
@@ -606,6 +606,7 @@ export default function SalesmanPremium() {
  // Which Settings section is open. null = the mobile menu (desktop falls back
  // to "profile"), so a phone lands on the list rather than mid-form.
  const [settingsNav, setSettingsNav] = useState(null);
+ const stepTabs = useStepTabs(); // PROFILE-STEPS: which of the six profile tabs is open
 
 
  // "Show me" on the Moving poster pop-up. The walkthrough needs a live car
@@ -633,10 +634,30 @@ export default function SalesmanPremium() {
  // Anything that sends someone to a specific settings section goes through
  // here. Deep links used to land on the top of one long column and leave the
  // reader to scroll for the field they were sent to.
- const openSettings = (section) => {
+ const openSettings = (section, step) => {
+  if (step) stepTabs.show(step);
  setSettingsNav(section || null);
  switchTab("settings");
  };
+
+ // PROFILE-STEPS: leaving the profile screen forgets the tabs already built, so coming back loads only one.
+ const trimSteps = stepTabs.trim;
+ useEffect(() => {
+ if (activeTab !== "settings" || (settingsNav && settingsNav !== "profile" && settingsNav !== "verify")) trimSteps();
+ }, [activeTab, settingsNav, trimSteps]);
+
+ // PROFILE-STEPS: the Delivered tick before that tab has been opened (the tab reports it from then on).
+ useEffect(() => {
+ if (!userId || activeTab !== "settings") return undefined;
+ let off = false;
+ Promise.all([
+ supabase.from("profiles").select("page_site").eq("id", userId).maybeSingle(),
+ supabase.from("agent_handover_photos").select("id").eq("seller_id", userId).limit(1),
+ ]).then(([site, photos]) => {
+ if (!off && (site.data?.page_site?.handover?.length || photos.data?.length)) setDeliveredDone(true);
+ }, () => {});
+ return () => { off = true; };
+ }, [userId, activeTab]);
 
  // Land an aliased route on the right sub-view / section of its host tab.
  useEffect(() => {
@@ -6336,13 +6357,15 @@ export default function SalesmanPremium() {
  <ExternalLink size={14} /> {t("profileSteps.openPage")}
  </button>
  )}
+ <StepTabsProvider value={stepTabs}>
  <StepNav top={headerVisible ? (isMobile ? 60 : 64) : 0} done={{
  you: !!(profile?.full_name && String(profile?.bio || "").trim()),
  id: !!(profile?.is_verified || profile?.kyc_submitted_at),
  link: !!profile?.cover_url,
  delivered: deliveredDone,
  }} />
- <div id={stepId("you")} style={{ ...card, ...STEP_ANCHOR, display: "flex", flexDirection: "column", gap: 16 }}>
+ <StepPanel step="you">
+ <div style={{ ...card, display: "flex", flexDirection: "column", gap: 16 }}>
  <StepHead step="you" title={t("profileSteps.s1.title")} sub={t("profileSteps.s1.sub")} tip={t("profileSteps.s1.tip")} />
  <div id="sp-name-field">
  <label style={lbl}>{t("salesmanPremium.settings.fullName")}</label>
@@ -6448,9 +6471,10 @@ export default function SalesmanPremium() {
  {saveBtn}
  <NextButton to="id" label={t("profileSteps.next", { name: t("profileSteps.s2.title") })} />
  </div>
+ </StepPanel>
  {/* The ONE place a seller is asked for ID (owner, 2026-10-12), step by
      step: Get verified -> IC number -> MyKad photos. Same component as Lite. */}
- <div id={stepId("id")} style={{ ...STEP_ANCHOR, display: "flex", flexDirection: "column", gap: 12 }}>
+ <StepPanel step="id" gap={12}>
  <div style={card}>
  <StepHead step="id" title={t("profileSteps.s2.title")} sub={t("profileSteps.s2.sub")} />
  </div>
@@ -6462,12 +6486,13 @@ export default function SalesmanPremium() {
  onSubmitted={() => setProfile((p) => ({ ...p, kyc_submitted_at: new Date().toISOString() }))}
  />
  <NextButton to="link" label={t("profileSteps.next", { name: t("profileSteps.s3.title") })} />
- </div>
+ </StepPanel>
  {/* Photo + cover as ONE card, laid out the way the public page shows them
      (banner, photo over its corner). They were two cards, and the photo card
      repeated the name typed in the field below and had two buttons for the
      same upload. */}
- <div id={stepId("link")} style={{ ...card, ...STEP_ANCHOR, display: "flex", flexDirection: "column", gap: 14 }}>
+ <StepPanel step="link">
+ <div style={{ ...card, display: "flex", flexDirection: "column", gap: 14 }}>
  <StepHead step="link" title={t("profileSteps.s3.title")} sub={t("profileSteps.s3.sub")} />
  <TipRow tip={t("profileSteps.coverTip")}>
  <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: PD.text }}>{t("profileSteps.coverHead")}</p>
@@ -6519,7 +6544,6 @@ export default function SalesmanPremium() {
  </div>
  </div>
  <LinkPicturePreview profile={profile} cars={myListings} />
- <NextButton to="look" label={t("profileSteps.next", { name: t("profileSteps.path.look") })} />
  </div>
  {/* Live Google result preview — reads the unsaved form, so the effect of
  a name or bio edit shows before saving. Same code as api/og.js. It also
@@ -6531,11 +6555,13 @@ export default function SalesmanPremium() {
  carCount={myListings.filter((l) => l.status === "available" || l.status === "reserved").length}
  cars={myListings.filter((l) => l.status === "available" || l.status === "reserved")}
  />
- {/* LOOK-1 (owner, 2026-12-19: "merge everything, keep it in one place"): light/dark, the page colour, the page
+ <NextButton to="look" label={t("profileSteps.next", { name: t("profileSteps.path.look") })} />
+ </StepPanel>
+  {/* LOOK-1 (owner, 2026-12-19: "merge everything, keep it in one place"): light/dark, the page colour, the page
      style and the top of the page (Big photo / Business card / Showroom) are ONE card, the first thing PageSiteCard
      draws. They were four cards spread up and down this tab. The colour and the top block save as they did
      (brand_color on tap; hero_url on "Save changes"); PageSiteCard keeps light/dark and style (page_site). */}
- {(() => {
+ {["look", "delivered", "sections"].some((k) => stepTabs.seen.includes(k)) && (() => {
  const pal = pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT);
  return (
  <PageSiteCard userId={userId} slug={profile?.slug} accent={pal.accent} onAccent={pal.on} onDelivered={setDeliveredDone}
@@ -6555,6 +6581,7 @@ export default function SalesmanPremium() {
  </PageSiteCard>
  );
  })()}
+ </StepTabsProvider>
  <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
  </>
  )}
@@ -8381,7 +8408,7 @@ export default function SalesmanPremium() {
  {activeTab !== "settings" && <SellerIdCard
  profile={profile}
  t={t}
- onUploadId={() => openSettings("profile")}
+ onUploadId={() => openSettings("profile", "id")}
  inviteInChecklist={listingsLoaded && !starterHidden && !profile?.starter_tasks?.dismissed}
  />}
  {/* Paid-through date, from 7 days out. Dashboard only, one line, closes
@@ -8432,7 +8459,7 @@ export default function SalesmanPremium() {
  variantNames={pickedVariantNames}
  findMeInAssistant={showAssistant}
  onSeoGo={(section, fieldId) => {
- openSettings(section);
+ openSettings(section, FIELD_STEP[fieldId]);
  // The Settings screen mounts a moment later: wait for the field, scroll to it, ring it and put the cursor in it.
  let tries = 0;
  const find = setInterval(() => {
@@ -8449,12 +8476,12 @@ export default function SalesmanPremium() {
  }, 100);
  }}
  onEditBio={() => {
- openSettings("profile");
+ openSettings("profile", "you");
  setTimeout(() => document.getElementById("sp-bio-field")?.scrollIntoView({ behavior: "smooth", block: "center" }), 200);
  }}
- onVerify={() => openSettings("profile")}
+ onVerify={() => openSettings("profile", "id")}
  onEditPhoto={() => {
- openSettings("profile");
+ openSettings("profile", "link");
  setTimeout(() => document.getElementById("sp-photo-field")?.scrollIntoView({ behavior: "smooth", block: "center" }), 200);
  }}
  />
@@ -8506,7 +8533,7 @@ export default function SalesmanPremium() {
       openStudio={setStudioCar}
       openLoanPoster={setPosterCar}
       openMotionPoster={setMotionCar}
-      onVerifyId={() => openSettings("profile")}
+      onVerifyId={() => openSettings("profile", "id")}
       onOpenNewCars={() => { setShowAddForm(false); openSettings("newcars"); }}
      />
     </Suspense>

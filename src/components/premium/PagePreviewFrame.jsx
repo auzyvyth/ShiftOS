@@ -28,6 +28,9 @@ export default function PagePreviewFrame({ slug, view = 'phone', url, cut, frame
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  // On a hidden tab the box is 0 wide and the page inside is dropped (it is a whole second copy of the app,
+  // heavy on a small laptop); the next one has to say it is ready again.
+  useEffect(() => { if (!boxW) setReady(false); }, [boxW]);
 
   // The page says when it is listening; until then a message would be lost.
   useEffect(() => {
