@@ -7,7 +7,7 @@
 // Used by LivePresenter.jsx (Classic stage, Adjust > Offers) and LiveStudio.jsx (Drevo Live stage
 // and its controller). The gift list and icons are the shared ones (offers/offerIcons.jsx); the
 // words are in liveCopy.js. "Lain-lain" is the seller's existing all-cars offer text (xd_live_offer).
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { GIFTS, OfferIcon } from '../offers/offerIcons';
 import { OFFER_MAX } from './liveCopy';
 
@@ -58,20 +58,45 @@ export function giftsToAll(map, carId, list) {
 
 // What viewers see: a heading, up to 5 in one row (icon over name) or 6 to 8 in two rows
 // (icon beside name), and a line under it that turns up halfway at both ends.
-export function GiftRow({ keys, lang, t, look = 'classic', style }) {
+// `other` is the seller's typed gift. Drevo Live passes it so viewers see it in this row; Classic
+// has its own "Offer" line for it and passes nothing.
+export function GiftRow({ keys, lang, t, look = 'classic', style, other = '' }) {
   const list = GIFTS.filter((g) => keys?.includes(g.key));
-  if (!list.length) return null;
+  const extra = String(other || '').trim();
+  if (!list.length && !extra) return null;
   const two = list.length > 5;
   return (
-    <div className={`xg xg-${look}${two ? ' xg-two' : ''}`} style={style}>
+    <div className={`xg xg-${look}${two ? ' xg-two' : ''}${list.length && extra ? ' xg-more' : ''}`} style={style}>
       <p className="xg-h"><span>{t.giftsHead[0]}</span><span className="xg-a">{t.giftsHead[1]}</span></p>
-      <ul style={{ gridTemplateColumns: `repeat(${two ? Math.ceil(list.length / 2) : list.length}, minmax(0, 1fr))` }}>
-        {list.map((g) => (
-          <li key={g.key}><OfferIcon name={g.key} size={two ? 19 : 25} /><span>{liveGiftLabel(g, lang)}</span></li>
-        ))}
-      </ul>
+      {list.length > 0 ? (
+        <ul style={{ gridTemplateColumns: `repeat(${two ? Math.ceil(list.length / 2) : list.length}, minmax(0, 1fr))` }}>
+          {list.map((g) => (
+            <li key={g.key}><OfferIcon name={g.key} size={two ? 19 : 25} /><span>{liveGiftLabel(g, lang)}</span></li>
+          ))}
+        </ul>
+      ) : <p className="xg-x">{extra}</p>}
+      {list.length > 0 && extra && <p className="xg-x xg-x2">+ {extra}</p>}
       <i className="xg-l" aria-hidden="true" /><i className="xg-r" aria-hidden="true" /><i className="xg-b" aria-hidden="true" />
     </div>
+  );
+}
+
+// The typed gift (all cars). It is kept on every keystroke, so closing the box loses nothing;
+// Save (or Enter) is the seller's confirmation and puts the keyboard away.
+export function OtherGift({ value, onChange, t, className, inputClass }) {
+  const [saved, setSaved] = useState(false);
+  const ref = useRef(null);
+  const save = () => { onChange(value.trim()); ref.current?.blur(); setSaved(true); };
+  return (
+    <label className={className}>
+      <span>{t.giftsOther}</span>
+      <span className="xg-save">
+        <input ref={ref} type="text" className={inputClass} maxLength={OFFER_MAX} value={value} placeholder={t.giftsOtherPh} enterKeyHint="done"
+          onChange={(e) => { setSaved(false); onChange(e.target.value); }}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } }} />
+        <button type="button" className="xg-savebtn" onClick={save} disabled={!value.trim()}>{saved && value.trim() ? t.giftsSaved : t.giftsSave}</button>
+      </span>
+    </label>
   );
 }
 
@@ -101,12 +126,7 @@ export function GiftPicker({ keys, onToggle, lang, t, other, onOther, onAll = nu
       {onAll && (
         <button type="button" className="xgp-all" onClick={() => { onAll(); setDone(true); }}>{done ? t.giftsAllDone : t.giftsAll}</button>
       )}
-      {onOther && (
-        <label className="xgp-o">
-          <span>{t.giftsOther}</span>
-          <input type="text" maxLength={OFFER_MAX} value={other} placeholder={t.giftsOtherPh} onChange={(e) => onOther(e.target.value)} />
-        </label>
-      )}
+      {onOther && <OtherGift className="xgp-o" value={other} onChange={onOther} t={t} />}
     </div>
   );
 }
@@ -119,6 +139,14 @@ export const GIFT_CSS = `
 .xg li span { min-width: 0; overflow-wrap: break-word; }
 .xg.xg-two ul { column-gap: 9px; }
 .xg.xg-two li { flex-direction: row; justify-content: flex-start; gap: 5px; text-align: left; }
+.xg-x { margin: 0; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; line-height: 1.2; font-weight: 700; }
+.xg-studio .xg-x { font-size: 14px; }
+.xg-studio.xg-more { height: 94px; align-content: center; row-gap: 4px; }
+.xg-studio .xg-x2 { grid-column: 1 / -1; font-size: 11.5px; text-align: center; }
+.xg-save { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.xg-save input { flex: 1; min-width: 0; }
+.xg-save .xg-savebtn { flex: none; min-height: 38px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--lp-a); color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.xg-save .xg-savebtn:disabled { opacity: .45; cursor: default; }
 .xg-h { margin: 0; display: flex; flex-direction: column; line-height: 1.05; font-style: normal; white-space: nowrap; }
 .xg i { position: absolute; bottom: 0; pointer-events: none; }
 /* Drevo Live: ends slant outwards like the red slash beside the monthly; brightest and thickest in the middle. */

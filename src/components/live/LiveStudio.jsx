@@ -52,6 +52,8 @@ const titleSize = (name, base, room) => Math.max(26, Math.min(base, room / (Math
 // and the car sat left of centre). The variants + colours block takes its height off the bottom.
 // LIVE-GIFTS: the free-gift row sits just above the variants + colours block; the car gives it the room.
 const GIFT_H = 66;
+// Extra height when ticked gifts also carry the typed one under them (.xg-more in liveGifts.jsx).
+const GIFT_MORE = 28;
 const phoneGiftBottom = (optH) => (optH ? 256 + optH + 20 : 256); // from the foot of the 844 stage
 // LIVE-QUICK (owner, 2026-12-31): on a phone everything under the car moves up by this much, and the three
 // figures typed most often mid-live (insurance, deposit, rebate) take the room at the foot of the stage.
@@ -60,8 +62,8 @@ const QUICK_LIFT = 52;
 const deskGiftTop = () => 297;
 // The car fills what is left: below the name (lower when the rebate sticker is there) and above the
 // gift row, or above the colours + variants block when no gift is ticked.
-const phoneCarArea = (pw, optH, gifts, top, lift = 0) => {
-  const foot = lift + (gifts ? phoneGiftBottom(optH) + GIFT_H + 4 : 256 + optH + 12);
+const phoneCarArea = (pw, optH, gifts, top, lift = 0, more = 0) => {
+  const foot = lift + (gifts ? phoneGiftBottom(optH) + GIFT_H + more + 4 : 256 + optH + 12);
   return { x: 15, y: top, w: pw - 30, h: Math.max(100, 844 - foot - top) };
 };
 // titleW = the model name's drawn width: a long name (E.MAS 7 PHEV) pushes the car right so it never
@@ -70,11 +72,11 @@ const phoneCarArea = (pw, optH, gifts, top, lift = 0) => {
 // "S70 RS" on 396px looked 70% bigger, just for its shorter name).
 const DESK_CAR_X_MAX = 285;
 // cw = the viewer card's width, which follows the window (deskBoard). minX keeps the car off the contact card.
-const deskCarArea = (optH, titleW = 0, gifts = false, cw = 749, minX = 236) => {
+const deskCarArea = (optH, titleW = 0, gifts = false, cw = 749, minX = 236, more = 0) => {
   const x = Math.round(Math.max(minX, Math.min(DESK_CAR_X_MAX, 37 + titleW + 18)));
   const h = Math.max(190, 292 - Math.max(0, (optH || 0) - 60));
   const base = cw - 13 - DESK_CAR_X_MAX;
-  return { x, y: 30, w: cw - 13 - x, base, h: gifts ? Math.max(170, Math.min(h, deskGiftTop() - 32)) : h };
+  return { x, y: 30, w: cw - 13 - x, base, h: gifts ? Math.max(170, Math.min(h, deskGiftTop() - more - 32)) : h };
 };
 // The desktop board is 628 high (no bottom strip, owner 2026-12-31) and as wide as the window's shape
 // allows, so it fills the screen. Controller 340 wide; the viewer card takes the rest.
@@ -322,15 +324,18 @@ export default function LiveStudio(p) {
     </button>
   ));
   const tagW = variantLine ? String(variantLine).length * 14 * (0.62 + 0.42) : 0;
-  const hasGifts = !!p.gifts?.length;
-  const carArea = desk ? deskCarArea(optH, Math.max(dTitle?.w || 0, tagW), hasGifts, cw, hasContact ? 262 : 236)
-    : phoneCarArea(pw, optH, hasGifts, tDrop + (showReb ? (badgeBeside ? (sideContact ? 194 : 184) : 248) : 168), showQuick ? QUICK_LIFT : 0);
+  // The typed gift counts too: with nothing ticked it still gets the row.
+  const typedGift = String(p.offer || '').trim();
+  const hasGifts = !!p.gifts?.length || !!typedGift;
+  const giftMore = p.gifts?.length && typedGift ? GIFT_MORE : 0;
+  const carArea = desk ? deskCarArea(optH, Math.max(dTitle?.w || 0, tagW), hasGifts, cw, hasContact ? 262 : 236, giftMore)
+    : phoneCarArea(pw, optH, hasGifts, tDrop + (showReb ? (badgeBeside ? (sideContact ? 194 : 184) : 248) : 168), showQuick ? QUICK_LIFT : 0, giftMore);
   const giftRow = hasGifts && (
-    <GiftRow look="studio" keys={p.gifts} lang={p.lang} t={p.t}
-      style={desk ? { top: deskGiftTop(), left: 262, right: 23 } : { bottom: phoneGiftBottom(optH) + (showQuick ? QUICK_LIFT : 0), left: 6, width: pw - 12 }} />
+    <GiftRow look="studio" keys={p.gifts} other={typedGift} lang={p.lang} t={p.t}
+      style={desk ? { top: deskGiftTop() - giftMore, left: 262, right: 23 } : { bottom: phoneGiftBottom(optH) + (showQuick ? QUICK_LIFT : 0), left: 6, width: pw - 12 }} />
   );
   // An ordinary photo (no see-through cut) takes the same space, so it never runs under the gift row.
-  const photoBox = desk ? (hasGifts ? { height: deskGiftTop() - 52 } : undefined) : { top: carArea.y + 6, height: carArea.h - 10 };
+  const photoBox = desk ? (hasGifts ? { height: deskGiftTop() - giftMore - 52 } : undefined) : { top: carArea.y + 6, height: carArea.h - 10 };
   const heroImg = img ? (
     <img key={img} className={`ls-hero${cut ? '' : ' ls-photo'}`} src={heroSrc} style={cut ? undefined : photoBox} alt={carLabel(c)} decoding="async" onError={imgFallback(img)} />
   ) : null;
