@@ -17,8 +17,8 @@ export const DEFAULT_COVERS = {
   'request-kereta-terpakai-malaysia': `${NC}1795774617820-z88xprbsbu.webp`,
   'facebook-group-vs-request-kereta': '/home/hatchback.webp',
   'kereta-baru-malaysia-2027': `${NC}1796743602109-gde8t8m9d4w-fit2.webp`,
-  'harga-alphard-recon-malaysia': '/home/storefront-hall.webp',
-  'harga-harrier-recon-malaysia': '/home/suv.webp',
+  'harga-alphard-recon-malaysia': `${NC}1798607789981-akmxhbx7ns-fit2.webp`,
+  'harga-harrier-recon-malaysia': `${NC}1798607802692-dammu6ko5sp-fit2.webp`,
   'apa-itu-puspakom-b5-b7': '/home/sedan.webp',
   'cara-pindah-milik-kereta-mysikap': `${NC}1796743648503-438d12c1ow3-fit2.webp`,
   'beza-kereta-recon-dan-terpakai': '/home/mpv.webp',
@@ -43,13 +43,13 @@ const ZOOM = {
   1795774424711: 1.5, 1795774444999: 1.5, 1795774617820: 1.5, 1795774721576: 1.5, 1795774744539: 1.5,
   1795774764159: 1.5, 1795792523226: 1.55, 1795793137556: 1.5, 1796725050038: 1.58, 1796728540815: 1.5,
   1796732137932: 1.5, 1796743602109: 1.45, 1796743626938: 1.55, 1796743648503: 1.52, 1797162722775: 1.4,
-  1798040827876: 1.55, 1798041063498: 1.5, 1798041318685: 1.45,
+  1798040827876: 1.55, 1798041063498: 1.5, 1798041318685: 1.45, 1798607789981: 1.5, 1798607802692: 1.5,
 };
 // The site art in public/home/ is trimmed to the car's edge, so it is drawn a little smaller.
 const zoomFor = (src) => (src.startsWith('/home/') ? 0.9 : ZOOM[src.match(/new-car-models\/(\d+)-/)?.[1]] || 1);
 
 // Uploads are photos (fill the frame); the defaults are mostly cut-out cars (sit whole inside it).
-const isPhoto = (src) => src.includes('/articles/') || src === '/home/storefront-hall.webp';
+const isPhoto = (src) => src.includes('/articles/');
 
 export function coverFor(slug, uploads) {
   const own = uploads && typeof uploads[slug] === 'string' && uploads[slug].startsWith('https://') ? uploads[slug] : '';
