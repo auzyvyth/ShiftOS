@@ -922,7 +922,11 @@ export default function SalesmanProfilePage() {
   // APEX-PAGE: a seller with Apex gets a different page. ?classic=1 (the owner's "Usual page"), ?live=1 (the
   // dashboard's calculator button) and the Settings preview keep this one.
   const { search } = useLocation();
-  const classicAsked = /[?&](classic|live)=1(&|$)/.test(search);
+  // Remembered for the whole visit: the ?live=1 effect below drops the param, and the first phone-back
+  // entry removed inside Live makes the router re-read the address. Without this, that swapped in the
+  // Apex page and threw the seller out of Live (owner, 2027-01-02).
+  const [liveVisit] = useState(() => /[?&]live=1(&|$)/.test(search));
+  const classicAsked = liveVisit || /[?&](classic|live)=1(&|$)/.test(search);
   const apex = useApexPage({ slug, sellerId: profile?.id, isOwner, skip: heroPreviewMode || classicAsked || !profile || !!profile.page_basic });
   // LIVE-ORDER: the seller arranged their "#N" numbers in the Live presenter. The
   // page (and so the presenter, the Live now card and every viewer's page) takes

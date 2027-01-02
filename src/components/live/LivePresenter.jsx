@@ -414,9 +414,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   };
   const [customDown, setCustomDown] = useState('');
   // LIVE-DEPOSIT-FOR: the Monthly budget pop-up on the car. The figure stays while the seller moves between cars.
-  const [depForOpen, setDepForOpen] = useState(false);
   const [depForAmt, setDepForAmt] = useState('');
-  const closeDepFor = useCallback(() => setDepForOpen(false), []);
   // Rebate per car, never saved to the listing (promos change monthly). Every
   // car's rebate is remembered on this device until the month ends, Malaysia
   // time (owner, 2026-10-22; it was model cards only), so the seller types
@@ -586,7 +584,6 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // Back closes the Settings pop-up, never the live.
   useModalHistory(!embedded && adjustOpen, () => setAdjustOpen(false));
   useModalHistory(!embedded && budgetSetOpen, () => setBudgetSetOpen(false));
-  useModalHistory(!embedded && depForOpen, closeDepFor);
   // Presenter language, separate from the app's (liveCopy.js).
   const { i18n } = useTranslation();
   // `initialLang` lets a host page (the /for-salesmen demo) start it in its own language.
@@ -1005,8 +1002,6 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       if (rateAsk) { if (e.key === 'Escape') setRateAsk(null); return; }
       if (rebateAsk) { if (e.key === 'Escape') undoRebate(); return; }
       if (confirmEnd) { if (e.key === 'Escape') setConfirmEnd(false); return; }
-      // The Monthly budget pop-up closes itself on Esc; no car jumps behind it.
-      if (depForOpen) return;
       // Type a number, then Enter: the car viewers asked for by its #N.
       if (!basic && !adjustOpen && !budgetSetOpen && /^[0-9]$/.test(e.key)) { setTypedNo((v) => (v + e.key).replace(/^0+/, '').slice(-3)); return; }
       if (typedNo && e.key === 'Enter') { e.preventDefault(); goTo(Number(typedNo) - 1); setTypedNo(''); return; }
@@ -1019,7 +1014,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [go, goTo, typedNo, pickOpen, onClose, report, mode, embedded, photoFull, stepPhoto, confirmEnd, rebateAsk, rateAsk, flatNotice, adjustOpen, budgetSetOpen, basic, cmpCar, depForOpen]);
+  }, [go, goTo, typedNo, pickOpen, onClose, report, mode, embedded, photoFull, stepPhoto, confirmEnd, rebateAsk, rateAsk, flatNotice, adjustOpen, budgetSetOpen, basic, cmpCar]);
   // A typed number nobody confirmed clears itself.
   useEffect(() => {
     if (!typedNo) return undefined;
@@ -1177,14 +1172,17 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     : tenures.includes(DEFAULT_TENURE) ? DEFAULT_TENURE : tenures[tenures.length - 1];
   const canLoan = financeable && !noLoan && tenures.length > 0;
   const answer = canLoan ? monthlyFor(picked.down, pickYears) : 0;
-  // Premium only, like the old Monthly budget box in Adjust. Not on a car with no bank loan.
-  const openDepFor = !basic && !report && mode === 'cars' && financeable && tenures.length > 0 ? () => setDepForOpen(true) : null;
+  // LIVE-DEPOSIT-FOR, Premium only: the Budget tab's third calculation ("Find deposit"), for the car on
+  // screen. The button on the car opens it; tapping a line comes back to the car with that loan on it.
+  const depKind = !basic && budgetKind === 'dep';
+  const depLoan = financeable && tenures.length > 0;
+  const openDepFor = !basic && !report && mode === 'cars' && depLoan ? () => { setBudgetKind('dep'); setMode('budget'); } : null;
   const applyDepFor = (years, deposit) => {
     const d = Math.round(deposit);
     setDepEdit(false);
     setCustomDown(d > 0 ? String(d) : '');
     setPick({ row: d > 0 ? 'c' : 0, years });
-    setDepForOpen(false);
+    setMode('cars');
   };
   // Variant comparison (LiveCompare): every variant of the model on screen side by side, each priced
   // exactly as this screen prices the picked one (rebate, colour extra, insurance, deposit, years).
@@ -1389,9 +1387,10 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     </div>
   );
   const budgetKindSwitch = (
-    <div className="lp-chips lp-chips2 lp-ink lp-bkind" role="group" aria-label={t.budgetIs}>
+    <div className={`lp-chips ${basic ? 'lp-chips2' : 'lp-chips3'} lp-ink lp-bkind`} role="group" aria-label={t.budgetIs}>
       <button type="button" className="lp-chip" aria-pressed={budgetKind === 'monthly'} onClick={() => setBudgetKind('monthly')}>{t.monthlyBudget}</button>
       <button type="button" className="lp-chip" aria-pressed={budgetKind === 'pay'} onClick={() => setBudgetKind('pay')}>{t.takeHome}</button>
+      {!basic && <button type="button" className="lp-chip" aria-pressed={depKind} onClick={() => setBudgetKind('dep')}>{t.depForBtn}</button>}
     </div>
   );
   // The rate settings, one row per rate group on this live. ONE store (rates,
@@ -1438,6 +1437,13 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       <input type="text" inputMode="numeric" value={budgetAmount} placeholder="0"
         aria-label={budgetKind === 'pay' ? t.takeHomeAria : t.monthlyBudget}
         onChange={(e) => setBudgetAmount(digits(e.target.value, 6))} />
+    </label>
+  );
+  const depForIn = (
+    <label className="lp-money">
+      <span>RM</span>
+      <input type="text" inputMode="numeric" enterKeyHint="done" autoComplete="off" value={depForAmt} placeholder="500" aria-label={t.depForAsk}
+        onChange={(e) => setDepForAmt(digits(e.target.value, 5))} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
     </label>
   );
   const commitIn = (
@@ -1662,9 +1668,10 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       onLang={toggleLang} onAdjust={() => setAdjustOpen((v) => !v)} onExit={embedded ? null : requestExit}
       onLook={canLook ? () => changeDark(false) : null}
       onDepFor={openDepFor}
+      depFor={depKind ? { props: depForProps, amountText: depForAmt, setAmount: (v) => setDepForAmt(digits(v, 5)) } : null}
       docsKind={docsKind} setDocsKind={setDocsKind}
       budget={{
-        kind: budgetKind, setKind: setBudgetKind,
+        kind: budgetKind, setKind: setBudgetKind, canDep: !basic,
         amountText: budgetAmount, setAmount: (v) => setBudgetAmount(digits(v, 6)), amount,
         commitText: budgetCommit, setCommit: (v) => setBudgetCommit(digits(v, 6)), commit,
         on: budgetOn, payMode, max: maxMonthly,
@@ -1953,10 +1960,15 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     <p className="lp-note lc-note lc-wide">{capText ? `${capText} ` : ''}{noteInfo ? smallPrint : null}</p>
   );
   const carOffer = !basic && offer.trim() ? <p className="lc-offer"><b>{t.offer}</b>{offer.trim()}</p> : null;
+  const depForProps = depKind && car ? {
+    t, lang, title: `#${idx + 1} ${carName(car)}${titleVar ? ` ${titleVar}` : ''}`, amount: depForAmt, loan: depLoan,
+    net, ins: insAmt, tenures: tenuresDesc, rateFor, onPick: applyDepFor,
+    ...(listings.length > 1 ? { onPrev: () => go(-1), onNext: () => go(1), prevN: stepNo(-1), nextN: stepNo(1) } : null),
+  } : null;
   // The cars that fit the viewer's number: the same block on a phone and a computer.
   const budgetResults = mode === 'budget' && (
     <div className="lp-res">
-      {revealOn ? (
+      {depForProps ? <LiveDepositFor {...depForProps} /> : revealOn ? (
         <BudgetReveal reveal={reveal} on={budgetOn} amount={amount} viewer={viewer} queue={viewerQueue}
           onViewer={(v) => setViewer(String(v).slice(0, HANDLE_MAX))} onViewerDone={() => setViewer((v) => viewerHandle(v))}
           draft={viewerDraft} onDraft={setViewerDraft} onAdd={addToQueue} onNext={nextViewer} onOpen={openFromBudget} t={t}
@@ -2169,27 +2181,30 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       budget={<>
         <header className="cd-head">
           <div>
-            <p className="lc-lbl">{t.monthlyBudget}</p>
-            {budgetOn && <p className="cd-big"><span className="lp-rm">RM</span>{fmt(maxMonthly)}<small>{t.perMonth}</small></p>}
-            {budgetOn && payMode && (
+            <p className="lc-lbl">{depKind ? t.depForTitle : t.monthlyBudget}</p>
+            {depKind && Number(depForAmt) > 0 && <p className="cd-big"><span className="lp-rm">RM</span>{fmt(depForAmt)}<small>{t.perMonth}</small></p>}
+            {!depKind && budgetOn && <p className="cd-big"><span className="lp-rm">RM</span>{fmt(maxMonthly)}<small>{t.perMonth}</small></p>}
+            {!depKind && budgetOn && payMode && (
               <p className="lp-work">RM {fmt(amount)} <em>×</em> {Math.round(SALARY_SHARE * 100)}%{commit > 0 && <> <em>−</em> RM {fmt(commit)} {t.commitWord}</>}</p>
             )}
           </div>
           <div className="cd-head-r">
             <span className="cd-brand" aria-hidden="true">Drevo</span>
-            <p className="lp-cta">{t.budgetCta}</p>
+            <p className="lp-cta">{depKind ? t.depForCta : t.budgetCta}</p>
           </div>
         </header>
         <div className="lp-body"><div className="lp-fit" ref={fitRef}><div className="lp-card lp-bud">{budgetResults}</div></div></div>
       </>}
       budgetControls={<>
         {budgetKindSwitch}
-        {moneyIn}
-        {budgetKind === 'pay' && commitIn}
-        <div><span className="lp-lbl">{t.deposit}</span>{budgetDepGroup}</div>
-        <div><span className="lp-lbl">{t.yearsAria}</span>{budgetYearsGroup}</div>
-        {budgetViewSwitch}
-        <div style={{ marginTop: 'auto' }}>{budgetSetLine}</div>
+        {depKind ? <div><span className="lp-lbl">{t.depForAsk}</span>{depForIn}</div> : <>
+          {moneyIn}
+          {budgetKind === 'pay' && commitIn}
+          <div><span className="lp-lbl">{t.deposit}</span>{budgetDepGroup}</div>
+          <div><span className="lp-lbl">{t.yearsAria}</span>{budgetYearsGroup}</div>
+          {budgetViewSwitch}
+          <div style={{ marginTop: 'auto' }}>{budgetSetLine}</div>
+        </>}
       </>}
       docs={<div className="lp-card lp-docs">
         <div className="lp-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -3284,12 +3299,12 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
                 comment line beside the seller's settings. */}
             <div className="lp-bsum">
               {budgetKindSwitch}
-              {moneyIn}
+              {depKind ? depForIn : moneyIn}
               {budgetKind === 'pay' && <>
                 <span className="lp-bop">× {Math.round(SALARY_SHARE * 100)}% −</span>
                 {commitIn}
               </>}
-              {budgetOn && <>
+              {!depKind && budgetOn && <>
                 <span className="lp-bop">=</span>
                 <div className="lp-bres">
                   <small>{t.upTo.trim()}</small>
@@ -3304,17 +3319,18 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
             </div>
           </>) : (<>
           <div className="lp-head">
-            <h2 className="lp-name">{t.budgetTitle}</h2>
-            <p className="lp-cta">{t.budgetCta}</p>
+            <h2 className="lp-name">{depKind ? t.depForTitle : t.budgetTitle}</h2>
+            <p className="lp-cta">{depKind ? t.depForCta : t.budgetCta}</p>
           </div>
           <div className="lp-bin">
             {budgetKindSwitch}
+            {depKind && <span className="lp-lbl">{t.depForAsk}</span>}
             <div className={budgetKind === 'pay' ? 'lp-moneys lp-moneys2' : 'lp-moneys'}>
-              {moneyIn}
+              {depKind ? depForIn : moneyIn}
               {budgetKind === 'pay' && commitIn}
             </div>
           </div>
-          {budgetOn && (
+          {!depKind && budgetOn && (
             /* What they can pay a month, worked out in front of them: for
                take-home pay, 35% of it minus what they already pay. */
             <p className="lp-work">
@@ -3322,7 +3338,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
               <mark className="lp-hl">{t.upTo}RM {fmt(maxMonthly)}{t.perMonth}</mark>
             </p>
           )}
-          {budgetKind === 'pay' ? <div className="lp-bsetrow">{budgetSetLine}{budgetViewSwitch}</div> : budgetSetLine}
+          {depKind ? null : budgetKind === 'pay' ? <div className="lp-bsetrow">{budgetSetLine}{budgetViewSwitch}</div> : budgetSetLine}
           </>)}
 
           {budgetResults}
@@ -3630,7 +3646,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
           button, so a stray Enter or second tap keeps the stream going. */}
       {canLook && !report && sellerId && (
         <SectionBoundary name="live-LiveLookIntro" silent><LiveLookIntro sellerId={sellerId} lang={lang} desk={!!deskZoom} dark={dark} adjustOpen={adjustOpen}
-          paused={confirmEnd || photoFull || pickOpen || budgetSetOpen || depForOpen || !!rebateAsk || !!leadAsk}
+          paused={confirmEnd || photoFull || pickOpen || budgetSetOpen || !!rebateAsk || !!leadAsk}
           onFinish={() => setAdjustOpen(false)} /></SectionBoundary>
       )}
       {/* LIVE-LEADS: the save sheet. The viewer's handle (already public in the comments)
@@ -3731,14 +3747,6 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         </div>
       )}
       </div>
-      {depForOpen && openDepFor && (
-        <SectionBoundary name="live-deposit-for" silent onError={closeDepFor}>
-          <LiveDepositFor t={t} lang={lang} light={classicTheme === 'light'} zoom={deskZoom ? Math.max(1, deskZoom) : undefined}
-            title={`#${idx + 1} ${carName(car)}${titleVar ? ` ${titleVar}` : ''}`}
-            value={depForAmt} onValue={setDepForAmt} net={net} ins={insAmt} tenures={tenuresDesc} rateFor={rateFor}
-            onPick={applyDepFor} onClose={closeDepFor} />
-        </SectionBoundary>
-      )}
     </div>
   );
   return embedded ? screen : createPortal(screen, document.body);

@@ -2469,11 +2469,11 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   2026-10-22: the in-page panel was "leceh"). Three tabs: **Financing** (the rates,
   insurance, this car's insurance), **Rebates** (every car),
   **Look** (colour, comment line, offer). Hints are one short line each.
-  **Monthly budget (LIVE-DEPOSIT-FOR, owner 2027-01-02)** is a button ON THE CAR, not in Adjust
-  (`LiveDepositFor.jsx`; beside Classic on Drevo Live, on the photo on Classic and on phones;
-  Premium only, not on a car with no bank loan): the viewer's monthly figure gives the deposit
-  for each loan length, and tapping one puts it on the car. The sum is
-  `liveMaths.depositForBudget`, never worked out in the component.
+  **Find deposit (LIVE-DEPOSIT-FOR, owner 2027-01-02)** is the Budget tab's THIRD calculation, beside
+  Monthly budget and Take-home pay (`budgetKind === 'dep'`, `LiveDepositFor.jsx`; Premium only), not a
+  pop-up and not in Adjust: the viewer's monthly figure gives the deposit for each loan length of the car
+  on screen, and tapping one opens that car with it filled in. The "Find deposit" button on the car is
+  only a shortcut to it. The sum is `liveMaths.depositForBudget`, never worked out in the component.
   The working is read-only. Never make a result row editable again: tapping a row to type
   (2026-10-17, `EditCell`) left nobody able to tell a setting from a result. The one
   exception is Rebate (owner, 2026-10-22, after a seller said opening Adjust for one car was

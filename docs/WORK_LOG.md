@@ -14,9 +14,11 @@ the chat notes and not checked against code.
   page in a phone frame with Share my page and Copy link for TikTok bio, then the required alerts screen as before.
   With no car on the page yet, Continue is the main button. Malay and English. No database change. Checked by parsing
   the files only, not seen on screen. Staging only.
-- Live calculator, Monthly budget button on the car (owner, from a viewer asking for a set monthly figure): type the
-  monthly, see the deposit needed for each loan length, tap one to put it on the car. Both looks, phone and computer,
-  Malay and English. Premium only. Replaces the box that used to sit in the Live settings until 30 Dec. Staging only.
+- Live calculator, Find deposit (owner, from a viewer asking for a set monthly figure): a third calculation on the
+  Budget tab, beside Monthly budget and Take-home pay. Type the monthly, see the deposit needed for each loan length
+  of the car on screen, tap one to open the car with it filled in. A button on the car opens it for that car. Both
+  looks, phone and computer, Malay and English. Premium only. Replaces the first version, a pop-up on the car. Also
+  fixed: for a seller with the Apex page, closing a box inside Live could drop them back on their page. Staging only.
 - Settings saves, say what is wrong and go there (owner): a save pressed with something missing or wrong now shows
   a toast, opens the tab or screen it is on, scrolls to the field and puts the cursor in it (page sections, handover
   list and photos, About me, WhatsApp number on Drive and Spark, nickname, booking hours). The handover photo button

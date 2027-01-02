@@ -6,7 +6,7 @@ import { specRows as newCarSpecRows } from '../newcar/NewCarListingInfo';
 import { seeThroughBox } from '../../utils/seeThrough';
 import { carSizeK } from '../../utils/carSize';
 import { GiftRow, GiftPicker, GIFT_CSS } from './liveGifts';
-import { DepositForButton } from './LiveDepositFor';
+import LiveDepositFor, { DepositForButton } from './LiveDepositFor';
 
 // "Drevo Live" studio (LIVE-STUDIO, owner 2026-11-29): the owner's mockup
 // (docs/mockups/live-presenter-redesign) built for real, as an OPTIONAL stage style.
@@ -424,6 +424,7 @@ export default function LiveStudio(p) {
   );
   const budgetScreen = () => {
     const pay = B.kind === 'pay';
+    const dep = p.depFor;
     const fit = B.groups.fit; const rest = B.groups.side;
     const nN = B.groups.near.length; const nO = B.groups.over.length;
     const sett = `${B.down > 0 ? p.t.depositAmt(`RM ${fmt(B.down)}`) : p.t.noDeposit} · ${s.years(B.years)} · ${B.rateText}`;
@@ -434,8 +435,9 @@ export default function LiveStudio(p) {
     );
     const kindSw = (
       <div className="ls-bkind">
-        <button type="button" className={!pay ? 'on' : ''} onClick={() => B.setKind('monthly')}>{s.monthlyBudgetBtn}</button>
+        <button type="button" className={B.kind === 'monthly' ? 'on' : ''} onClick={() => B.setKind('monthly')}>{s.monthlyBudgetBtn}</button>
         <button type="button" className={pay ? 'on' : ''} onClick={() => B.setKind('pay')}>{s.takeHomeBtn}</button>
+        {B.canDep && <button type="button" className={dep ? 'on' : ''} onClick={() => B.setKind('dep')}>{p.t.depForBtn}</button>}
       </div>
     );
     const commitIn = pay && (
@@ -450,6 +452,14 @@ export default function LiveStudio(p) {
         {commitIn}
       </>
     );
+    // LIVE-DEPOSIT-FOR: one monthly figure in, the deposit for the car on screen out.
+    if (dep) return (<>
+      {kindSw}
+      <label className="ls-bbig"><span className="rm">RM</span> <input className="ls-ain" type="text" inputMode="numeric" enterKeyHint="done" autoComplete="off" placeholder="500" aria-label={p.t.depForAsk}
+        value={dep.amountText ? fmt(dep.amountText) : ''} style={{ width: `${Math.max(1.8, fmt(dep.amountText || 500).length * 0.56 + 0.3)}em` }}
+        onChange={(e) => dep.setAmount(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} /><small>{s.perMonth}</small></label>
+      {dep.props && <LiveDepositFor studio {...dep.props} />}
+    </>);
     if (!B.on) return (<>{header}<div className="ls-bempty">{pay && B.viewerMode ? s.typeWho(B.viewer) : s.budgetEmpty}</div></>);
     if (B.viewerMode) {
       const { best, next, ladder } = B.reveal || { best: null, next: null, ladder: [] };
@@ -636,13 +646,22 @@ export default function LiveStudio(p) {
   );
   const budgetTab = (() => {
     const pay = B.kind === 'pay';
+    const dep = p.depFor;
     const presets = pay ? [2500, 3500, 4000, 6000] : [400, 600, 800, 1000];
     return (
       <div className="ls-sec">
-        <div className="ls-g ls-g2">
-          <button type="button" className={`ls-box row${!pay ? ' on' : ''}`} onClick={() => B.setKind('monthly')}>{s.monthlyBudgetBtn}</button>
+        <div className={`ls-g ${B.canDep ? 'ls-g3' : 'ls-g2'}`}>
+          <button type="button" className={`ls-box row${B.kind === 'monthly' ? ' on' : ''}`} onClick={() => B.setKind('monthly')}>{s.monthlyBudgetBtn}</button>
           <button type="button" className={`ls-box row${pay ? ' on' : ''}`} onClick={() => B.setKind('pay')}>{s.takeHomeBtn}</button>
+          {B.canDep && <button type="button" className={`ls-box row${dep ? ' on' : ''}`} onClick={() => B.setKind('dep')}>{p.t.depForBtn}</button>}
         </div>
+        {dep ? (<>
+          <div className="ls-h">{p.t.depForAsk}</div>
+          <label className="ls-in"><span>RM</span><input type="text" inputMode="numeric" placeholder="500" value={dep.amountText} onChange={(e) => dep.setAmount(e.target.value)} /></label>
+          <div className="ls-g ls-g4">
+            {[400, 500, 600, 800].map((v) => <button key={v} type="button" className={`ls-chip sm${Number(dep.amountText) === v ? ' on' : ''}`} onClick={() => dep.setAmount(String(v))}>{fmt(v)}</button>)}
+          </div>
+        </>) : (<>
         <div className="ls-h">{pay ? s.takeHomeMonth : s.monthlyBudgetBtn}</div>
         <label className="ls-in"><span>RM</span><input type="text" inputMode="numeric" placeholder="0" value={B.amountText} onChange={(e) => B.setAmount(e.target.value)} /></label>
         <div className="ls-g ls-g4">
@@ -671,6 +690,7 @@ export default function LiveStudio(p) {
               <button type="button" className="ls-btn red sm" onClick={B.nextViewer}><span>{s.nextViewer}</span></button>
             </div>
           )}
+        </>)}
         </>)}
       </div>
     );
@@ -785,7 +805,7 @@ export default function LiveStudio(p) {
               )}
             </div>
             {isB ? (
-              <>{contactCard}<div className="ls-bscr"><div className="ls-eyb">{s.whatFits}</div>{budgetScreen()}</div></>
+              <>{contactCard}<div className="ls-bscr"><div className="ls-eyb">{p.depFor ? p.t.depForTitle.toUpperCase() : s.whatFits}</div>{budgetScreen()}</div></>
             ) : (<>
               {carScreen(big)}
               {moneyLine}
@@ -812,7 +832,7 @@ export default function LiveStudio(p) {
         <div className="ls-pstage" style={{ width: pw, '--pw': `${pw}px`, transform: `translate(-50%, calc(-50% - ${kbUp}px)) scale(${scale})` }}>
           {!isB && (<><div className="ls-spot" /><div className="ls-floor" style={floorStyle} />{hero}</>)}
           {isB ? (
-            <>{contactCard}<div className="ls-bscr"><div className="ls-eyb">{s.whatFits}</div>{budgetScreen()}</div></>
+            <>{contactCard}<div className="ls-bscr"><div className="ls-eyb">{p.depFor ? p.t.depForTitle.toUpperCase() : s.whatFits}</div>{budgetScreen()}</div></>
           ) : (<>
             {/* LIVE-DEPOSIT-FOR: on a phone it sits on the car's top corner, clear of the name and the contact card. */}
             {p.onDepFor && <div className="ls-topr" style={{ top: carArea.y + 8 }}><DepositForButton t={p.t} className="ls-look" onClick={p.onDepFor} /></div>}
