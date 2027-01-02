@@ -10,6 +10,10 @@ the chat notes and not checked against code.
 
 ## 2 Jan 2027
 
+- Apex seller page scaled down (owner: "it's too zoomed in"): smaller type, buttons, cards and spacing on phone
+  and computer, including the booking form, so about a quarter more fits on a screen. Italics removed (the
+  no-italics rule), the white page no longer loses to the dark body colour, and the booking pass uses the page's
+  blue instead of red. No migration. Staging only.
 - Articles page restyle (owner: "Make it look a little polished, more premium, it looks cheap now"). Same layout and
   search. Now a white page, one cool grey studio backdrop for every car with the cut-outs scaled to a similar size
   (`ZOOM` in `config/articleCovers.js`), hairlines instead of boxed cards and shadows, underlined topic tabs. Staging only.

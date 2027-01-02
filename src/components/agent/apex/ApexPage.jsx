@@ -22,7 +22,7 @@ import PromoBoard from '../site/PromoBoard';
 import './apexPage.css';
 
 const rm = (n) => `RM ${Number(n).toLocaleString('en-MY')}`;
-const FONT = 'https://fonts.googleapis.com/css2?family=Saira:ital,wdth,wght@0,50..125,100..900;1,50..125,100..900&display=swap';
+const FONT = 'https://fonts.googleapis.com/css2?family=Saira:wdth,wght@50..125,100..900&display=swap';
 const PICKS = 8;
 const TURN_MS = 5000;
 const DEPOSITS = [10, 20, 30];
@@ -111,9 +111,10 @@ export default function ApexPage({
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
   // The app's body is dark; this page is white, so the overscroll must be too.
   useEffect(() => {
-    const before = document.body.style.background;
-    document.body.style.background = '#fff';
-    return () => { document.body.style.background = before; };
+    // index.css paints the body dark with !important, so a plain style would lose to it.
+    const before = document.body.style.getPropertyValue('background-color');
+    document.body.style.setProperty('background-color', '#fff', 'important');
+    return () => { document.body.style.setProperty('background-color', before); };
   }, []);
 
   const shown = visibleSections(site, { models: false, cars: true, calculator: priced.length > 0, photos: handoverPhotos.length > 0, book: cars.some((x) => x.status === 'available' && x.dealer_id) });
@@ -204,7 +205,7 @@ export default function ApexPage({
             <span><b>{profile.full_name}</b><small>{[role, locationStr].filter(Boolean).join(' · ')}</small></span>
           </Link>
           <div className="axp-keys">
-            {hasWa && <a className="axp-key fill" href={askHref(null)} target="_blank" rel="noopener noreferrer" onClick={wa('apex_header')} aria-label={c.whatsapp}><MessageCircle size={20} /></a>}
+            {hasWa && <a className="axp-key fill" href={askHref(null)} target="_blank" rel="noopener noreferrer" onClick={wa('apex_header')} aria-label={c.whatsapp}><MessageCircle size={18} /></a>}
             <button type="button" className="axp-key axp-burger" aria-label={c.menu} aria-expanded={menu} onClick={() => setMenu(true)}><i /><i /><i /></button>
           </div>
         </header>
@@ -212,7 +213,7 @@ export default function ApexPage({
           <div className="axp-menu" role="dialog" aria-modal="true" aria-label={c.menu}>
             <div className="axp-menu-head">
               <b>{profile.full_name}</b>
-              <button type="button" className="axp-key" aria-label={c.close} onClick={() => setMenu(false)}><X size={22} /></button>
+              <button type="button" className="axp-key" aria-label={c.close} onClick={() => setMenu(false)}><X size={20} /></button>
             </div>
             <nav>
               {tabs.map((k, i) => (
