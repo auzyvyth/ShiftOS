@@ -1,9 +1,9 @@
-// /articles: search and topics on top, the newest news as a big card with three more beside it, then a grid
-// of picture cards. Picture defaults: config/articleCovers.js; uploads: console > Marketplace > Article pictures.
+// /articles: search and topics on top, the newest news large with three more beside it, then a grid of
+// pictures and titles. Picture defaults: config/articleCovers.js; uploads: console > Marketplace > Article pictures.
 import React from 'react';
 import { Helmet } from 'react-helmet';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search, X, ArrowRight } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import MarketplaceHeader from '../components/MarketplaceHeader';
 import MarketplaceFooter from '../components/MarketplaceFooter';
@@ -48,7 +48,13 @@ export default function ArticlesIndexPage() {
 
   const date = (d) => new Date(`${d}T00:00:00`).toLocaleDateString(
     i18n.language?.startsWith('en') ? 'en-MY' : 'ms-MY', { day: 'numeric', month: 'short', year: 'numeric' });
-  const meta = (a) => `${date(a.date)} · ${t('art.min', { n: a.readMins })}`;
+  // The line above every title: topic in red, then date and reading time.
+  const kicker = (a) => (
+    <small className="ar-kicker">
+      <b>{a.category}</b>
+      <span>{`${date(a.date)} · ${t('art.min', { n: a.readMins })}`}</span>
+    </small>
+  );
 
   const PAGE_TITLE = t('art.pageTitle');
   const PAGE_DESCRIPTION = t('art.pageDesc');
@@ -70,10 +76,11 @@ export default function ArticlesIndexPage() {
 
         <main className="ar-main">
           <header className="ar-head">
-            <span className="ar-pill">{t('art.crumb')}</span>
-            <h1>{t('art.h1')}</h1>
-            <p>{t('art.intro')}</p>
-            {t('art.langNote') && <p className="ar-note">{t('art.langNote')}</p>}
+            <div>
+              <h1>{t('art.h1')}</h1>
+              <p>{t('art.intro')}</p>
+              {t('art.langNote') && <p className="ar-note">{t('art.langNote')}</p>}
+            </div>
 
             <div className="ar-search" role="search">
               <Search size={18} aria-hidden="true" />
@@ -99,22 +106,18 @@ export default function ArticlesIndexPage() {
           {browsing && (
             <section className="ar-top">
               <Link to={`/articles/${LEAD.slug}`} className="ar-lead">
-                <ArticleCover slug={LEAD.slug} uploads={uploads} eager />
-                <div>
-                  <span className="ar-tag">{LEAD.category}</span>
-                  <h2>{LEAD.title}</h2>
-                  <p>{LEAD.description}</p>
-                  <small>{meta(LEAD)}</small>
-                </div>
+                <span className="ar-studio"><ArticleCover slug={LEAD.slug} uploads={uploads} eager /></span>
+                {kicker(LEAD)}
+                <h2>{LEAD.title}</h2>
+                <p>{LEAD.description}</p>
               </Link>
               <div className="ar-side">
                 {SIDE.map((a) => (
                   <Link key={a.slug} to={`/articles/${a.slug}`}>
-                    <span className="ar-thumb"><ArticleCover slug={a.slug} uploads={uploads} eager /></span>
+                    <span className="ar-studio"><ArticleCover slug={a.slug} uploads={uploads} eager /></span>
                     <span>
+                      {kicker(a)}
                       <strong>{a.title}</strong>
-                      <small>{meta(a)}</small>
-                      <em>{t('art.read')} <ArrowRight size={13} /></em>
                     </span>
                   </Link>
                 ))}
@@ -122,7 +125,7 @@ export default function ArticlesIndexPage() {
             </section>
           )}
 
-          <section>
+          <section className="ar-list">
             <div className="ar-row">
               <h2>{browsing ? t('art.explore') : t('art.count', { n: matches.length })}</h2>
               {browsing && <p>{t('art.exploreBody')}</p>}
@@ -133,16 +136,10 @@ export default function ArticlesIndexPage() {
             <div className="ar-grid">
               {cards.map((a) => (
                 <Link key={a.slug} to={`/articles/${a.slug}`} className="ar-card">
-                  <span className="ar-shot">
-                    <ArticleCover slug={a.slug} uploads={uploads} />
-                    <span className="ar-tag">{a.category}</span>
-                  </span>
-                  <span className="ar-body">
-                    <strong>{a.title}</strong>
-                    <span>{a.description}</span>
-                    <small>{meta(a)}</small>
-                    <em>{t('art.read')} <ArrowRight size={13} /></em>
-                  </span>
+                  <span className="ar-studio"><ArticleCover slug={a.slug} uploads={uploads} /></span>
+                  {kicker(a)}
+                  <strong>{a.title}</strong>
+                  <span className="ar-desc">{a.description}</span>
                 </Link>
               ))}
             </div>

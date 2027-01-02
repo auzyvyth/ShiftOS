@@ -10,6 +10,9 @@ the chat notes and not checked against code.
 
 ## 2 Jan 2027
 
+- Articles page restyle (owner: "Make it look a little polished, more premium, it looks cheap now"). Same layout and
+  search. Now a white page, one cool grey studio backdrop for every car with the cut-outs scaled to a similar size
+  (`ZOOM` in `config/articleCovers.js`), hairlines instead of boxed cards and shadows, underlined topic tabs. Staging only.
 - Articles page (owner sent two design references: "Mix these designs into 1, then create a page in the console, I
   want to be able to add images"). `/articles` now has search, topic buttons, the newest news as a big card with three
   beside it, and picture cards. The header search icon is hidden there. New console page Marketplace > Article
