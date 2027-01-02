@@ -38,6 +38,7 @@ import ShareMenu from "../components/ShareMenu";
 import ChannelBreakdown from "../components/ChannelBreakdown";
 import { toast } from "sonner";
 import { generateDealSheet } from "../utils/dealSheet";
+import { pageTaps30 } from "../utils/pageTaps";
 import { BANK_RATES, DEFAULT_EIR, defaultEir, loanTotals, RATE_BASIS, calcMonthly, rateLabel } from "../utils/financing";
 import { maskIC } from "../utils/maskIC";
 import { mergePendingTag } from "../utils/pendingTag";
@@ -285,6 +286,8 @@ export default function SalesmanPanel() {
  // stats
  const [myClicks, setMyClicks] = useState(homeSeed.myClicks || 0);
  const [myEnquiries, setMyEnquiries] = useState(homeSeed.myEnquiries || 0);
+ // WhatsApp/call taps from my link that the per-car numbers leave out (utils/pageTaps.js).
+ const [extraTaps, setExtraTaps] = useState(homeSeed.extraTaps || { total: 0, daily: [] });
 
  // commission strip (null = still loading)
  const [commission, setCommission] = useState(homeSeed.commission ?? null);
@@ -801,6 +804,14 @@ export default function SalesmanPanel() {
  });
  }
 
+ if (profileData.slug) {
+ pageTaps30(supabase, profileData.slug, Date.now(), { counted: (r) => myCarIds.includes(r.car_id), days: 3650 }).then((p) => {
+ if (!p) return;
+ setExtraTaps(p);
+ saveHome(user.id, { extraTaps: p });
+ });
+ }
+
  if (myCarIds.length > 0) {
  // Analytics MUST be scoped to THIS salesman's own attribution (their ref-link /
  // mini-page slug), not the car's total. Featuring a dealer car would otherwise
@@ -1309,7 +1320,7 @@ Rules:
  );
  // WA taps per day, aggregated from the RPC's w0..w6 buckets (Enquiries line)
  const enqCounts = Array.from({ length: 7 }, (_, i) =>
- allStats.reduce((s, v) => s + ((v.waDaily && v.waDaily[i]) || 0), 0)
+ allStats.reduce((s, v) => s + ((v.waDaily && v.waDaily[i]) || 0), 0) + (extraTaps.daily?.[i] || 0)
  );
 
  const tickStyle = { color: "rgba(255,255,255,0.25)", font: { size: 10 } };
@@ -1396,7 +1407,7 @@ Rules:
  },
  });
  }
- }, [carStatsMap, leads, activeTab, subTab, chartJsLoaded]);
+ }, [carStatsMap, extraTaps, leads, activeTab, subTab, chartJsLoaded]);
 
  const handleLogout = async () => {
  await supabase.auth.signOut();
@@ -2460,7 +2471,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  return { car, views, waTaps, cvr };
  });
  const perfViews = Object.values(carStatsMap).reduce((s, v) => s + (v.views || 0), 0);
- const perfWA = Object.values(carStatsMap).reduce((s, v) => s + (v.enquiries || 0), 0);
+ const perfWA = Object.values(carStatsMap).reduce((s, v) => s + (v.enquiries || 0), 0) + extraTaps.total;
  const perfCVR = perfViews > 0 ? ((perfWA / perfViews) * 100).toFixed(1) : null;
  const perfName = (car) => [car.year, car.brand, car.model].filter(Boolean).join(" ");
  const cvrColor = (cvr) => (cvr >= 10 ? "#22c55e" : cvr >= 5 ? "#eab308" : "#ef4444");
@@ -2750,7 +2761,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  lineHeight: 1,
  }}
  >
- {myEnquiries}
+ {myEnquiries + extraTaps.total}
  </p>
  <canvas
  id="spark-enquiries"
@@ -6684,11 +6695,11 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
    allStats.reduce((s, v) => s + ((v.daily && v.daily[i]) || 0), 0)
   );
   const waD = Array.from({ length: 7 }, (_, i) =>
-   allStats.reduce((s, v) => s + ((v.waDaily && v.waDaily[i]) || 0), 0)
+   allStats.reduce((s, v) => s + ((v.waDaily && v.waDaily[i]) || 0), 0) + (extraTaps.daily?.[i] || 0)
   );
   const enqD = bucketArr7(enquiries);
   const totalViews = myClicks;
-  const totalWA = myEnquiries;
+  const totalWA = myEnquiries + extraTaps.total;
   const cvr = totalViews > 0 ? ((totalWA / totalViews) * 100).toFixed(1) : "0";
   const cvrNum = Number(cvr);
   const cvrColor = cvrNum >= 10 ? "#4ade80" : cvrNum >= 5 ? "#fbbf24" : "#f87171";

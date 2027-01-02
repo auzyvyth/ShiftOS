@@ -7,6 +7,7 @@ import Turnstile from "../components/Turnstile";
 import { apiUrl } from "../utils/apiUrl";
 import { cdnImg } from "../utils/img";
 import { sellerWaUrl } from "../utils/sellerWhatsApp";
+import { trackEvent } from "../utils/analytics";
 import { linkCopy } from "../components/loans/loanLinkCopy";
 import { cleanLinkAnswers, linkResult, LINK_STEPS } from "../utils/loanLinkSubmit";
 import { DEPOSIT_OPTIONS, YEAR_OPTIONS, isSalaried } from "../utils/loanReadiness";
@@ -160,6 +161,7 @@ export default function LoanCheckLinkPage() {
     if (!href) return null;
     return (
       <a href={href} target="_blank" rel="noopener noreferrer"
+        onClick={() => trackEvent(null, "whatsapp_click", { salesman_slug: sl.slug, metadata: { source: "loan_link" } })}
         style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", marginTop: 22, minHeight: 52, padding: "12px 22px", borderRadius: 14, background: C.red, color: "#fff", fontSize: 16, fontWeight: 700, textDecoration: "none" }}>
         {t.waSeller}
       </a>

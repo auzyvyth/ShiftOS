@@ -7,6 +7,7 @@ import { supabase } from "../supabaseClient";
 import { isSubdomain } from "../hooks/useTenant";
 import { routeForProfile, isSellerRole, ROUTE_PROFILE_COLUMNS } from "../hooks/useRoleRedirect";
 import { useHideOnScroll } from "../hooks/useHideOnScroll";
+import { trackSiteWhatsApp } from "../utils/analytics";
 import { hasHowItWorks } from "../utils/storefrontCopy";
 import { cleanOptions } from "../utils/storefrontLayout";
 
@@ -393,6 +394,7 @@ export default function Header({ look, tenantOverride = null, overHero = false }
 
   const onSub = !!tenantOverride || isSubdomain();
   const headerOpt = (look || cleanOptions(tenantProfile?.storefront_layout)).header;
+  const tapWa = () => { if (onSub) trackSiteWhatsApp(tenantProfile?.id, "site_header"); };
   const showroom = onSub && headerOpt === "showroom";
   const centred = onSub && headerOpt === "centred";
   const bar = showroom ? topBarParts(tenantProfile) : null;
@@ -539,7 +541,7 @@ export default function Header({ look, tenantOverride = null, overHero = false }
                 Logout
               </button>
             )}
-            <a href={waHref} target="_blank" rel="noopener noreferrer" className="hdr-wa">
+            <a href={waHref} target="_blank" rel="noopener noreferrer" className="hdr-wa" onClick={tapWa}>
               <MessageCircle size={14} style={{ flexShrink: 0 }} />
               {t("common.whatsappUs")}
             </a>
@@ -588,7 +590,7 @@ export default function Header({ look, tenantOverride = null, overHero = false }
             </Link>
 
             <div className="hdr-mobile-bottom">
-              <a href={waHref} target="_blank" rel="noopener noreferrer" className="hdr-wa-mobile">
+              <a href={waHref} target="_blank" rel="noopener noreferrer" className="hdr-wa-mobile" onClick={tapWa}>
                 <MessageCircle size={16} style={{ flexShrink: 0 }} />
                 {t("common.whatsappUs")}
               </a>

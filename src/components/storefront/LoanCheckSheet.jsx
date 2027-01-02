@@ -13,6 +13,7 @@ import { isValidMyPhone, normalizePhone, MY_PHONE_ERROR } from "../../lib/phone"
 import { publicClient } from "../../supabaseClient";
 import { withTimeout } from "../../config/marketplaceConfig";
 import { apiUrl } from "../../utils/apiUrl";
+import { trackSiteWhatsApp } from "../../utils/analytics";
 import {
   LOAN_QUESTIONS, LOAN_DEPOSITS, LOAN_YEARS, LOAN_DISCLAIMER, OUTCOME_COPY, FLAG_COPY,
   checkLoanEnquiry, loanResult, toLoanCar, carsThatFit, loanEnquiryWhatsApp,
@@ -108,6 +109,7 @@ export default function LoanCheckSheet({ subdomain, dealerId, siteName, whatsapp
     if (wa) {
       const text = encodeURIComponent(loanEnquiryWhatsApp(car, siteName));
       window.open(`https://wa.me/${wa}?text=${text}`, "_blank", "noopener,noreferrer");
+      trackSiteWhatsApp(dealerId, "site_loan_check", { car_id: car?.id || null });
     }
     fetch(apiUrl("/api/enquiry"), {
       method: "POST",

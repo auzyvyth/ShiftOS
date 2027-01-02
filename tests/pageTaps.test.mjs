@@ -36,3 +36,16 @@ console.error = () => {};
 assert.equal(await pageTaps30(client(() => ({ error: { message: 'x' } })), 'ali-cars', NOW), null);
 console.error = realError;
 console.log('ok - a failed read is null, not zero');
+
+// A seller with no dealer also gets the taps on cars their per-car numbers leave out.
+const mixed = [
+  { id: 1, session_id: 'a', car_id: null, dealer_id: null, created_at: '2026-12-31T01:00:00Z' },
+  { id: 2, session_id: 'a', car_id: 'mine', dealer_id: 'me', created_at: '2026-12-31T01:00:00Z' }, // in the per-car numbers
+  { id: 3, session_id: 'a', car_id: 'stock', dealer_id: 'dealer', created_at: '2026-12-31T01:00:00Z' },
+  { id: 4, session_id: 'a', car_id: 'stock', dealer_id: 'dealer', created_at: '2026-12-31T02:00:00Z' }, // same visit, same car
+];
+asked.length = 0;
+const own = await pageTaps30(client(() => ({ data: mixed })), 'ali-cars', NOW, { counted: (r) => r.dealer_id === 'me' });
+assert.equal(own.total, 2);
+assert.ok(!asked.some(([n]) => n === 'is'), 'car taps are read too');
+console.log('ok - taps on other cars count, own car taps are not counted twice');

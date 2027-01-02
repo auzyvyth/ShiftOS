@@ -13,6 +13,7 @@ import { buildWaUrl } from "../../../hooks/useCTAContext";
 import { loadHeroSlides, firstSlidePhoto } from "../heroSlides";
 import { carPhoto, showcaseCars } from "./heroParts";
 import { accentOf } from "./shared";
+import { trackSiteWhatsApp } from "../../../utils/analytics";
 
 export default function HeroPhoto({ tenant, siteName, carsBase, ctaCtx, featured, loading }) {
   // undefined = still reading the slides: show the dark band, never the car photo first and
@@ -70,7 +71,7 @@ export default function HeroPhoto({ tenant, siteName, carsBase, ctaCtx, featured
         <h1 className="hph-title">{title}</h1>
         <div className="hph-btns">
           {waHref && (
-            <a href={waHref} target="_blank" rel="noopener noreferrer" className="hph-btn hph-wa">
+            <a href={waHref} target="_blank" rel="noopener noreferrer" className="hph-btn hph-wa" onClick={() => trackSiteWhatsApp(tenant?.id, "site_hero")}>
               <MessageCircle size={17} /> WhatsApp us
             </a>
           )}

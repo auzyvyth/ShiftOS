@@ -10,6 +10,14 @@ the chat notes and not checked against code.
 
 ## 2 Jan 2027
 
+- WhatsApp taps, counted and shown (owner: every tap recorded and displayed for the dealer and each seller plan).
+  Now counted: the WhatsApp buttons on a dealer's own website (header, footer, contact panel, photo hero, dealer
+  strip, team cards, loan check and trade-in pop-ups), the loan link's last screen, and deal pages whose link is
+  made from now on. A team salesman's tap that names no car now stays under their name. Totals fixed: the dealer
+  dashboard's WhatsApp and call totals (website taps were missing; now the 30 days the card says), free and Premium
+  sellers (taps on stock that is not theirs), the team salesman panel (taps with no car). Still not counted: the
+  loan status page (needs a database change), deal links made earlier, buyers who reject analytics. No migration,
+  no edge function. Not checked with live numbers: staging and signed-in sellers are never counted. Staging only.
 - WhatsApp links in the installed app (owner, on their phone: a WhatsApp tap opened a web page first, and its "open
   app" button went to the WhatsApp download page). Installed on a phone, links now go straight into WhatsApp. Browser
   tabs and computers are unchanged. Tested with a headless browser acting as a phone, not yet on a real phone.

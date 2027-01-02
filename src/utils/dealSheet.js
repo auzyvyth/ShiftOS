@@ -89,6 +89,8 @@ export async function generateDealSheet({ lead, car, dealer, salesman = null, ad
       whatsapp: salesman.whatsapp_number || null,
     } : null,
     buyer_name: lead.buyer_name || null,
+    // Who a WhatsApp tap on the deal page counts for (DealPage.jsx).
+    track: { dealer_id: lead.dealer_id || null, slug: salesman?.slug || null, car_id: car.id || lead.car_listing_id || null },
     note: note || null,
     addons: addonsList,
     financing_calc: computeFinancing(carPrice, {

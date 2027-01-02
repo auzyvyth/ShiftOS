@@ -12,6 +12,7 @@ import { supabase } from "../../../supabaseClient";
 import { buildWaUrl } from "../../../hooks/useCTAContext";
 import { storefrontCta } from "../../../utils/storefrontCopy";
 import { FadeIn } from "./ui";
+import { trackSiteWhatsApp } from "../../../utils/analytics";
 import { wrap, accentOf } from "./shared";
 
 // The dealer's OWN WhatsApp (their storefront, CDP-3's one exception) and the enquiry row a tap leaves.
@@ -103,7 +104,7 @@ export default function ContactPanel({ tenant, siteName, carsBase, ctaCtx, onTra
               <p className="cp-eb">{t("sf.contact.eyebrow")}</p>
               <h2 className="cp-t">{cta.title}</h2>
               <p className="cp-s">{cta.subtitle}</p>
-              <a className="cp-wa" href={waHref} target="_blank" rel="noopener noreferrer" onClick={() => logHomeEnquiry(tenant)}>
+              <a className="cp-wa" href={waHref} target="_blank" rel="noopener noreferrer" onClick={() => { logHomeEnquiry(tenant); trackSiteWhatsApp(tenant?.id, "site_contact"); }}>
                 <MessageCircle size={20} /> {cta.secondary_label}
               </a>
               <div className="cp-links">

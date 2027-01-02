@@ -342,6 +342,7 @@ const HomePage = () => {
         <Suspense fallback={null}>
           <TradeInSheet
             subdomain={tenant?.subdomain}
+            dealerId={tenant?.id}
             siteName={tenant?.site_name || tenant?.dealership}
             whatsappNumber={tenant?.whatsapp_number}
             onClose={() => setTradeInOpen(false)}

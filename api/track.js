@@ -15,7 +15,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { applyCors } from '../lib/cors.js';
-import { cleanEvent, slugAllowed } from '../lib/analyticsEvent.js';
+import { cleanEvent, slugAllowed, withSellerDealer } from '../lib/analyticsEvent.js';
 import { isBotUA, deviceClass, machineLanding, machineRow } from '../lib/visitorClass.js';
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://lemdkdizdlcirhbzqlos.supabase.co';
@@ -28,7 +28,7 @@ export default async function handler(req, res) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = null; } }
-  const row = cleanEvent(body);
+  let row = cleanEvent(body);
   // TRACK-REAL: machines (crawlers that render pages, link previews, speed tests,
   // headless browsers) are not visitors. A machine's LANDING is kept as ONE bare
   // 'machine' row (path only: no car, seller, referrer or metadata), so the console
@@ -73,6 +73,7 @@ export default async function handler(req, res) {
     if (row.salesman_slug) {
       const { data: seller } = await db.from('profiles')
         .select('role, dealer_id').eq('slug', row.salesman_slug).maybeSingle();
+      row = withSellerDealer(row, seller);
       if (!slugAllowed(seller, row.dealer_id)) row.salesman_slug = null;
     }
 

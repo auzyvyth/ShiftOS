@@ -197,8 +197,9 @@ export default function PerformanceTab({ dealerId, listings = [] }) {
   // ── Derived: engagement chart + salesman leaderboard ────────────────────────
   const engTotals = useMemo(() => ({
     clicks:   carStats.reduce((s, r) => s + (Number(r.views) || 0), 0),
-    whatsapp: carStats.reduce((s, r) => s + (Number(r.whatsapp) || 0), 0),
-    calls:    carStats.reduce((s, r) => s + (Number(r.calls) || 0), 0),
+    // Every tap, also the website's own buttons that are not about one car (the per-car rows miss them).
+    whatsapp: daily.reduce((s, r) => s + (Number(r.whatsapp) || 0), 0),
+    calls:    daily.reduce((s, r) => s + (Number(r.calls) || 0), 0),
     bookings: daily.reduce((s, r) => s + (Number(r.bookings) || 0), 0),
     visits:   daily.reduce((s, r) => s + (Number(r.visits) || 0), 0),
   }), [carStats, daily]);

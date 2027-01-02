@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { checkTradeIn, tradeInWhatsApp } from "../../utils/tradeIn";
 import { BRAND_OPTIONS, YEARS } from "../../config/marketplaceConfig";
 import { apiUrl } from "../../utils/apiUrl";
+import { trackSiteWhatsApp } from "../../utils/analytics";
 import Select from '../popups/Select';
 import SuggestInput from '../popups/SuggestInput';
 
@@ -28,7 +29,7 @@ const field = {
 };
 const label = { display: "block", fontSize: 12, color: C.muted, margin: "0 0 6px", fontWeight: 600 };
 
-export default function TradeInSheet({ subdomain, siteName, whatsappNumber, onClose }) {
+export default function TradeInSheet({ subdomain, dealerId, siteName, whatsappNumber, onClose }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language === "en" ? "en" : "ms";
   const [form, setForm] = useState({ brand: "", model: "", year: "", mileage: "", name: "", phone: "" });
@@ -61,6 +62,7 @@ export default function TradeInSheet({ subdomain, siteName, whatsappNumber, onCl
     if (wa) {
       const text = encodeURIComponent(tradeInWhatsApp(trade.car, siteName, lang));
       window.open(`https://wa.me/${wa}?text=${text}`, "_blank", "noopener,noreferrer");
+      trackSiteWhatsApp(dealerId, "site_trade_in");
     }
     fetch(apiUrl("/api/enquiry"), {
       method: "POST",

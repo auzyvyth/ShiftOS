@@ -4,6 +4,7 @@
 // Hidden when nobody qualifies.
 import { MessageCircle } from "lucide-react";
 import { sellerWaUrl } from "../../../utils/sellerWhatsApp";
+import { trackSiteWhatsApp } from "../../../utils/analytics";
 import { cdnImg } from "../../../utils/img";
 import { useStorefrontExtras } from "./extrasParts";
 import { FadeIn } from "./ui";
@@ -55,7 +56,7 @@ export default function Team({ tenant, siteName }) {
                 <div className="tm-b">
                   <p className="tm-n">{m.name}</p>
                   <p className="tm-t">{m.title || "Sales advisor"}</p>
-                  {wa && <a className="tm-wa" href={wa} rel="nofollow"><MessageCircle size={15} /> WhatsApp</a>}
+                  {wa && <a className="tm-wa" href={wa} rel="nofollow" onClick={() => trackSiteWhatsApp(tenant?.id, "site_team", { salesman_slug: m.slug })}><MessageCircle size={15} /> WhatsApp</a>}
                 </div>
               </div>
             );

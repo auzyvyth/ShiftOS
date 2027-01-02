@@ -1805,7 +1805,7 @@ export default function SalesmanLite() {
           // day-over-day (the 67 -> 65 bug). A slug-scoped all-time count only grows.
           if (profileData.slug) {
             // Taps with no car (the seller page's own buttons): the per-car rows above miss them.
-            const pageTapsReq = pageTaps30(supabase, profileData.slug).then((p) => {
+            const pageTapsReq = pageTaps30(supabase, profileData.slug, Date.now(), { counted: (r) => r.dealer_id === uid }).then((p) => {
               if (p) setMinipageStats((prev) => ({ ...prev, pageTaps: p }));
             });
 

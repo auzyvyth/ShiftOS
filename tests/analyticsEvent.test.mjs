@@ -113,3 +113,20 @@ t('the /for-salesmen WhatsApp tap is accepted, and the CHECK lists every type th
   const sql = readFileSync(new URL('../supabase/migrations/20270123a_usage_metrics.sql', import.meta.url), 'utf8');
   for (const type of EVENT_TYPES) assert.ok(sql.includes(`'${type}'`), `${type} is missing from the CHECK`);
 });
+
+// A team salesman's tap with no car and no dealer still belongs to somebody.
+import { withSellerDealer } from '../lib/analyticsEvent.js';
+t('a team salesman tap with no car gets their dealer; other events and sellers do not change', () => {
+  const tap = cleanEvent({ event_type: 'whatsapp_click', session_id: SID, salesman_slug: 'ali' });
+  const team = { role: 'salesman', dealer_id: 'dealer-1' };
+  const filled = withSellerDealer(tap, team);
+  assert.equal(filled.dealer_id, 'dealer-1');
+  assert.equal(slugAllowed(team, filled.dealer_id), true);
+  assert.equal(withSellerDealer(tap, { role: 'salesman', dealer_id: null }), tap);
+  assert.equal(withSellerDealer(tap, null), tap);
+  assert.equal(withSellerDealer({ ...tap, dealer_id: 'other' }, team).dealer_id, 'other');
+  assert.equal(withSellerDealer({ ...tap, car_id: CAR }, team).dealer_id, tap.dealer_id);
+  const view = cleanEvent({ event_type: 'page_view', session_id: SID, salesman_slug: 'ali' });
+  assert.equal(withSellerDealer(view, team), view);
+});
+console.log(`TAP-SELLER: ${n} checks so far ok`);

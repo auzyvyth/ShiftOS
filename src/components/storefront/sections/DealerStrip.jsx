@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { MapPin, ArrowRight, MessageCircle } from "lucide-react";
 import { buildWaUrl } from "../../../hooks/useCTAContext";
 import { wrap, primaryBtn, waBtn } from "./shared";
+import { trackSiteWhatsApp } from "../../../utils/analytics";
 
 // Stock, sold count, town and the two quick buttons, right under the hero.
 export default function DealerStrip({ tenant, siteName, carsBase, ctaCtx, stock, soldDisplay }) {
@@ -64,6 +65,7 @@ export default function DealerStrip({ tenant, siteName, carsBase, ctaCtx, stock,
                 }
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackSiteWhatsApp(tenant?.id, "site_strip")}
                 className="wa-btn-hp"
                 style={{ ...waBtn, padding: "11px 22px" }}
               >

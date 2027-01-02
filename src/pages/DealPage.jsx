@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
+import { trackEvent } from '../utils/analytics';
 import { rateLabel } from '../utils/financing';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n/config';
@@ -73,6 +74,15 @@ export default function DealPage() {
   }, [token]);
 
   const handlePrint = () => window.print();
+  // `deal.track` is written into the snapshot when the link is made; older links have none and are not counted.
+  const tapWa = () => {
+    const tr = deal?.track;
+    if (!tr?.dealer_id) return;
+    trackEvent(null, 'whatsapp_click', {
+      dealer_id: tr.dealer_id, car_id: tr.car_id || null, salesman_slug: tr.slug || null,
+      metadata: { source: 'deal_sheet' },
+    });
+  };
   const handleCopy = () => {
     navigator.clipboard.writeText(window.location.href);
     setCopied(true);
@@ -154,6 +164,7 @@ export default function DealPage() {
                 href={`https://wa.me/${contactWhatsapp.replace(/\D/g, '')}?text=${waMessage}`}
                 target="_blank"
                 rel="noreferrer"
+                onClick={tapWa}
                 className="no-print dl-nowrap"
                 style={{ background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.25)', borderRadius: 10, padding: '8px 14px', color: 'white', fontSize: 12, fontWeight: 600, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 6 }}
               >
@@ -349,6 +360,7 @@ export default function DealPage() {
                   href={`https://wa.me/${contactWhatsapp.replace(/\D/g, '')}?text=${waMessage}`}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={tapWa}
                   style={{ display: 'inline-flex', alignItems: 'center', gap: 9, padding: '13px 28px', borderRadius: 12, background: '#16a34a', color: 'white', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}
                 >
                   {WA_ICON}

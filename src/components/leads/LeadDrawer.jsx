@@ -499,7 +499,7 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
       const { data: { user: currentUser } } = await supabase.auth.getUser();
       const [dealerRes, salesmanRes] = await Promise.all([
         supabase.from('profiles').select('site_name, brand_color, whatsapp_number, site_logo_url, deal_disclaimer').eq('id', lead.dealer_id).maybeSingle(),
-        currentUser ? supabase.from('profiles').select('full_name, whatsapp_number').eq('id', currentUser.id).maybeSingle() : Promise.resolve({ data: null }),
+        currentUser ? supabase.from('profiles').select('full_name, whatsapp_number, slug').eq('id', currentUser.id).maybeSingle() : Promise.resolve({ data: null }),
       ]);
       const dealerProfile  = dealerRes.data;
       const salesmanProfile = salesmanRes.data;
@@ -527,6 +527,8 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
 
       const snapshot = {
         buyer_name: lead.buyer_name || null,
+        // Who a WhatsApp tap on the deal page counts for (DealPage.jsx).
+        track: { dealer_id: lead.dealer_id, slug: salesmanProfile?.slug || null, car_id: car.id },
         salesman: salesmanProfile ? {
           name:     salesmanProfile.full_name || null,
           whatsapp: salesmanProfile.whatsapp_number || null,

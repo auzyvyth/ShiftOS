@@ -1971,7 +1971,7 @@ export default function SalesmanPremium() {
  if (n !== null) setMinipageStats((prev) => ({ ...prev, visits30: n }));
  });
  // Taps with no car (the seller page's own buttons): the per-car rows miss them.
- const pageTapsReq = pageTaps30(supabase, profileData.slug).then((p) => {
+ const pageTapsReq = pageTaps30(supabase, profileData.slug, Date.now(), linkedRef.current ? {} : { counted: (r) => r.dealer_id === uid }).then((p) => {
  if (p) setMinipageStats((prev) => ({ ...prev, pageTaps: p }));
  });
  Promise.allSettled([mpStatsReq, mpDailyReq, mpVisitsReq, pageTapsReq]).then(trafficDone);

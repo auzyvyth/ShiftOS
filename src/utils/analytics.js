@@ -84,6 +84,15 @@ export async function trackEvent(_supabase, eventType, payload = {}) {
 }
 
 /**
+ * A WhatsApp button on a dealer's own website. Counts for the dealer, and for the salesman whose
+ * link (?ref=) brought the visit. `extra` may name the car or the salesman tapped.
+ */
+export function trackSiteWhatsApp(dealerId, source, extra = {}) {
+  if (!dealerId) return;
+  trackEvent(null, "whatsapp_click", { dealer_id: dealerId, ...extra, metadata: { source } });
+}
+
+/**
  * TRACK-REAL 2 (2026-12-02): one `engaged` event per visit once the site has
  * been ON SCREEN for 10 seconds in total (Google Analytics' engaged-session
  * rule). Time-on-page used to arrive only with `page_exit` on `beforeunload`,
