@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { NEW_CAR_BRANDS, MAX_SELLER_BRANDS, addCardsArgs } from '../utils/newCars';
 import { applyStartLook } from '../lib/startLook';
 import LeadAlertsStep from '../components/onboarding/LeadAlertsStep';
+import PageLiveStep from '../components/onboarding/PageLiveStep';
 import { loadStarterModels } from '../utils/seedBrandCards';
 import { useStarterModels } from '../components/newcar/StarterModelPicker';
 import { SELLS_OPTIONS, sellsFromDb, sellsToDb, toggleSells } from '../utils/sellsHow';
@@ -158,6 +159,7 @@ export default function SalesmanOnboarding() {
 
   const [step, setStep] = useState(0);
   const [alertsStep, setAlertsStep] = useState(false);
+  const [shareStep, setShareStep] = useState(false);
   const [showPlans, setShowPlans] = useState(false);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
@@ -656,9 +658,10 @@ export default function SalesmanOnboarding() {
       sessionStorage.removeItem('ob_plan_slug');
       sessionStorage.removeItem('ob_account_type');
       clearDraft(userId);
-      // PUSH-ONBOARD: the account is saved; lead alerts are the last screen
+      // The account is saved. SIGNUP-SHARE: first their own page with a share button
+      // (PageLiveStep), then PUSH-ONBOARD: lead alerts are the last screen
       // (LeadAlertsStep), and only then ACTIVATED + the panel.
-      setAlertsStep(true);
+      setShareStep(true);
     } catch (e) {
       // Someone took the handle between the check and this save: back to the
       // handle step with a plain message, never the raw constraint name.
@@ -734,6 +737,10 @@ export default function SalesmanOnboarding() {
         </div>
       </div>
     </>
+  );
+
+  if (shareStep) return (
+    <PageLiveStep userId={userId} slug={form.slug} onDone={() => { setShareStep(false); setAlertsStep(true); }} />
   );
 
   if (alertsStep && !done) return (

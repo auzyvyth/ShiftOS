@@ -6058,6 +6058,15 @@
     "welcomeBack": "Selamat kembali",
     "whichBrand": "Jenama apa yang anda jual?",
     "brandMany": "Anda boleh memilih sehingga {{max}} jenama. Nama anda dipaparkan pada setiap halaman kereta baharu bagi jenama yang dipilih.",
+    "liveContinue": "Seterusnya",
+    "liveCopied": "Link disalin",
+    "liveCopy": "Salin link untuk bio TikTok",
+    "liveEyebrow": "Page dah live",
+    "liveShare": "Kongsi page",
+    "liveShareAgain": "Kongsi lagi",
+    "liveSub": "Letak link di bio TikTok atau WhatsApp Status. Pembeli boleh terus WhatsApp dari page ini.",
+    "liveSubNoCars": "Belum ada kereta lagi. Tambah kereta pertama nanti, terus naik di sini.",
+    "liveTitle": "Inilah yang pembeli nampak",
     "maxBrands": "Had maksimum ialah {{max}} jenama."
   },
   "formErrors": {

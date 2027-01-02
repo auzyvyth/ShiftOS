@@ -6049,6 +6049,15 @@
     "welcomeBack": "Welcome back",
     "whichBrand": "Which brand do you sell?",
     "brandMany": "You can pick up to {{max}} brands. Your name shows on every new-car page of the brands you pick.",
+    "liveContinue": "Continue",
+    "liveCopied": "Link copied",
+    "liveCopy": "Copy link for TikTok bio",
+    "liveEyebrow": "Your page is live",
+    "liveShare": "Share my page",
+    "liveShareAgain": "Share again",
+    "liveSub": "Put the link in your TikTok bio or on WhatsApp Status. Buyers can message you from the page.",
+    "liveSubNoCars": "No cars on it yet. Add your first car next and it shows here.",
+    "liveTitle": "This is what buyers see",
     "maxBrands": "The most is {{max}} brands."
   },
   "formErrors": {

@@ -10,6 +10,10 @@ the chat notes and not checked against code.
 
 ## 2 Jan 2027
 
+- Sign-up now ends on the seller's own page (owner): after "Create my page", Spark and Drive sellers see their real
+  page in a phone frame with Share my page and Copy link for TikTok bio, then the required alerts screen as before.
+  With no car on the page yet, Continue is the main button. Malay and English. No database change. Checked by parsing
+  the files only, not seen on screen. Staging only.
 - Live calculator, Monthly budget button on the car (owner, from a viewer asking for a set monthly figure): type the
   monthly, see the deposit needed for each loan length, tap one to put it on the car. Both looks, phone and computer,
   Malay and English. Premium only. Replaces the box that used to sit in the Live settings until 30 Dec. Staging only.
