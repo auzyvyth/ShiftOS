@@ -381,7 +381,9 @@ export default function SalesmanProfilePage() {
     } catch { showCopyText(t('ap.copyLink'), url); }
   };
   // A repeat visit paints from the device copy at once and refreshes behind it.
-  const [seed] = useState(() => readAgentCache(slug));
+  // Never in the Settings preview: the device copy holds the LAST look, so a seller who had just tapped
+  // Dark saw the old light page first and thought it had switched back.
+  const [seed] = useState(() => (heroPreviewMode ? null : readAgentCache(slug)));
   const [profile, setProfile] = useState(seed?.profile || null);
   const [dealer, setDealer] = useState(seed?.dealer || null);
   const [listings, setListings] = useState(seed?.listings || []);
@@ -516,7 +518,7 @@ export default function SalesmanProfilePage() {
 
     // Moving from one agent's page to another: show the new agent's device
     // copy (or the loader), never the previous agent.
-    const c = readAgentCache(slug);
+    const c = heroPreviewMode ? null : readAgentCache(slug);
     if (c && c.profile?.slug !== profile?.slug) {
       setProfile(c.profile); setDealer(c.dealer); setListings(c.listings); setSoldCount(c.soldCount); setLoading(false);
       setReviewSummary(c.reviews || null);

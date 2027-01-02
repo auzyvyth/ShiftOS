@@ -18,6 +18,12 @@ the chat notes and not checked against code.
   sellers (taps on stock that is not theirs), the team salesman panel (taps with no car). Still not counted: the
   loan status page (needs a database change), deal links made earlier, buyers who reject analytics. No migration,
   no edge function. Not checked with live numbers: staging and signed-in sellers are never counted. Staging only.
+- Seller settings (owner: could not press save, Dark seemed to switch back, colour and photo errors said
+  nothing useful, long scroll). Public Profile is now six tabs, built only when opened, each ending with a Next
+  button; the page preview is dropped while its tab is hidden. The bottom save button is no longer greyed out: it
+  says all is saved, or names what is not. Failed saves say why (page sections, colour, photos, logo, hours, name,
+  delivery photo, and the same photo and profile errors on Spark). The preview no longer draws the old look first.
+  No migration, no edge function. Signed-in screens not yet seen in a browser. Staging only.
 - WhatsApp links in the installed app (owner, on their phone: a WhatsApp tap opened a web page first, and its "open
   app" button went to the WhatsApp download page). Installed on a phone, links now go straight into WhatsApp. Browser
   tabs and computers are unchanged. Tested with a headless browser acting as a phone, not yet on a real phone.

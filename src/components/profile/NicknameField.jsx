@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '../../supabaseClient';
 import { premiumDark as PD } from '../../theme/tokens';
 import { cleanNickname, nicknameProblem, nicknameErrorCode, NICK_WORDS, NICK_MAX } from '../../utils/nickname';
+import { saveReason } from '../../utils/saveReason';
 
 const lbl = { display: 'block', fontSize: 12.5, fontWeight: 600, color: PD.textSec, marginBottom: 6 };
 
@@ -52,7 +53,7 @@ export default function NicknameField({ userId, value, savedValue = '', onChange
       else { setState('idle'); setProblem(code && code !== 'taken' ? code : null); }
       setNote(code ? '' : (error.code === '42703' || /nickname/.test(error.message || '')
         ? t('nickname.notReady', { defaultValue: 'This is not switched on yet. Try again tomorrow.' })
-        : t('nickname.saveFailed', { defaultValue: 'Could not save. Try again.' })));
+        : `${t('nickname.saveFailed', { defaultValue: 'Could not save. Try again.' })} ${saveReason(error, t)}`));
       return;
     }
     if (!data || !data.length) { setState('idle'); setNote(t('nickname.saveFailed', { defaultValue: 'Could not save. Try again.' })); return; }
@@ -81,7 +82,7 @@ export default function NicknameField({ userId, value, savedValue = '', onChange
         </div>
         <button type="button" onClick={save} disabled={!canSave} className="lk-red"
           style={{ flex: '0 0 auto', padding: '0 18px', minHeight: 44, borderRadius: PD.radius.row, border: 'none', color: PD.onAccent, fontSize: 14, fontWeight: 700, cursor: canSave ? 'pointer' : 'not-allowed', opacity: canSave ? 1 : 0.4, fontFamily: 'inherit' }}>
-          {state === 'saving' ? t('nickname.saving', { defaultValue: 'Saving...' }) : t('nickname.save', { defaultValue: 'Save' })}
+          {state === 'saving' ? t('nickname.saving', { defaultValue: 'Saving...' }) : !changed && clean ? t('nickname.savedShort', { defaultValue: 'Saved' }) : t('nickname.save', { defaultValue: 'Save' })}
         </button>
       </div>
       <p role="status" style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.5, color: status?.color || PD.textMuted }}>

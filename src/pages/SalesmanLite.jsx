@@ -18,6 +18,7 @@ import { createPortal } from "react-dom";
 import { Helmet } from "react-helmet";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
+import { saveReason } from "../utils/saveReason";
 import ReferralCard from "../components/referral/ReferralCard";
 import MyNewModels from "../components/newcar/MyNewModels";
 import PremiumUpgradeCard from "../components/premium/PremiumUpgradeCard";
@@ -4956,7 +4957,7 @@ export default function SalesmanLite() {
         .from("avatars")
         .upload(path, compressed, { upsert: true, contentType: "image/jpeg" });
       if (upErr) {
-        toast.error(t("salesmanLite.toast.uploadFailed", { msg: upErr.message }));
+        toast.error(t("salesmanLite.toast.uploadFailed", { msg: saveReason(upErr, t) }));
         setAvatarUploading(false);
         return;
       }
@@ -4972,7 +4973,7 @@ export default function SalesmanLite() {
       setAvatarUploading(false);
       if (avatarProfileErr) {
         console.error("handleAvatarUpload profile update:", avatarProfileErr);
-        toast.error(t("salesmanLite.toast.photoSaveFailed"));
+        toast.error(t("salesmanLite.toast.photoSaveFailed", { why: saveReason(avatarProfileErr, t) }));
         return;
       }
       setAvatarUrl(bustedUrl);
@@ -4993,7 +4994,7 @@ export default function SalesmanLite() {
         .from("avatars")
         .upload(path, compressed, { upsert: true, contentType: "image/jpeg" });
       if (upErr) {
-        toast.error(t("salesmanLite.toast.uploadFailed", { msg: upErr.message }));
+        toast.error(t("salesmanLite.toast.uploadFailed", { msg: saveReason(upErr, t) }));
         setCoverUploading(false);
         return;
       }
@@ -5006,7 +5007,7 @@ export default function SalesmanLite() {
       setCoverUploading(false);
       if (coverProfileErr) {
         console.error("handleCoverUpload profile update:", coverProfileErr);
-        toast.error(t("salesmanLite.toast.photoSaveFailed"));
+        toast.error(t("salesmanLite.toast.photoSaveFailed", { why: saveReason(coverProfileErr, t) }));
         return;
       }
       setCoverUrl(bustedUrl);
@@ -5086,7 +5087,7 @@ export default function SalesmanLite() {
       setSettingsSaving(false);
       if (saveProfileErr) {
         console.error("handleSave:", saveProfileErr);
-        toast.error(t("salesmanLite.toast.profileSaveFailed"));
+        toast.error(t("salesmanLite.toast.profileSaveFailed", { why: saveReason(saveProfileErr, t) }));
         return;
       }
       setProfile((p) => ({

@@ -1028,10 +1028,10 @@
       "appointmentRescheduled": "Appointment dijadual semula!",
       "selectImageFile": "Sila pilih fail imej",
       "uploadFailed": "Muat naik gagal: {{msg}}",
-      "photoSaveFailed": "Foto dimuat naik tapi tak dapat disimpan ke profil anda — cuba lagi.",
+      "photoSaveFailed": "Foto dimuat naik tapi tak dapat disimpan ke profil anda. {{why}}",
       "profilePhotoUpdated": "Foto profil dikemas kini",
       "coverPhotoUpdated": "Foto kulit dikemas kini",
-      "profileSaveFailed": "Tak dapat simpan profil anda. Semak sambungan anda dan cuba lagi.",
+      "profileSaveFailed": "Profil anda tak dapat disimpan. {{why}}",
       "profileUpdated": "Profil dikemas kini",
       "messageLogFailed": "Gagal log mesej",
       "waSent": "WA dihantar!",
@@ -1291,7 +1291,7 @@
       "languageSubtext": "Pilih bahasa yang digunakan di seluruh panel anda.",
       "selectImage": "Sila pilih fail gambar",
       "uploadFailed": "Upload gagal: {{msg}}",
-      "photoNotSaved": "Foto dah diupload tapi tak dapat disimpan ke profil — cuba lagi.",
+      "photoNotSaved": "Foto dah diupload tapi tak dapat disimpan ke profil. {{why}}",
       "photoUpdated": "Foto profil dikemas kini",
       "coverUpdated": "Foto cover dikemas kini",
       "saveFailed": "Tak dapat simpan profil - {{msg}}",
@@ -1378,7 +1378,8 @@
         "previewOther": "Tak dipilih",
         "previewMonth": "/ bulan",
         "previewAsk": "Tanya saya",
-        "previewLink": "Lagi tentang saya"
+        "previewLink": "Lagi tentang saya",
+        "notSaved": "Warna page anda tak disimpan. {{why}}"
       },
       "about": {
         "title": "Tentang saya (di bawah kereta anda)",
@@ -3393,7 +3394,8 @@
     "saved": "Disimpan. Ia dipaparkan di halaman anda dan di Google.",
     "removed": "Dibuang.",
     "saveFailed": "Tidak dapat simpan. Cuba lagi.",
-    "notReady": "Ini belum dihidupkan. Cuba lagi esok."
+    "notReady": "Ini belum dihidupkan. Cuba lagi esok.",
+    "savedShort": "Disimpan"
   },
   "carPicker": {
     "search": "Cari kereta anda",
@@ -3705,7 +3707,10 @@
       "hint": "Terang atau gelap, warna anda, gaya page dan bahagian atas page, semuanya di satu tempat.",
       "theme": "Terang atau gelap",
       "saved": "Disimpan. Page anda kini begini."
-    }
+    },
+    "changeNotSaved": "Perubahan itu tak disimpan",
+    "allSaved": "Semua di sini dah disimpan. Susunan dan butang on/off disimpan terus bila anda tekan.",
+    "notSavedYet": "Belum disimpan: {{what}}."
   },
   "avatarCrop": {
     "title": "Laraskan gambar anda",
@@ -5811,7 +5816,14 @@
     "deleting": "Memadam...",
     "delete": "Padam",
     "photosYourPageShowsThe": "gambar. Page anda menunjukkan 24 terbaru.",
-    "deleteThePhoto": "Padam gambar {{name}}"
+    "deleteThePhoto": "Padam gambar {{name}}",
+    "full": "Gambar dah cukup maksimum untuk satu page. Padam satu untuk tambah yang baru.",
+    "stillNeeded": "Masih perlu: {{what}}.",
+    "needPhoto": "gambar",
+    "needCar": "nama kereta",
+    "needMonth": "bulan",
+    "needAgreed": "tanda yang pembeli setuju",
+    "needCaption": "kapsyen yang dibetulkan"
   },
   "payBox": {
     "premiumPaymentQr": "QR bayaran Drive",
@@ -9469,7 +9481,8 @@
       "title": "Bahagian halaman",
       "sub": "Di bawah bahagian atas halaman anda"
     },
-    "reconHidden": "Gaya Recon tidak memaparkan Pilih model, Penghantaran, Cara membeli atau Tempah lawatan, jadi ia disembunyikan di sini."
+    "reconHidden": "Gaya Recon tidak memaparkan Pilih model, Penghantaran, Cara membeli atau Tempah lawatan, jadi ia disembunyikan di sini.",
+    "loading": "Memuatkan..."
   },
   "advs": {
     "title": "Tanya harga: {{car}}",
@@ -9484,5 +9497,10 @@
     "rebateUpTo": "rebat sehingga",
     "giftsOnly": "Hadiah sahaja",
     "noOffer": "Belum ada tawaran"
+  },
+  "saveReason": {
+    "offline": "Tiada sambungan ke server kami. Semak internet anda dan tekan sekali lagi.",
+    "signedOut": "Log masuk anda dah tamat. Log masuk semula, kemudian cuba lagi.",
+    "notAllowed": "Akaun anda tak dibenarkan ubah ini. Log masuk semula, kalau masih sama, hubungi kami."
   }
 }

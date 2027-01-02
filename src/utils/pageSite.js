@@ -414,7 +414,11 @@ export function siteErrorText(err) {
   if (/set_my_page_site|does not exist|PGRST202/.test(m)) return 'Saving your page is not available yet. Try again later.';
   if (/page_site_invalid/.test(m)) return 'Something in your page is not valid. Check the dates and numbers.';
   if (/not_a_seller|not_premium|not_signed_in/.test(m)) return 'Sign in again and retry. These sections are for Drive pages.';
-  return "Couldn't save. Check your connection and try again.";
+  if (!m || /failed to fetch|networkerror|load failed|network request failed|timed? ?out|aborted/i.test(m)) {
+    return "Couldn't reach our server. Check your connection and try again.";
+  }
+  if (/jwt|refresh token/i.test(m)) return 'Your sign-in ran out. Sign in again and retry.';
+  return `Couldn't save: ${m}`;
 }
 
 // Lay sections out in rows: a full section is a row of its own, half sections go two to a

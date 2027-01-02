@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { saveReason } from "../utils/saveReason";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../supabaseClient";
 import { Clock, Check } from "lucide-react";
@@ -82,7 +83,7 @@ export default function AvailabilityEditor({ ownerId, dealerId, dark = false, th
       { onConflict: "owner_id" },
     );
     setSaving(false);
-    if (error) { toast.error(t("availability.saveError")); console.error("[AvailabilityEditor]", error.message); return; }
+    if (error) { toast.error(t("availability.saveError"), { description: saveReason(error, t) }); console.error("[AvailabilityEditor]", error.message); return; }
     toast.success(t("availability.saved"));
   };
 
