@@ -1365,7 +1365,8 @@ export default function SalesmanProfilePage() {
       sellerKind={sellerKind} isVerified={isVerified} soldCount={soldCount} forSale={counted.cars.length} models={counted.models.length} total={(lockedBrand ? shownListings : listings).length}
       reviews={hasReviews ? reviewSummary : null} replyLabel={replyLabel} place={tidyPlace(locationCity, locationState)}
       socials={socials} socialIcons={SOCIAL_ICONS}
-      types={bodyTypes} pickedType={pickedBody}
+      /* The tabs only filter the car list (#ap-cars). With that section switched off they did nothing, so hide them. */
+      types={site.off.includes('cars') ? [] : bodyTypes} pickedType={pickedBody}
       onPickType={(t) => { setBodyTab(t); requestAnimationFrame(() => document.getElementById('ap-cars')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }}
       shareCopied={shareCopied} onShare={sharePage}
     />
