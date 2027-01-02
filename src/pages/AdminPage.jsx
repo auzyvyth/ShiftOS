@@ -38,6 +38,7 @@ import BuyerPostReports from "../components/platform/BuyerPostReports";
 import ProspectsTab from "../components/platform/ProspectsTab";
 import PopupsTab from "../components/platform/PopupsTab";
 import HeroSlidesCard from "../components/platform/HeroSlidesCard";
+import ArticleImagesTab from "../components/platform/ArticleImagesTab";
 import FestiveTicksCard from "../components/platform/FestiveTicksCard";
 import SellerSurveysTab from "../components/platform/SellerSurveysTab";
 import SensusDemosTab from "../components/platform/SensusDemosTab";
@@ -274,7 +275,7 @@ function BillingTab({ dealers, salesmen, dealerStats }) {
 const TAB_SECTION = {
   home: "work", review: "work", social: "work", reports: "work",
   accounts: "people", waitlist: "people", prospects: "people", sensus: "people",
-  overview: "marketplace", marketplace: "marketplace", popups: "marketplace", surveys: "marketplace",
+  overview: "marketplace", marketplace: "marketplace", articles: "marketplace", popups: "marketplace", surveys: "marketplace",
   buyers: "marketplace", assistant: "marketplace", newcars: "marketplace", plates: "marketplace", broadcast: "marketplace",
   internal: "usage", external: "usage",
   billing: "money",
@@ -927,6 +928,8 @@ export default function AdminPage() {
       // src/components/platform/marketplace/MarketplaceOverview.jsx
       { id: "overview",    label: "Overview" },
       { id: "marketplace", label: "Settings" },
+      // The picture each article shows on /articles (ArticleImagesTab).
+      { id: "articles",    label: "Article pictures" },
       // The tabs below are about SELLERS using DrevoOS, not marketplace buyers.
       // How far sellers get through a feature pop-up, and where they stop (NEWS-FUNNEL).
       { id: "popups",      label: "Pop-ups" },
@@ -1887,6 +1890,8 @@ export default function AdminPage() {
             <ProspectsTab onOpenAccount={(id) => { setActiveTab("accounts"); setFocusAccount(id); }} />
 
 
+          ) : activeTab === "articles" ? (
+            <ArticleImagesTab />
           ) : activeTab === "marketplace" ? (
             /* ── MARKETPLACE TAB ── */
             <div style={{ maxWidth: 760 }}>

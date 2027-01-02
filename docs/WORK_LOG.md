@@ -10,6 +10,11 @@ the chat notes and not checked against code.
 
 ## 2 Jan 2027
 
+- Articles page (owner sent two design references: "Mix these designs into 1, then create a page in the console, I
+  want to be able to add images"). `/articles` now has search, topic buttons, the newest news as a big card with three
+  beside it, and picture cards. The header search icon is hidden there. New console page Marketplace > Article
+  pictures adds or replaces each article's picture; until then the defaults are Drevo's own catalogue photos and site
+  art. No migration. Staging only.
 - No free trial for dealer plans (owner: "Yes, remove it"). A new dealer sign-up now ends on the payment screen
   for a deposit of half the monthly fee; the console's "Mark payment received" opens the dashboard. Wording changed
   on the plan cards, header menu, feature pages, two articles and the Terms. Accounts opened while the trial was

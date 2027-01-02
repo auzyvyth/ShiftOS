@@ -1,7 +1,8 @@
 /* The ONE list of published articles, newest-first order as the owner set it.
    Read by the articles index (/articles) and the marketplace home's
-   "Panduan & Artikel Automotif" row. A new article = a row here + its page
-   file + its route in App.jsx. */
+   "Panduan & Artikel Automotif" row. A new article = a row here (with `date` = its
+   datePublished) + its page file + its route in App.jsx. Its picture: a default in
+   config/articleCovers.js, replaced any time in console > Marketplace > Article pictures. */
 export const ARTICLES = [
   {
     slug: 'cara-baca-auction-sheet-jepun',
@@ -9,6 +10,7 @@ export const ARTICLES = [
     description: 'Maksud gred 4.5, 4, 3.5, R dan RA, gred dalaman A hingga E, serta kod A1, U2, W1 dan XX pada auction sheet kereta recon, dengan contoh bacaan.',
     category: 'Panduan Beli',
     readMins: 6,
+    date: '2026-12-26',
   },
   {
     slug: 'checklist-puspakom-b2-pembeli',
@@ -16,6 +18,7 @@ export const ARTICLES = [
     description: 'B2 ialah pemeriksaan khas yang menilai casis dan struktur kereta. Bila pembeli perlu buat, beza dengan B5 (MV15) dan B7, dan checklist sebelum bayar.',
     category: 'Panduan Beli',
     readMins: 5,
+    date: '2026-12-26',
   },
   {
     slug: 'risiko-beli-kereta-bawah-rm30000',
@@ -23,6 +26,7 @@ export const ARTICLES = [
     description: 'Tanda penipuan iklan kereta murah, kereta bekas banjir, meter jarak diubah dan sejarah kemalangan yang disembunyikan, serta apa perlu buat sebelum bayar.',
     category: 'Panduan Beli',
     readMins: 6,
+    date: '2026-12-26',
   },
   {
     slug: 'harga-axia-myvi-saga-bezza-terpakai',
@@ -30,6 +34,7 @@ export const ARTICLES = [
     description: 'Julat harga diminta untuk Perodua Axia, Myvi, Bezza dan Proton Saga terpakai ikut tahun, berdasarkan sampel iklan pada 26 Disember 2026, serta harga kereta baharu untuk banding.',
     category: 'Panduan Beli',
     readMins: 5,
+    date: '2026-12-26',
   },
   {
     slug: 'cara-kira-ansuran-kereta-dan-dsr',
@@ -37,6 +42,7 @@ export const ARTICLES = [
     description: 'Kira ansuran bulanan atas baki berkurangan (EIR), kira DSR anda, dan tengok contoh ansuran RM30,000 untuk 5, 7 dan 9 tahun sebelum mohon pinjaman kereta.',
     category: 'Kewangan',
     readMins: 5,
+    date: '2026-12-26',
   },
   {
     slug: 'bila-patut-beli-recon-atau-terpakai',
@@ -44,6 +50,7 @@ export const ARTICLES = [
     description: 'Panduan pilih ikut situasi: kereta harian, keluarga, model premium, bajet pinjaman dan alat ganti. Jawapan terus, bukan sekadar definisi.',
     category: 'Panduan Beli',
     readMins: 4,
+    date: '2026-12-26',
   },
   {
     slug: 'cari-kereta-tanpa-tengok-listing',
@@ -51,6 +58,7 @@ export const ARTICLES = [
     description: 'Penat scroll iklan kereta? Namakan model dan bajet anda sekali, dan biar penjual yang ada kereta itu menjawab. Bila cara ini sesuai, dan bila tidak.',
     category: 'Panduan Beli',
     readMins: 3,
+    date: '2026-12-26',
   },
   {
     slug: 'cara-minta-salesman-cari-kereta',
@@ -58,6 +66,7 @@ export const ARTICLES = [
     description: 'Maklumat yang salesman perlukan, contoh mesej yang boleh disalin, soalan yang patut ditanya, dan tanda amaran sebelum bayar deposit.',
     category: 'Panduan Beli',
     readMins: 4,
+    date: '2026-12-26',
   },
   {
     slug: 'request-kereta-terpakai-malaysia',
@@ -65,6 +74,7 @@ export const ARTICLES = [
     description: 'Cara hantar permintaan kereta terpakai di Drevo, apa yang penjual nampak, cara pilih antara jawapan, dan cara kekal selamat.',
     category: 'Panduan Beli',
     readMins: 3,
+    date: '2026-12-26',
   },
   {
     slug: 'facebook-group-vs-request-kereta',
@@ -72,6 +82,7 @@ export const ARTICLES = [
     description: 'Banding secara jujur: jangkauan, privasi, spam, risiko scam dan kualiti jawapan antara post di group Facebook dengan hantar permintaan kereta.',
     category: 'Panduan Beli',
     readMins: 3,
+    date: '2026-12-26',
   },
   {
     slug: 'kereta-baru-malaysia-2027',
@@ -79,6 +90,9 @@ export const ARTICLES = [
     description: 'Model baru Proton dan Perodua yang dijangka pada 2027. Setiap tarikh dan spesifikasi ditanda rasmi, dilaporkan atau khabar angin, berserta sumber.',
     category: 'Berita',
     readMins: 7,
+    date: '2026-12-19',
+    // Extra words the /articles search matches: model codes that are not in the title or description.
+    keywords: 'x30 ama02 ama20 ama05 ama06 proton perodua',
   },
   {
     slug: 'harga-alphard-recon-malaysia',
@@ -86,6 +100,7 @@ export const ARTICLES = [
     description: 'Harga diminta ikut tahun, beza generasi AH30 dan AH40, harga rasmi UMW Toyota, dan apa perlu disemak sebelum bayar deposit.',
     category: 'Panduan Beli',
     readMins: 7,
+    date: '2026-10-13',
   },
   {
     slug: 'harga-harrier-recon-malaysia',
@@ -93,6 +108,7 @@ export const ARTICLES = [
     description: 'Harga Harrier 2.0 G recon, beza gred S, G dan Z, dan perbandingan dengan Harrier 2.5 Hybrid rasmi UMW Toyota.',
     category: 'Panduan Beli',
     readMins: 6,
+    date: '2026-10-13',
   },
   {
     slug: 'apa-itu-puspakom-b5-b7',
@@ -100,6 +116,7 @@ export const ARTICLES = [
     description: 'B5 untuk tukar nama (RM30), B7 untuk loan kereta terpakai (RM60). Apa yang diperiksa dan bila perlu buat kedua-duanya.',
     category: 'Pindah Milik',
     readMins: 6,
+    date: '2026-06-13',
   },
   {
     slug: 'cara-pindah-milik-kereta-mysikap',
@@ -107,6 +124,7 @@ export const ARTICLES = [
     description: 'Panduan langkah demi langkah cara buat pindah milik kereta secara online menggunakan sistem MySikap JPJ 2026. Dokumen diperlukan, kos, dan tips.',
     category: 'Pindah Milik',
     readMins: 7,
+    date: '2026-06-13',
   },
   {
     slug: 'beza-kereta-recon-dan-terpakai',
@@ -114,6 +132,7 @@ export const ARTICLES = [
     description: 'Apa beza kereta recon dan kereta terpakai di Malaysia? Panduan lengkap tentang kelebihan, kelemahan, kos tersembunyi, dan mana yang lebih berbaloi.',
     category: 'Panduan Beli',
     readMins: 8,
+    date: '2026-06-13',
   },
   {
     slug: 'apa-itu-dms-dealer-kereta',
@@ -121,6 +140,7 @@ export const ARTICLES = [
     description: 'Penjelasan lengkap apa itu DMS untuk kereta, kenapa dealer kereta terpakai Malaysia perlu guna, dan beza DMS dengan platform iklan seperti Mudah & Carlist.',
     category: 'Urus Dealer',
     readMins: 8,
+    date: '2026-06-22',
   },
   {
     slug: 'cara-urus-stok-kereta-terpakai-sistem-digital',
@@ -128,6 +148,7 @@ export const ARTICLES = [
     description: 'Tinggalkan Excel & WhatsApp. Panduan cara urus stok kereta terpakai Malaysia guna app urus stok kereta — pantau kos, umur stok dan keuntungan automatik.',
     category: 'Urus Dealer',
     readMins: 7,
+    date: '2026-06-22',
   },
   {
     slug: 'app-terbaik-dealer-kereta-terpakai-malaysia',
@@ -135,6 +156,7 @@ export const ARTICLES = [
     description: 'Bandingkan app terbaik dan software dealer kereta Malaysia untuk dealer kereta terpakai — ciri, harga dan kelebihan setiap pilihan.',
     category: 'Urus Dealer',
     readMins: 8,
+    date: '2026-06-22',
   },
   {
     slug: 'cara-kira-komisen-salesman-kereta',
@@ -142,6 +164,7 @@ export const ARTICLES = [
     description: 'Berapa komisen jual kereta di Malaysia, tiga struktur biasa, contoh kiraan dan kesilapan yang menghakis margin.',
     category: 'Urus Dealer',
     readMins: 7,
+    date: '2026-06-22',
   },
   {
     slug: 'cara-buat-sales-agreement-kereta-terpakai',
@@ -149,6 +172,7 @@ export const ARTICLES = [
     description: 'Apa yang wajib ada dalam sales agreement kereta terpakai, contoh klausa, dan cara automasikan dokumen jualan guna software rekod jualan kereta.',
     category: 'Urus Dealer',
     readMins: 7,
+    date: '2026-06-22',
   },
   {
     slug: 'cara-urus-dealership-kedai-kereta-terpakai',
@@ -156,6 +180,7 @@ export const ARTICLES = [
     description: 'Panduan urus dealership kereta terpakai: stok dan umur stok, follow-up lead, pantau prestasi salesman, dokumen, handover dan nombor yang perlu dilihat setiap minggu.',
     category: 'Urus Dealer',
     readMins: 8,
+    date: '2026-10-03',
   },
   {
     slug: 'akta-sewa-beli-2026-eir-pinjaman-kereta',
@@ -163,6 +188,7 @@ export const ARTICLES = [
     description: 'Kadar rata dan Rule of 78 dimansuhkan, diganti EIR atas baki berkurangan. Contoh kiraan, perjanjian lama, dan apa perlu disemak dalam sebut harga loan.',
     category: 'Kewangan',
     readMins: 8,
+    date: '2026-10-03',
   },
   {
     slug: 'car-loan-malaysia-flat-rate-vs-eir',
@@ -170,6 +196,7 @@ export const ARTICLES = [
     description: 'Why 3.5% flat is about 6.44% EIR, a Proton Saga loan worked year by year, and what early settlement saves under the reducing balance method. In English.',
     category: 'Kewangan',
     readMins: 9,
+    date: '2026-10-18',
   },
   {
     slug: 'beli-kereta-ev-terpakai-apa-perlu-semak',
@@ -177,6 +204,7 @@ export const ARTICLES = [
     description: 'Cara semak kesihatan bateri, waranti bila pindah milik, cukai jalan EV 2026, insurans dan pengecas di rumah sebelum beli EV terpakai.',
     category: 'Panduan Beli',
     readMins: 8,
+    date: '2026-10-03',
   },
   {
     slug: 'cara-jadi-salesman-kereta-freelance',
@@ -184,6 +212,7 @@ export const ARTICLES = [
     description: 'Beza showroom cawangan, dealer terpakai dan agent freelance, cara gaji dan komisen berfungsi, dan cara cari pembeli sendiri.',
     category: 'Salesman',
     readMins: 8,
+    date: '2026-10-03',
   },
   {
     slug: 'cara-kira-loan-kereta-excel',
@@ -191,6 +220,7 @@ export const ARTICLES = [
     description: 'Formula PMT untuk ansuran bulanan, cara tukar kadar flat ke EIR guna RATE, contoh RM54,000, dan template Excel percuma.',
     category: 'Salesman',
     readMins: 7,
+    date: '2026-10-28',
   },
   {
     slug: 'template-excel-rekod-prospek-salesman-kereta',
@@ -198,6 +228,7 @@ export const ARTICLES = [
     description: 'Lajur dan stage untuk rekod lead, cara follow up pembeli kereta, contoh mesej WhatsApp, dan cara simpan data ikut PDPA.',
     category: 'Salesman',
     readMins: 8,
+    date: '2026-10-28',
   },
   {
     slug: 'cara-ambil-gambar-kereta-untuk-jual',
@@ -205,6 +236,7 @@ export const ARTICLES = [
     description: 'Senarai gambar yang pembeli cari, cahaya dan tempat dengan telefon sahaja, apa yang boleh dan tak boleh diedit, dan cara buang background kereta.',
     category: 'Salesman',
     readMins: 7,
+    date: '2026-12-09',
   },
 ];
 

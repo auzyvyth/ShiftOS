@@ -88,8 +88,8 @@ export default function MarketplaceHeader({ hideAnnouncement = false, glass = fa
   const searchInputRef = useRef(null);
   const navigate = useNavigate();
   const { search, pathname } = useLocation();
-  // /showroom has its own search in its top block: one search icon per screen, not two.
-  const pageHasSearch = /^\/showroom\/?$/.test(pathname);
+  // /showroom and /articles have their own search in the top block: one search per screen, not two.
+  const pageHasSearch = /^\/(showroom|articles)\/?$/.test(pathname);
   const isDeals = pathname.startsWith('/deals');
   const season = useSeason();
 
