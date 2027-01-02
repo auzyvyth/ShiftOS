@@ -6,9 +6,10 @@ export const APEX_COPY = {
     broker: 'Broker recon', seller: 'Penjual kereta', whatsapp: 'WhatsApp', whatsappName: 'WhatsApp {name}',
     askCar: 'Tanya kereta ini', ask: 'Tanya', calc: 'Kira ansuran', perMonth: 'sebulan', from: 'dari',
     km: 'km jarak', year: 'tahun', photos: 'gambar', noPhoto: 'Gambar belum ada', reserved: 'Ditempah', enquire: 'Tanya harga',
-    stockKick: 'Stok semasa', stockTitle: 'Pilihan tersedia', all: 'Semua', seeAll: 'Lihat semua {n} unit', noCars: 'Tiada kereta dalam stok sekarang.',
+    stockKick: 'Stok semasa', stockTitle: 'Pilihan tersedia', all: 'Semua', seeAll: 'Semua {n} unit', noCars: 'Tiada kereta dalam stok sekarang.',
     estimate: '*Anggaran: deposit 10%, 7 tahun. Bank yang menentukan kadar dan kelulusan.',
     realKick: 'Anda berurusan dengan', realTitle: 'Orang sebenar', meetMe: 'Kenali saya',
+    menu: 'Menu', close: 'Tutup', prev: 'Sebelumnya', next: 'Seterusnya', inStock: 'unit tersedia', soldLabel: 'kereta terjual', fromLabel: 'sebulan, dari*', baseLabel: 'pangkalan', seeStock: 'Lihat stok',
     flowKick: 'Pengalaman membeli', flowTitle: 'Tiga langkah mudah',
     flow: [
       ['Pilih kereta', 'Lihat gambar, harga dan jarak. Tanya apa yang belum jelas.'],
@@ -34,9 +35,10 @@ export const APEX_COPY = {
     broker: 'Recon broker', seller: 'Car seller', whatsapp: 'WhatsApp', whatsappName: 'WhatsApp {name}',
     askCar: 'Ask about this car', ask: 'Ask', calc: 'Work out monthly', perMonth: 'a month', from: 'from',
     km: 'km driven', year: 'year', photos: 'photos', noPhoto: 'No photo yet', reserved: 'Reserved', enquire: 'Ask the price',
-    stockKick: 'Current stock', stockTitle: 'Available now', all: 'All', seeAll: 'See all {n} cars', noCars: 'No cars in stock right now.',
+    stockKick: 'Current stock', stockTitle: 'Available now', all: 'All', seeAll: 'All {n} cars', noCars: 'No cars in stock right now.',
     estimate: '*Estimate: 10% deposit, 7 years. The bank decides the rate and approval.',
     realKick: 'You are dealing with', realTitle: 'A real person', meetMe: 'Meet me',
+    menu: 'Menu', close: 'Close', prev: 'Previous', next: 'Next', inStock: 'cars available', soldLabel: 'cars sold', fromLabel: 'a month, from*', baseLabel: 'based in', seeStock: 'See stock',
     flowKick: 'Buying', flowTitle: 'Three easy steps',
     flow: [
       ['Pick a car', 'See photos, price and mileage. Ask about anything unclear.'],
