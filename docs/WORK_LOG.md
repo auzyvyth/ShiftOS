@@ -10,6 +10,11 @@ the chat notes and not checked against code.
 
 ## 2 Jan 2027
 
+- Apex seller page, second pass (owner: too much empty space, burger menu in the header, "spice it up"): header is
+  now the name, a WhatsApp key and a burger menu that opens full screen; a moving strip of models and prices; a
+  tighter first screen with arrows that turn the front car; small figure tiles (cars available, sold, lowest monthly,
+  base); two cars per row on phones; shorter buying steps, cards and footer; a two-button bar on phones. Same white
+  and blue look. No migration. Staging only.
 - Apex seller page (owner approved the mockup, then "build it into staging"): a seller with Drevo Apex paid up now
   sees a white and blue page at their own page link, recon and used cars only, with header tabs (home, stock,
   calculator, how to buy, about). "Usual page" returns to the old one. Buyers still see the old page until migration
