@@ -18,6 +18,7 @@ import HandoverPreview from './HandoverPreview';
 import { isStockCar } from '../../utils/reconPage';
 import DateField from '../popups/DateField';
 import SuggestInput from '../popups/SuggestInput';
+import { showProblem } from '../../utils/showProblem';
 
 // Premium Settings > Public Profile, steps 4 to 6 (PROFILE-STEPS): the look, delivered cars, page sections (PAGE-SITE 2). The seller types their
 // promos of the month (each with an END DATE: it leaves the page by itself), the
@@ -39,6 +40,11 @@ const TYPED = [
   ['pageSite.questionsBuyersAsk', ['faq']],
   ['pageSite.aboutMeBestSellersAnd', ['ranks', 'rankTitle', 'best']],
 ];
+// Which box in a row the problem is about (the row's own key, carried on the input as data-f).
+const BAD_FIELD = [[/model/i, 'model'], [/town/i, 'town'], [/title/i, 't'], [/question/i, 'q'], [/answer/i, 'a'], [/note/i, 'text'], [/month/i, 'm'], [/rank/i, 'n'], [/distance/i, 'km'], [/minutes/i, 'min'], [/price/i, 'price'], [/date|last day|can run/i, 'until']];
+const badField = (text, row) => (/phone number/i.test(text)
+  ? Object.keys(row).find((k) => /\d{8,}/.test(String(row[k] || '').replace(/[\s\-().+]/g, '')))
+  : BAD_FIELD.find(([re]) => re.test(text))?.[1]);
 // Same value whatever order the keys were written in (a patched draft appends keys at the end).
 const stable = (v) => JSON.stringify(v ?? null, (_, x) => (x && typeof x === 'object' && !Array.isArray(x)
   ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x));
@@ -142,17 +148,26 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
   };
   const toggle = (id) => saveLayout({ off: draft.off.includes(id) ? draft.off.filter((x) => x !== id) : [...draft.off, id] });
 
-  // Each problem names the block it is in, so "Type the title." says where.
-  const named = (label, list) => list.filter(Boolean).map((m) => `${t(label)}: ${m}`);
-  const problems = [
-    ...named(TYPED[0][0], draft.promos.map((p) => promoProblem(p, today))),
-    ...named(TYPED[1][0], draft.notes.map((x) => noteProblem(x))),
-    ...named(TYPED[2][0], draft.delivery.items.map((x) => deliveryProblem(x))),
-    ...named(TYPED[3][0], draft.handover.map((x) => lineProblem(x))),
-    ...named(TYPED[4][0], draft.steps.map((x) => lineProblem(x))),
-    ...named(TYPED[5][0], draft.faq.map((x) => faqProblem(x))),
-    ...named(TYPED[6][0], draft.ranks.map((x) => rankProblem(x))),
+  // Each problem knows its block and row, so a refused save can take the seller straight to it. A block this
+  // page does not draw is left out: there is nowhere to send them, and cleanSite drops a half-typed row.
+  const hidden = [...(recon ? ['notes', 'delivery', 'steps'] : []), ...(myModels.length ? [] : ['notes'])];
+  const checks = [
+    ['promos', draft.promos, (p) => promoProblem(p, today)],
+    ['notes', draft.notes, (x) => noteProblem(x)],
+    ['delivery', draft.delivery.items, (x) => deliveryProblem(x)],
+    ['handover', draft.handover, (x) => lineProblem(x)],
+    ['steps', draft.steps, (x) => lineProblem(x)],
+    ['faq', draft.faq, (x) => faqProblem(x)],
+    ['ranks', draft.ranks, (x) => rankProblem(x)],
   ];
+  const problems = checks.flatMap(([key, list, check]) => (hidden.includes(key) ? [] : list.map((row, i) => {
+    const text = check(row);
+    return text ? { key, i, row, text, label: `${t(TYPED.find(([, keys]) => keys.includes(key))[0])}: ${text}` } : null;
+  }).filter(Boolean)));
+  const goTo = (p) => showProblem(p.label, {
+    at: `[data-row="${p.key}-${p.i}"]`, field: badField(p.text, p.row),
+    prepare: () => tabs.show(p.key === 'handover' ? 'delivered' : 'sections'),
+  });
   const setIn = (key, i, patch) => set({ [key]: draft[key].map((x, j) => (j === i ? { ...x, ...patch } : x)) });
   const dropIn = (key, i) => set({ [key]: draft[key].filter((_, j) => j !== i) });
   const moveIn = (key, i, d) => {
@@ -164,12 +179,12 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
 
   const save = async () => {
     setError(null); setDone(false);
-    if (problems.length) { setError(problems[0]); return; }
+    if (problems.length) { setError(problems[0].label); goTo(problems[0]); return; }
     const next = cleanSite(draft);
     setBusy(true);
     const { error: e } = await supabase.rpc('set_my_page_site', { p_site: next });
     setBusy(false);
-    if (e) { setError(siteErrorText(e)); return; }
+    if (e) { setError(siteErrorText(e)); toast.error(t('pageSite.changeNotSaved'), { description: siteErrorText(e) }); return; }
     setSaved(next); setDraft(next); setDone(true); setNotReady(false);
   };
 
@@ -205,14 +220,14 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
             {draft[L.key].map((x, i) => {
               const pr = lineProblem(x);
               return (
-                <div key={i} style={row}>
+                <div key={i} data-row={`${L.key}-${i}`} style={row}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0,1fr) auto auto', gap: 8, alignItems: 'center' }}>
                     <span style={{ width: 26, textAlign: 'center', fontSize: 13, fontWeight: 700, color: PD.textMuted }}>{i + 1}</span>
-                    <input aria-label={t("pageSite.title")} placeholder={t("pageSite.title")} maxLength={LINE_T_MAX} value={x.t || ''} onChange={(e) => setIn(L.key, i, { t: e.target.value })} style={input} />
+                    <input data-f="t" aria-label={t("pageSite.title")} placeholder={t("pageSite.title")} maxLength={LINE_T_MAX} value={x.t || ''} onChange={(e) => setIn(L.key, i, { t: e.target.value })} style={input} />
                     <button type="button" aria-label={t("pageSite.moveUp")} disabled={i === 0} onClick={() => moveIn(L.key, i, -1)} style={{ ...icon, opacity: i === 0 ? 0.35 : 1 }}><ArrowUp size={16} /></button>
                     <button type="button" aria-label={t("pageSite.moveDown")} disabled={i === draft[L.key].length - 1} onClick={() => moveIn(L.key, i, 1)} style={{ ...icon, opacity: i === draft[L.key].length - 1 ? 0.35 : 1 }}><ArrowDown size={16} /></button>
                   </div>
-                  <textarea aria-label={t("pageSite.whatItMeans")} placeholder={t("pageSite.oneLineOnWhatIt")} maxLength={LINE_D_MAX} rows={2} value={x.d || ''} onChange={(e) => setIn(L.key, i, { d: e.target.value })}
+                  <textarea data-f="d" aria-label={t("pageSite.whatItMeans")} placeholder={t("pageSite.oneLineOnWhatIt")} maxLength={LINE_D_MAX} rows={2} value={x.d || ''} onChange={(e) => setIn(L.key, i, { d: e.target.value })}
                     style={{ ...input, height: 'auto', padding: '10px 12px', resize: 'vertical', lineHeight: 1.45 }} />
                   {pr && <p style={{ margin: 0, fontSize: 12, color: PD.accentText }}>{pr}</p>}
                   <button type="button" onClick={() => dropIn(L.key, i)} style={{ ...soft, justifySelf: 'start', minHeight: 36 }}><Trash2 size={14} /> {t("pageSite.remove")}</button>
@@ -315,7 +330,11 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
               {(draft.handover.length > 0 || saved.handover.length > 0) && (
                 <button type="button" className="lk-red" style={{ ...btn, background: undefined, color: '#fff' }}
                   disabled={handMsg?.kind === 'busy'}
-                  onClick={() => { const bad = draft.handover.map((x) => lineProblem(x)).find(Boolean); if (bad) { setLayoutMsg({ kind: 'bad', where: 'handover', text: bad }); return; } saveLayout({ handover: draft.handover }); }}>
+                  onClick={() => {
+                    const bad = problems.find((p) => p.key === 'handover');
+                    if (bad) { setLayoutMsg({ kind: 'bad', where: 'handover', text: bad.text }); goTo({ ...bad, label: bad.text }); return; }
+                    saveLayout({ handover: draft.handover });
+                  }}>
                   {t('profileSteps.saveList')}
                 </button>
               )}
@@ -366,12 +385,12 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
           {draft.promos.map((p, i) => {
             const pr = promoProblem(p, today);
             return (
-              <div key={i} style={row}>
-                <input aria-label={t("pageSite.model")} placeholder={t("pageSite.modelEGYaris1")} maxLength={40} value={p.model || ''} onChange={(e) => setPromo(i, { model: e.target.value })} style={input} />
-                <input aria-label={t("pageSite.whatYouOffer")} placeholder={t("pageSite.whatYouOffer")} maxLength={80} value={p.text || ''} onChange={(e) => setPromo(i, { text: e.target.value })} style={input} />
+              <div key={i} data-row={`promos-${i}`} style={row}>
+                <input data-f="model" aria-label={t("pageSite.model")} placeholder={t("pageSite.modelEGYaris1")} maxLength={40} value={p.model || ''} onChange={(e) => setPromo(i, { model: e.target.value })} style={input} />
+                <input data-f="text" aria-label={t("pageSite.whatYouOffer")} placeholder={t("pageSite.whatYouOffer")} maxLength={80} value={p.text || ''} onChange={(e) => setPromo(i, { text: e.target.value })} style={input} />
                 <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 8 }}>
-                  <input aria-label={t("pageSite.fromPriceOptional")} placeholder={t("pageSite.fromRm")} inputMode="numeric" value={p.price ?? ''} onChange={(e) => setPromo(i, { price: e.target.value.replace(/\D/g, '').slice(0, 7) })} style={input} />
-                  <DateField aria-label={t("pageSite.lastDay")} type="date" min={today} max={addDays(today, PROMO_DAYS_MAX)} value={p.until || ''} onChange={(e) => setPromo(i, { until: e.target.value })} style={{ ...input, colorScheme: 'dark' }} />
+                  <input data-f="price" aria-label={t("pageSite.fromPriceOptional")} placeholder={t("pageSite.fromRm")} inputMode="numeric" value={p.price ?? ''} onChange={(e) => setPromo(i, { price: e.target.value.replace(/\D/g, '').slice(0, 7) })} style={input} />
+                  <DateField data-f="until" aria-label={t("pageSite.lastDay")} type="date" min={today} max={addDays(today, PROMO_DAYS_MAX)} value={p.until || ''} onChange={(e) => setPromo(i, { until: e.target.value })} style={{ ...input, colorScheme: 'dark' }} />
                 </div>
                 {pr && <p style={{ margin: 0, fontSize: 12, color: PD.accentText }}>{pr}</p>}
                 <button type="button" onClick={() => set({ promos: draft.promos.filter((_, j) => j !== i) })} style={{ ...soft, justifySelf: 'start', minHeight: 36 }}><Trash2 size={14} /> {t("pageSite.remove")}</button>
@@ -392,9 +411,9 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
             {draft.notes.map((x, i) => {
               const pr = noteProblem(x);
               return (
-                <div key={i} style={row}>
-                  <SuggestInput aria-label={t("pageSite.model")} options={myModels} placeholder={t("pageSite.model")} maxLength={40} value={x.model || ''} onChange={(e) => setNote(i, { model: e.target.value })} style={input} />
-                  <textarea aria-label={t("pageSite.yourTake")} placeholder={t("pageSite.whyYouWouldPickIt")} maxLength={NOTE_MAX} rows={3} value={x.text || ''} onChange={(e) => setNote(i, { text: e.target.value })}
+                <div key={i} data-row={`notes-${i}`} style={row}>
+                  <SuggestInput data-f="model" aria-label={t("pageSite.model")} options={myModels} placeholder={t("pageSite.model")} maxLength={40} value={x.model || ''} onChange={(e) => setNote(i, { model: e.target.value })} style={input} />
+                  <textarea data-f="text" aria-label={t("pageSite.yourTake")} placeholder={t("pageSite.whyYouWouldPickIt")} maxLength={NOTE_MAX} rows={3} value={x.text || ''} onChange={(e) => setNote(i, { text: e.target.value })}
                     style={{ ...input, height: 'auto', padding: '10px 12px', resize: 'vertical', lineHeight: 1.45 }} />
                   <p style={{ margin: 0, fontSize: 11.5, color: PD.textMuted }}>{(x.text || '').length} / {NOTE_MAX}</p>
                   {pr && <p style={{ margin: 0, fontSize: 12, color: PD.accentText }}>{pr}</p>}
@@ -417,11 +436,11 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
           {draft.delivery.items.map((town, i) => {
             const pr = deliveryProblem(town);
             return (
-              <div key={i} style={row}>
-                <input aria-label={t("pageSite.town")} placeholder={t("pageSite.townEGMarang")} maxLength={40} value={town.town || ''} onChange={(e) => setTown(i, { town: e.target.value })} style={input} />
+              <div key={i} data-row={`delivery-${i}`} style={row}>
+                <input data-f="town" aria-label={t("pageSite.town")} placeholder={t("pageSite.townEGMarang")} maxLength={40} value={town.town || ''} onChange={(e) => setTown(i, { town: e.target.value })} style={input} />
                 <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 8 }}>
-                  <input aria-label={t("pageSite.distanceInKm")} placeholder={t("pageSite.distanceKm")} inputMode="numeric" value={town.km ?? ''} onChange={(e) => setTown(i, { km: e.target.value.replace(/\D/g, '').slice(0, 4) })} style={input} />
-                  <input aria-label={t("pageSite.driveTimeInMinutes")} placeholder={t("pageSite.minutes")} inputMode="numeric" value={town.min ?? ''} onChange={(e) => setTown(i, { min: e.target.value.replace(/\D/g, '').slice(0, 4) })} style={input} />
+                  <input data-f="km" aria-label={t("pageSite.distanceInKm")} placeholder={t("pageSite.distanceKm")} inputMode="numeric" value={town.km ?? ''} onChange={(e) => setTown(i, { km: e.target.value.replace(/\D/g, '').slice(0, 4) })} style={input} />
+                  <input data-f="min" aria-label={t("pageSite.driveTimeInMinutes")} placeholder={t("pageSite.minutes")} inputMode="numeric" value={town.min ?? ''} onChange={(e) => setTown(i, { min: e.target.value.replace(/\D/g, '').slice(0, 4) })} style={input} />
                 </div>
                 {pr && <p style={{ margin: 0, fontSize: 12, color: PD.accentText }}>{pr}</p>}
                 <button type="button" onClick={() => set({ delivery: { ...draft.delivery, items: draft.delivery.items.filter((_, j) => j !== i) } })} style={{ ...soft, justifySelf: 'start', minHeight: 36 }}><Trash2 size={14} /> {t("pageSite.remove")}</button>
@@ -444,9 +463,9 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
           {draft.faq.map((x, i) => {
             const pr = faqProblem(x);
             return (
-              <div key={i} style={row}>
-                <input aria-label={t("pageSite.question")} placeholder={t("pageSite.questionEGCanI")} maxLength={FAQ_Q_MAX} value={x.q || ''} onChange={(e) => setIn('faq', i, { q: e.target.value })} style={input} />
-                <textarea aria-label={t("pageSite.yourAnswer")} placeholder={t("pageSite.yourAnswer")} maxLength={FAQ_A_MAX} rows={3} value={x.a || ''} onChange={(e) => setIn('faq', i, { a: e.target.value })}
+              <div key={i} data-row={`faq-${i}`} style={row}>
+                <input data-f="q" aria-label={t("pageSite.question")} placeholder={t("pageSite.questionEGCanI")} maxLength={FAQ_Q_MAX} value={x.q || ''} onChange={(e) => setIn('faq', i, { q: e.target.value })} style={input} />
+                <textarea data-f="a" aria-label={t("pageSite.yourAnswer")} placeholder={t("pageSite.yourAnswer")} maxLength={FAQ_A_MAX} rows={3} value={x.a || ''} onChange={(e) => setIn('faq', i, { a: e.target.value })}
                   style={{ ...input, height: 'auto', padding: '10px 12px', resize: 'vertical', lineHeight: 1.45 }} />
                 {pr && <p style={{ margin: 0, fontSize: 12, color: PD.accentText }}>{pr}</p>}
                 <button type="button" onClick={() => dropIn('faq', i)} style={{ ...soft, justifySelf: 'start', minHeight: 36 }}><Trash2 size={14} /> {t("pageSite.remove")}</button>
@@ -468,9 +487,9 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
           {draft.ranks.map((x, i) => {
             const pr = rankProblem(x);
             return (
-              <div key={i} style={{ ...row, gridTemplateColumns: 'minmax(0,1.7fr) minmax(0,.8fr) auto', alignItems: 'center' }}>
-                <DateField aria-label={t("pageSite.month")} type="month" max={today.slice(0, 7)} value={x.m || ''} onChange={(e) => setIn('ranks', i, { m: e.target.value })} style={{ ...input, colorScheme: 'dark' }} />
-                <input aria-label={t("pageSite.rank")} placeholder={t("pageSite.rankEG1")} inputMode="numeric" value={x.n ?? ''} onChange={(e) => setIn('ranks', i, { n: e.target.value.replace(/\D/g, '').slice(0, 2) })} style={input} />
+              <div key={i} data-row={`ranks-${i}`} style={{ ...row, gridTemplateColumns: 'minmax(0,1.7fr) minmax(0,.8fr) auto', alignItems: 'center' }}>
+                <DateField data-f="m" aria-label={t("pageSite.month")} type="month" max={today.slice(0, 7)} value={x.m || ''} onChange={(e) => setIn('ranks', i, { m: e.target.value })} style={{ ...input, colorScheme: 'dark' }} />
+                <input data-f="n" aria-label={t("pageSite.rank")} placeholder={t("pageSite.rankEG1")} inputMode="numeric" value={x.n ?? ''} onChange={(e) => setIn('ranks', i, { n: e.target.value.replace(/\D/g, '').slice(0, 2) })} style={input} />
                 <button type="button" aria-label={t("pageSite.removeRanking")} onClick={() => dropIn('ranks', i)} style={icon}><Trash2 size={15} /></button>
                 {pr && <p style={{ gridColumn: '1 / -1', margin: 0, fontSize: 12, color: PD.accentText }}>{pr}</p>}
               </div>

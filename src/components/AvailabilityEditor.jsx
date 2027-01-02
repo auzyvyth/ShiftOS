@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { showProblem } from "../utils/showProblem";
 import { saveReason } from "../utils/saveReason";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../supabaseClient";
@@ -66,8 +67,8 @@ export default function AvailabilityEditor({ ownerId, dealerId, dark = false, th
     setWeekdays((w) => (w.includes(d) ? w.filter((x) => x !== d) : [...w, d].sort((a, b) => a - b)));
 
   const save = async () => {
-    if (weekdays.length === 0) { toast.error(t("availability.pickDay")); return; }
-    if (endHour <= startHour) { toast.error(t("availability.endAfterStart")); return; }
+    if (weekdays.length === 0) { showProblem(t("availability.pickDay"), { at: "#avail-days" }); return; }
+    if (endHour <= startHour) { showProblem(t("availability.endAfterStart"), { at: "#avail-hours" }); return; }
     setSaving(true);
     const { error } = await supabase.from("booking_availability").upsert(
       {
@@ -108,7 +109,7 @@ export default function AvailabilityEditor({ ownerId, dealerId, dark = false, th
       </p>
 
       {/* Working days */}
-      <div>
+      <div id="avail-days">
         <p style={label}>{t("availability.workingDays")}</p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           {DAY_ORDER.map((d) => {
@@ -134,7 +135,7 @@ export default function AvailabilityEditor({ ownerId, dealerId, dark = false, th
       </div>
 
       {/* Hours */}
-      <div>
+      <div id="avail-hours">
         <p style={label}>{t("availability.openHours")}</p>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <Select value={startHour} onChange={(e) => setStartHour(Number(e.target.value))} style={select}>

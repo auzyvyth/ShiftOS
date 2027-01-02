@@ -10,6 +10,7 @@ import { supabase } from '../../supabaseClient';
 import { premiumDark as PD } from '../../theme/tokens';
 import { cleanNickname, nicknameProblem, nicknameErrorCode, NICK_WORDS, NICK_MAX } from '../../utils/nickname';
 import { saveReason } from '../../utils/saveReason';
+import { showProblem } from '../../utils/showProblem';
 
 const lbl = { display: 'block', fontSize: 12.5, fontWeight: 600, color: PD.textSec, marginBottom: 6 };
 
@@ -43,7 +44,10 @@ export default function NicknameField({ userId, value, savedValue = '', onChange
   const canSave = changed && !problem && state !== 'checking' && state !== 'taken' && state !== 'saving';
 
   const save = async () => {
-    if (!canSave) return;
+    if (!canSave) {
+      if (problem || state === 'taken') showProblem(NICK_WORDS[problem || 'taken'], { at: '#nick-field' });
+      return;
+    }
     setState('saving');
     const next = clean || null;
     const { data, error } = await supabase.from('profiles').update({ nickname: next }).eq('id', userId).select('id');
@@ -80,7 +84,7 @@ export default function NicknameField({ userId, value, savedValue = '', onChange
             placeholder={t('nickname.placeholder', { defaultValue: 'fedaus' })}
             style={{ width: '100%', boxSizing: 'border-box', padding: '12px 14px 12px 30px', borderRadius: PD.radius.row, background: PD.raised, border: 'none', color: PD.text, fontSize: 16, outline: 'none', fontFamily: 'inherit' }} />
         </div>
-        <button type="button" onClick={save} disabled={!canSave} className="lk-red"
+        <button type="button" onClick={save} disabled={!changed || state === 'checking' || state === 'saving'} className="lk-red"
           style={{ flex: '0 0 auto', padding: '0 18px', minHeight: 44, borderRadius: PD.radius.row, border: 'none', color: PD.onAccent, fontSize: 14, fontWeight: 700, cursor: canSave ? 'pointer' : 'not-allowed', opacity: canSave ? 1 : 0.4, fontFamily: 'inherit' }}>
           {state === 'saving' ? t('nickname.saving', { defaultValue: 'Saving...' }) : !changed && clean ? t('nickname.savedShort', { defaultValue: 'Saved' }) : t('nickname.save', { defaultValue: 'Save' })}
         </button>

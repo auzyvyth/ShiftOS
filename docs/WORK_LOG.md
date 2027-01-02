@@ -10,6 +10,10 @@ the chat notes and not checked against code.
 
 ## 2 Jan 2027
 
+- Settings saves, say what is wrong and go there (owner): a save pressed with something missing or wrong now shows
+  a toast, opens the tab or screen it is on, scrolls to the field and puts the cursor in it (page sections, handover
+  list and photos, About me, WhatsApp number on Drive and Spark, nickname, booking hours). The handover photo button
+  is no longer greyed. Staging only; not seen signed in on a phone or laptop.
 - WhatsApp taps, counted and shown (owner: every tap recorded and displayed for the dealer and each seller plan).
   Now counted: the WhatsApp buttons on a dealer's own website (header, footer, contact panel, photo hero, dealer
   strip, team cards, loan check and trade-in pop-ups), the loan link's last screen, and deal pages whose link is

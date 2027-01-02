@@ -8,6 +8,7 @@ import { soldMonthLabel } from '../../utils/agentTrust';
 import { cleanCaption, cleanCarName, monthValue, textProblem, DELIVERY_CAP, CAPTION_MAX, CAR_NAME_MAX } from '../../utils/deliveryCaption';
 import { useTranslation } from 'react-i18next';
 import DateField from '../popups/DateField';
+import { showProblem } from '../../utils/showProblem';
 
 // Premium Settings > Your page > Handover photos (PAGE-SITE 3). Same law and shape as the
 // dealer storefront's photo wall (DeliveryPhotos.jsx): a buyer's photo is their personal data
@@ -59,7 +60,15 @@ export default function HandoverPhotosCard({ userId, accent = 'var(--sp-accent,#
   const carErr = textProblem(carName, { max: CAR_NAME_MAX, required: false });
   const capErr = textProblem(caption, { max: CAPTION_MAX });
   const full = (rows?.length || 0) >= DELIVERY_CAP;
-  const ready = !!file && cleanCarName(carName) && !carErr && !capErr && monthValue(month) && agreed && !busy && !full && !notReady;
+  // What is still missing, in form order, with the box it is in.
+  const missing = [
+    !file && ['needPhoto', '#ho-photo'],
+    (!cleanCarName(carName) || carErr) && ['needCar', '#ho-car'],
+    !monthValue(month) && ['needMonth', '#ho-month'],
+    capErr && ['needCaption', '#ho-caption'],
+    !agreed && ['needAgreed', '#ho-agreed'],
+  ].filter(Boolean);
+  const missingText = () => t("handoverPhotos.stillNeeded", { what: missing.map(([k]) => t(`handoverPhotos.${k}`)).join(', ') });
 
   const pick = (e) => {
     const f = e.target.files?.[0];
@@ -70,7 +79,9 @@ export default function HandoverPhotosCard({ userId, accent = 'var(--sp-accent,#
   };
 
   const upload = async () => {
-    if (!ready) return;
+    if (busy || notReady) return;
+    if (full) { showProblem(t("handoverPhotos.full"), { at: '#ho-photo' }); return; }
+    if (missing.length) { showProblem(missingText(), { at: missing[0][1] }); return; }
     setBusy(true);
     setStatus({ kind: '', text: t("handoverPhotos.uploading") });
     let path = null;
@@ -132,16 +143,16 @@ export default function HandoverPhotosCard({ userId, accent = 'var(--sp-accent,#
       <p style={hint}>{t("handoverPhotos.photosOfYouHandingOver")}</p>
       {notReady && <p style={{ ...hint, margin: '0 0 12px' }}>{t("handoverPhotos.handoverPhotosAreNotSwitched")}</p>}
       <div style={{ display: 'grid', gap: 10 }}>
-        <label style={{ ...btn, background: PD.raised, color: PD.text, justifySelf: 'start', opacity: notReady || full ? 0.5 : 1, cursor: notReady || full ? 'default' : 'pointer' }}>
+        <label id="ho-photo" tabIndex={-1} style={{ ...btn, background: PD.raised, color: PD.text, justifySelf: 'start', opacity: notReady || full ? 0.5 : 1, cursor: notReady || full ? 'default' : 'pointer' }}>
           <ImagePlus size={16} /> {file ? t("handoverPhotos.pickAnotherPhoto") : t("handoverPhotos.pickAPhoto")}
           <input type="file" accept="image/*" onChange={pick} disabled={notReady || full} style={{ display: 'none' }} />
         </label>
         {preview && <img src={preview} alt="" style={{ width: 160, aspectRatio: '3 / 4', objectFit: 'cover', borderRadius: PD.radius.row }} />}
-        <input aria-label={t("handoverPhotos.car")} placeholder={t("handoverPhotos.carEGProtonX50")} maxLength={CAR_NAME_MAX} value={carName} onChange={(e) => setCarName(e.target.value)} style={input} />
+        <input id="ho-car" aria-label={t("handoverPhotos.car")} placeholder={t("handoverPhotos.carEGProtonX50")} maxLength={CAR_NAME_MAX} value={carName} onChange={(e) => setCarName(e.target.value)} style={input} />
         {carErr && carName && <p style={{ margin: 0, fontSize: 12, color: PD.accentText }}>{carErr}</p>}
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.4fr)', gap: 8 }}>
-          <DateField aria-label={t("handoverPhotos.month")} type="month" max={thisMonth()} value={month} onChange={(e) => setMonth(e.target.value)} style={{ ...input, colorScheme: 'dark' }} />
-          <input aria-label={t("handoverPhotos.captionOptional")} placeholder={t("handoverPhotos.captionOptional")} maxLength={CAPTION_MAX} value={caption} onChange={(e) => setCaption(e.target.value)} style={input} />
+          <DateField id="ho-month" aria-label={t("handoverPhotos.month")} type="month" max={thisMonth()} value={month} onChange={(e) => setMonth(e.target.value)} style={{ ...input, colorScheme: 'dark' }} />
+          <input id="ho-caption" aria-label={t("handoverPhotos.captionOptional")} placeholder={t("handoverPhotos.captionOptional")} maxLength={CAPTION_MAX} value={caption} onChange={(e) => setCaption(e.target.value)} style={input} />
         </div>
         {capErr && <p style={{ margin: 0, fontSize: 12, color: PD.accentText }}>{capErr}</p>}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
@@ -149,7 +160,7 @@ export default function HandoverPhotosCard({ userId, accent = 'var(--sp-accent,#
           <button type="button" onClick={() => setHow('whatsapp')} style={chip(how === 'whatsapp')}>{t("handoverPhotos.onWhatsapp")}</button>
           <button type="button" onClick={() => setHow('written')} style={chip(how === 'written')}>{t("handoverPhotos.inWriting")}</button>
         </div>
-        <button type="button" role="checkbox" aria-checked={agreed} onClick={() => setAgreed((a) => !a)}
+        <button id="ho-agreed" type="button" role="checkbox" aria-checked={agreed} onClick={() => setAgreed((a) => !a)}
           style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: 0, border: 'none', background: 'none', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, lineHeight: 1.45, color: PD.text }}>
           <i style={{ flexShrink: 0, width: 20, height: 20, marginTop: 1, borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', background: agreed ? accent : 'transparent', border: agreed ? 'none' : `1.5px solid ${PD.textMuted}`, color: onAccent }}>
             {agreed && <Check size={12} strokeWidth={3} />}
@@ -157,19 +168,11 @@ export default function HandoverPhotosCard({ userId, accent = 'var(--sp-accent,#
           {t("handoverPhotos.theBuyerInThisPhoto")}
         </button>
         <div>
-          <button type="button" className="lk-red" onClick={upload} disabled={!ready} style={{ ...btn, background: undefined, color: '#fff', opacity: ready ? 1 : 0.55 }}>{busy ? t("handoverPhotos.uploading") : t("handoverPhotos.addToMyPage")}</button>
+          <button type="button" className="lk-red" onClick={upload} disabled={busy || notReady} style={{ ...btn, background: undefined, color: '#fff', opacity: busy || notReady ? 0.55 : 1 }}>{busy ? t("handoverPhotos.uploading") : t("handoverPhotos.addToMyPage")}</button>
         </div>
-        {/* Say why the button is greyed (owner, 2027-01-02). */}
-        {!ready && !busy && !notReady && (
-          <p style={{ margin: 0, fontSize: 12, color: PD.textMuted }}>
-            {full ? t("handoverPhotos.full") : t("handoverPhotos.stillNeeded", { what: [
-              !file && t("handoverPhotos.needPhoto"),
-              (!cleanCarName(carName) || carErr) && t("handoverPhotos.needCar"),
-              !monthValue(month) && t("handoverPhotos.needMonth"),
-              !agreed && t("handoverPhotos.needAgreed"),
-              capErr && t("handoverPhotos.needCaption"),
-            ].filter(Boolean).join(', ') })}
-          </p>
+        {/* What is left, before they press (owner, 2027-01-02). */}
+        {(full || missing.length > 0) && !busy && !notReady && (
+          <p style={{ margin: 0, fontSize: 12, color: PD.textMuted }}>{full ? t("handoverPhotos.full") : missingText()}</p>
         )}
         {status.text && <p role={status.kind === 'bad' ? 'alert' : 'status'} style={{ margin: 0, fontSize: 12.5, color: status.kind === 'bad' ? PD.accentText : status.kind === 'good' ? PD.up : PD.textMuted }}>{status.text}</p>}
       </div>

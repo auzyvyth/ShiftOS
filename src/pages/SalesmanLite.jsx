@@ -42,6 +42,7 @@ import { routeForRole } from "../hooks/useRoleRedirect";
 import { isPremiumSalesman } from "../utils/salesmanPlan";
 import { normalizePhone, toPlus60, isValidMyPhone, MY_PHONE_ERROR } from "../lib/phone";
 import PhoneInput from "../components/ui/PhoneInput";
+import { showProblem } from "../utils/showProblem";
 import NicknameField from "./../components/profile/NicknameField";
 import { cdnImg } from "../utils/img";
 import { compressImageFile } from "../utils/compressImage";
@@ -5060,7 +5061,7 @@ export default function SalesmanLite() {
 
     const handleSave = async () => {
       const phone = toPlus60(settingsForm.whatsapp_number);
-      if (phone && !isValidMyPhone(phone, { mobileOnly: true })) { toast.error(MY_PHONE_ERROR); return; }
+      if (phone && !isValidMyPhone(phone, { mobileOnly: true })) { showProblem(MY_PHONE_ERROR, { at: "#sl-phone-field" }); return; }
       setSettingsSaving(true);
       const { error: saveProfileErr } = await supabase
         .from("profiles")
@@ -5243,7 +5244,7 @@ export default function SalesmanLite() {
               <NicknameField userId={userId} value={settingsForm.nickname} savedValue={profile?.nickname || ""}
                 onChange={(v) => setSettingsForm((p) => ({ ...p, nickname: v }))}
                 onSaved={(v) => { setProfile((p) => ({ ...p, nickname: v })); setSettingsForm((p) => ({ ...p, nickname: v })); }} />
-              <div>
+              <div id="sl-phone-field">
                 <label style={lbl}>{t("salesmanLite.settings.whatsapp")}</label>
                 <PhoneInput
                   mobileOnly

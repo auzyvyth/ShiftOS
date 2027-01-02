@@ -51,6 +51,7 @@ import { warmChunks } from "../utils/warmChunks";
 import { mergePendingTag } from "../utils/pendingTag";
 import { normalizePhone, toPlus60, isValidMyPhone, MY_PHONE_ERROR } from "../lib/phone";
 import PhoneInput from "../components/ui/PhoneInput";
+import { showProblem } from "../utils/showProblem";
 import SuspendedBanner from "../components/SuspendedBanner";
 import { PremiumDueBanner } from "../components/premium/PremiumStatusBanner";
 import SellerIdCard from "../components/kyc/SellerIdCard";
@@ -6174,10 +6175,10 @@ export default function SalesmanPremium() {
 
  const handleSave = async () => {
  const phone = toPlus60(settingsForm.whatsapp_number);
- if (phone && !isValidMyPhone(phone, { mobileOnly: true })) { toast.error(MY_PHONE_ERROR); return; }
+ if (phone && !isValidMyPhone(phone, { mobileOnly: true })) { showProblem(MY_PHONE_ERROR, { at: "#sp-phone-field", prepare: () => openSettings("contact") }); return; }
  // Checked BEFORE anything is written, so a bad answer never half-saves.
  const aboutRow = aboutReady ? aboutPayload(aboutFields) : null;
- if (aboutRow?.error) { toast.error(t(`salesmanPremium.settings.about.err.${aboutRow.error}`)); return; }
+ if (aboutRow?.error) { showProblem(t(`salesmanPremium.settings.about.err.${aboutRow.error}`), { at: `#sp-about-${aboutRow.error}`, prepare: () => openSettings("profile", "you") }); return; }
  setSettingsSaving(true);
  // A tag typed but not yet entered is still the user's answer — saving with it
  // sitting in the input used to discard it and write an empty array over the
@@ -6434,13 +6435,13 @@ export default function SalesmanPremium() {
  <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
  <div style={{ flex: "0 0 140px" }}>
  <label style={lbl}>{t("salesmanPremium.settings.about.years")}</label>
- <input inputMode="numeric" disabled={!aboutReady} value={aboutFields.years} maxLength={2}
+ <input id="sp-about-years" inputMode="numeric" disabled={!aboutReady} value={aboutFields.years} maxLength={2}
  onChange={(e) => setAboutFields((f) => ({ ...f, years: e.target.value.replace(/[^0-9]/g, "") }))}
  placeholder="7" style={inputStyle} />
  </div>
  <div style={{ flex: "1 1 220px", minWidth: 0 }}>
  <label style={lbl}>{t("salesmanPremium.settings.about.areas")}</label>
- <input disabled={!aboutReady} value={aboutFields.areas} maxLength={ABOUT_LIMITS.areas}
+ <input id="sp-about-areas" disabled={!aboutReady} value={aboutFields.areas} maxLength={ABOUT_LIMITS.areas}
  onChange={(e) => setAboutFields((f) => ({ ...f, areas: e.target.value }))}
  placeholder={t("salesmanPremium.settings.about.areasPh")} style={inputStyle} />
  </div>
@@ -6462,7 +6463,7 @@ export default function SalesmanPremium() {
  </div>
  <div>
  <label style={lbl}>{t("salesmanPremium.settings.about.promise")}</label>
- <input disabled={!aboutReady} value={aboutFields.promise} maxLength={ABOUT_LIMITS.promise}
+ <input id="sp-about-promise" disabled={!aboutReady} value={aboutFields.promise} maxLength={ABOUT_LIMITS.promise}
  onChange={(e) => setAboutFields((f) => ({ ...f, promise: e.target.value }))}
  placeholder={t("salesmanPremium.settings.about.promisePh")} style={inputStyle} />
  <p style={hint}>{t("salesmanPremium.settings.about.hint")}</p>
@@ -6588,7 +6589,7 @@ export default function SalesmanPremium() {
  {nav === "contact" && (
  <>
  <div style={{ ...card, display: "flex", flexDirection: "column", gap: 16 }}>
- <div>
+ <div id="sp-phone-field">
  <label style={lbl}>{t("salesmanPremium.settings.whatsapp")}</label>
  <PhoneInput mobileOnly value={settingsForm.whatsapp_number} onChange={(v) => setSettingsForm((p) => ({ ...p, whatsapp_number: v }))} style={fieldBox} prefixStyle={fieldPrefix} inputStyle={bareInput} />
  <p style={hint}>{t("salesmanPremium.settings.whatsappHint")}</p>
