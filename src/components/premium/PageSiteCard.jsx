@@ -12,6 +12,7 @@ import HandoverPhotosCard from './HandoverPhotosCard';
 import PagePreviewFrame from './PagePreviewFrame';
 import ReconTopPicker from './ReconTopPicker';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import { StepHead, TipRow, NextButton, stepId, STEP_ANCHOR } from './ProfileSteps';
 import HandoverPreview from './HandoverPreview';
 import { isStockCar } from '../../utils/reconPage';
@@ -27,6 +28,20 @@ import SuggestInput from '../popups/SuggestInput';
 
 const addDays = (ymd, n) => new Date(Date.parse(`${ymd}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 const RECON_HIDDEN = ['models', 'delivery', 'steps', 'book'];
+
+// The typed blocks that wait for "Save page sections", each with the heading the seller sees over it.
+const TYPED = [
+  ['pageSite.promosOfTheMonth', ['promos']],
+  ['pageSite.yourTakeOnEachModel', ['notes']],
+  ['pageSite.deliveryToYourBuyerS', ['delivery']],
+  ['pageSite.section.handover', ['handover']],
+  ['pageSite.howBuyingWorksWithYou', ['steps']],
+  ['pageSite.questionsBuyersAsk', ['faq']],
+  ['pageSite.aboutMeBestSellersAnd', ['ranks', 'rankTitle', 'best']],
+];
+// Same value whatever order the keys were written in (a patched draft appends keys at the end).
+const stable = (v) => JSON.stringify(v ?? null, (_, x) => (x && typeof x === 'object' && !Array.isArray(x)
+  ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x));
 
 // LOOK-1 (owner, 2026-12-19: "it's all in 3 sections, merge everything, keep it in one place"): light/dark, the page
 // colour, the page style and the top of the page (Big photo / Business card / Showroom) are ONE card here, the first
@@ -72,7 +87,9 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
   const delivered = !!(saved?.handover?.length || photos.length);
   useEffect(() => { onDelivered?.(delivered); }, [delivered]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const dirty = useMemo(() => draft && saved && JSON.stringify(draft) !== JSON.stringify(saved), [draft, saved]);
+  const unsaved = useMemo(() => (draft && saved
+    ? TYPED.filter(([, keys]) => keys.some((k) => stable(draft[k]) !== stable(saved[k]))).map(([label]) => label)
+    : []), [draft, saved]);
   if (!draft) return null;
 
   // The draft keeps raw typed rows (so a half-typed row survives); cleanSite drops the bad ones on save.
@@ -98,6 +115,8 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
     if (e) {
       setDraft((d) => ({ ...d, ...before }));
       setLayoutMsg({ kind: 'bad', where, text: siteErrorText(e) });
+      // The switch they tapped flips back, and the line saying why can be off screen: say it on top too.
+      toast.error(t('pageSite.changeNotSaved'), { description: siteErrorText(e) });
       return;
     }
     setSaved(next); setNotReady(false);
@@ -116,15 +135,17 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
   };
   const toggle = (id) => saveLayout({ off: draft.off.includes(id) ? draft.off.filter((x) => x !== id) : [...draft.off, id] });
 
+  // Each problem names the block it is in, so "Type the title." says where.
+  const named = (label, list) => list.filter(Boolean).map((m) => `${t(label)}: ${m}`);
   const problems = [
-    ...draft.promos.map((p) => promoProblem(p, today)),
-    ...draft.notes.map((x) => noteProblem(x)),
-    ...draft.delivery.items.map((t) => deliveryProblem(t)),
-    ...draft.handover.map((x) => lineProblem(x)),
-    ...draft.steps.map((x) => lineProblem(x)),
-    ...draft.faq.map((x) => faqProblem(x)),
-    ...draft.ranks.map((x) => rankProblem(x)),
-  ].filter(Boolean);
+    ...named(TYPED[0][0], draft.promos.map((p) => promoProblem(p, today))),
+    ...named(TYPED[1][0], draft.notes.map((x) => noteProblem(x))),
+    ...named(TYPED[2][0], draft.delivery.items.map((x) => deliveryProblem(x))),
+    ...named(TYPED[3][0], draft.handover.map((x) => lineProblem(x))),
+    ...named(TYPED[4][0], draft.steps.map((x) => lineProblem(x))),
+    ...named(TYPED[5][0], draft.faq.map((x) => faqProblem(x))),
+    ...named(TYPED[6][0], draft.ranks.map((x) => rankProblem(x))),
+  ];
   const setIn = (key, i, patch) => set({ [key]: draft[key].map((x, j) => (j === i ? { ...x, ...patch } : x)) });
   const dropIn = (key, i) => set({ [key]: draft[key].filter((_, j) => j !== i) });
   const moveIn = (key, i, d) => {
@@ -457,10 +478,20 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
 
       {notReady && !error && <p style={{ margin: 0, fontSize: 12, color: PD.textMuted }}>{t("pageSite.savingTheseSectionsIsNot")}</p>}
       {error && <p role="alert" style={{ margin: 0, fontSize: 12.5, color: PD.accentText }}>{error}</p>}
-      {done && <p role="status" style={{ margin: 0, fontSize: 12.5, color: PD.up }}>{t("pageSite.savedYourPageNowShows")}</p>}
-      <div>
-        <button type="button" className="lk-red" onClick={save} disabled={busy || !dirty} style={{ ...btn, background: undefined, color: '#fff', opacity: busy || !dirty ? 0.55 : 1 }}>{busy ? t("pageSite.saving") : t("pageSite.savePageSections")}</button>
-      </div>
+      {/* Never a greyed button with no reason (owner, 2027-01-02): either everything is saved and we say so,
+          or we name what is not saved and the button is live. */}
+      {unsaved.length === 0 ? (
+        <p role="status" style={{ margin: 0, fontSize: 12.5, fontWeight: 600, color: PD.up }}>
+          {done ? t("pageSite.savedYourPageNowShows") : t("pageSite.allSaved")}
+        </p>
+      ) : (
+        <div style={{ display: 'grid', gap: 8, justifyItems: 'start' }}>
+          <p role="status" style={{ margin: 0, fontSize: 12.5, fontWeight: 600, color: PD.text }}>
+            {t("pageSite.notSavedYet", { what: unsaved.map((k) => t(k)).join(', ') })}
+          </p>
+          <button type="button" className="lk-red" onClick={save} disabled={busy} style={{ ...btn, background: undefined, color: '#fff', opacity: busy ? 0.55 : 1 }}>{busy ? t("pageSite.saving") : t("pageSite.savePageSections")}</button>
+        </div>
+      )}
       <NextButton to="look" label={t('profileSteps.checkPage')} />
     </div>
   );

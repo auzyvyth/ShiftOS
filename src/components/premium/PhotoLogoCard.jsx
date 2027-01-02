@@ -5,6 +5,7 @@ import { supabase } from '../../supabaseClient';
 import { premiumDark as PD } from '../../theme/tokens';
 import { compressImageFile, photoExt } from '../../utils/compressImage';
 import { cdnImg } from '../../utils/img';
+import { saveReason } from '../../utils/saveReason';
 
 // Premium Settings > Logo on your car photos (PHOTO-MARK 2, owner 2026-12-09).
 // The seller's logo goes top left on the FIRST photo of each of their cars, on the car
@@ -33,7 +34,8 @@ export default function PhotoLogoCard({ userId, samplePhoto }) {
 
   const save = async (url) => {
     const { data, error } = await supabase.from('profiles').update({ logo_url: url }).eq('id', userId).select('id');
-    return !error && data?.length > 0;
+    if (error) throw error;
+    if (!data?.length) throw new Error('not saved');
   };
 
   const onPick = async (e) => {
@@ -50,19 +52,25 @@ export default function PhotoLogoCard({ userId, samplePhoto }) {
       if (up.error) throw up.error;
       const { data: { publicUrl } } = supabase.storage.from('avatars').getPublicUrl(path);
       const url = `${publicUrl}?t=${Date.now()}`;
-      if (!(await save(url))) throw new Error('not saved');
+      await save(url);
       setLogo(url);
       setMsg({ text: tr('saved', 'Saved. New shares show it straight away; a car page already opened today can take up to a day.') });
-    } catch {
-      setMsg({ bad: true, text: tr('failed', 'Could not save your logo. Try again.') });
+    } catch (err) {
+      console.error('PhotoLogoCard save:', err);
+      setMsg({ bad: true, text: `${tr('failed', 'Could not save your logo. Try again.')} ${saveReason(err, t)}` });
     }
     setBusy(false);
   };
 
   const remove = async () => {
     setBusy(true); setMsg(null);
-    if (await save(null)) { setLogo(null); setMsg({ text: tr('removed', 'Removed. Your photos show the Drevo mark only.') }); }
-    else setMsg({ bad: true, text: tr('failed', 'Could not save your logo. Try again.') });
+    try {
+      await save(null);
+      setLogo(null); setMsg({ text: tr('removed', 'Removed. Your photos show the Drevo mark only.') });
+    } catch (err) {
+      console.error('PhotoLogoCard remove:', err);
+      setMsg({ bad: true, text: `${tr('failed', 'Could not save your logo. Try again.')} ${saveReason(err, t)}` });
+    }
     setBusy(false);
   };
 

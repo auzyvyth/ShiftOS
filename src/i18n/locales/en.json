@@ -1038,10 +1038,10 @@
       "appointmentRescheduled": "Appointment rescheduled!",
       "selectImageFile": "Please select an image file",
       "uploadFailed": "Upload failed: {{msg}}",
-      "photoSaveFailed": "Photo uploaded but couldn't be saved to your profile — try again.",
+      "photoSaveFailed": "Photo uploaded but couldn't be saved to your profile. {{why}}",
       "profilePhotoUpdated": "Profile photo updated",
       "coverPhotoUpdated": "Cover photo updated",
-      "profileSaveFailed": "Couldn't save your profile. Check your connection and try again.",
+      "profileSaveFailed": "Couldn't save your profile. {{why}}",
       "profileUpdated": "Profile updated",
       "messageLogFailed": "Failed to log message",
       "waSent": "WA sent!",
@@ -1302,7 +1302,7 @@
       "languageSubtext": "Choose the language used across your panel.",
       "selectImage": "Please select an image file",
       "uploadFailed": "Upload failed: {{msg}}",
-      "photoNotSaved": "Photo uploaded but couldn't be saved to your profile — try again.",
+      "photoNotSaved": "Photo uploaded but couldn't be saved to your profile. {{why}}",
       "photoUpdated": "Profile photo updated",
       "coverUpdated": "Cover photo updated",
       "saveFailed": "Couldn't save your profile - {{msg}}",
@@ -1389,7 +1389,8 @@
         "previewOther": "Not picked",
         "previewMonth": "/ month",
         "previewAsk": "Ask me",
-        "previewLink": "More about me"
+        "previewLink": "More about me",
+        "notSaved": "Your page colour wasn't saved. {{why}}"
       },
       "about": {
         "title": "About me (shown below your cars)",
@@ -3384,7 +3385,8 @@
     "saved": "Saved. It shows on your page and on Google.",
     "removed": "Removed.",
     "saveFailed": "Could not save. Try again.",
-    "notReady": "This is not switched on yet. Try again tomorrow."
+    "notReady": "This is not switched on yet. Try again tomorrow.",
+    "savedShort": "Saved"
   },
   "carPicker": {
     "search": "Search your cars",
@@ -3696,7 +3698,10 @@
       "hint": "Light or dark, your colour, the page style and the top of your page, all in one place.",
       "theme": "Light or dark",
       "saved": "Saved. Your page shows this now."
-    }
+    },
+    "changeNotSaved": "That change wasn't saved",
+    "allSaved": "Everything here is saved. Moving and switching sections saves as you tap.",
+    "notSavedYet": "Not saved yet: {{what}}."
   },
   "avatarCrop": {
     "title": "Adjust your photo",
@@ -5802,7 +5807,14 @@
     "deleting": "Deleting...",
     "delete": "Delete",
     "photosYourPageShowsThe": "photos. Your page shows the newest 24.",
-    "deleteThePhoto": "Delete the {{name}} photo"
+    "deleteThePhoto": "Delete the {{name}} photo",
+    "full": "You have the most photos a page can hold. Delete one to add another.",
+    "stillNeeded": "Still needed: {{what}}.",
+    "needPhoto": "a photo",
+    "needCar": "the car's name",
+    "needMonth": "the month",
+    "needAgreed": "tick that the buyer agreed",
+    "needCaption": "a fixed caption"
   },
   "payBox": {
     "premiumPaymentQr": "Drive payment QR",
@@ -9506,5 +9518,10 @@
     "rebateUpTo": "rebate, up to",
     "giftsOnly": "Gifts only",
     "noOffer": "No offer yet"
+  },
+  "saveReason": {
+    "offline": "No connection to our server. Check your internet and tap again.",
+    "signedOut": "Your sign-in ran out. Sign in again, then retry.",
+    "notAllowed": "Your account isn't allowed to change this. Sign in again, and if it stays, contact us."
   }
 }

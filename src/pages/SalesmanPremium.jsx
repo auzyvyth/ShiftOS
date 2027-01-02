@@ -28,6 +28,7 @@ import { useDealerStockCars } from "../hooks/useDealerStockCars";
 import { useSlugCarStats } from "../hooks/useSlugCarStats";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
+import { saveReason } from "../utils/saveReason";
 import ReferralCard from "../components/referral/ReferralCard";
 import ChangePasswordCard from "../components/account/ChangePasswordCard";
 import MyNewModels from "../components/newcar/MyNewModels";
@@ -6071,7 +6072,7 @@ export default function SalesmanPremium() {
  setAvatarUploading(true);
  const path = `${userId}/avatar.jpg`;
  const { error: upErr } = await supabase.storage.from("avatars").upload(path, compressed, { upsert: true, contentType: "image/jpeg" });
- if (upErr) { toast.error(t("salesmanPremium.settings.uploadFailed", { msg: upErr.message })); setAvatarUploading(false); return; }
+ if (upErr) { toast.error(t("salesmanPremium.settings.uploadFailed", { msg: saveReason(upErr, t) })); setAvatarUploading(false); return; }
  const { data: { publicUrl } } = supabase.storage.from("avatars").getPublicUrl(path);
  // Persist the busted URL, not the bare one — avatar.jpg is a fixed storage
  // path, so without a changing query string every future reader keeps
@@ -6081,7 +6082,7 @@ export default function SalesmanPremium() {
  setAvatarUploading(false);
  if (avatarProfileErr) {
  console.error("handleAvatarUpload profile update:", avatarProfileErr);
- toast.error(t("salesmanPremium.settings.photoNotSaved"));
+ toast.error(t("salesmanPremium.settings.photoNotSaved", { why: saveReason(avatarProfileErr, t) }));
  return;
  }
  setAvatarUrl(bustedUrl);
@@ -6110,7 +6111,7 @@ export default function SalesmanPremium() {
  const compressed = await compressImageFile(coverAdjust.file, { maxDim: 1600 });
  const path = `${userId}/cover.jpg`;
  const { error: upErr } = await supabase.storage.from("avatars").upload(path, compressed, { upsert: true, contentType: "image/jpeg" });
- if (upErr) { toast.error(t("salesmanPremium.settings.uploadFailed", { msg: upErr.message })); setCoverUploading(false); return; }
+ if (upErr) { toast.error(t("salesmanPremium.settings.uploadFailed", { msg: saveReason(upErr, t) })); setCoverUploading(false); return; }
  const { data: { publicUrl } } = supabase.storage.from("avatars").getPublicUrl(path);
  // Persist the busted URL (see handleAvatarUpload) so re-uploads aren't
  // served stale from a browser/CDN cache keyed on the fixed storage path.
@@ -6123,7 +6124,7 @@ export default function SalesmanPremium() {
  setCoverUploading(false);
  if (coverProfileErr) {
  console.error("applyCover profile update:", coverProfileErr);
- toast.error(t("salesmanPremium.settings.photoNotSaved"));
+ toast.error(t("salesmanPremium.settings.photoNotSaved", { why: saveReason(coverProfileErr, t) }));
  return;
  }
  setCoverUrl(nextUrl);
@@ -6143,7 +6144,8 @@ export default function SalesmanPremium() {
  setPageColorSaving(false);
  if (error) {
  setProfile((p) => ({ ...p, brand_color: prev }));
- toast.error(t("salesmanPremium.settings.photoNotSaved"));
+ console.error("savePageColor:", error);
+ toast.error(t("salesmanPremium.settings.pageColor.notSaved", { why: saveReason(error, t) }));
  return;
  }
  toast.success(t("salesmanPremium.settings.pageColor.saved", { defaultValue: "Page colour saved" }));

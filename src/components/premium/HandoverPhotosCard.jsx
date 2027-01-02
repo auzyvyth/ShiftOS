@@ -159,6 +159,18 @@ export default function HandoverPhotosCard({ userId, accent = 'var(--sp-accent,#
         <div>
           <button type="button" className="lk-red" onClick={upload} disabled={!ready} style={{ ...btn, background: undefined, color: '#fff', opacity: ready ? 1 : 0.55 }}>{busy ? t("handoverPhotos.uploading") : t("handoverPhotos.addToMyPage")}</button>
         </div>
+        {/* Say why the button is greyed (owner, 2027-01-02). */}
+        {!ready && !busy && !notReady && (
+          <p style={{ margin: 0, fontSize: 12, color: PD.textMuted }}>
+            {full ? t("handoverPhotos.full") : t("handoverPhotos.stillNeeded", { what: [
+              !file && t("handoverPhotos.needPhoto"),
+              (!cleanCarName(carName) || carErr) && t("handoverPhotos.needCar"),
+              !monthValue(month) && t("handoverPhotos.needMonth"),
+              !agreed && t("handoverPhotos.needAgreed"),
+              capErr && t("handoverPhotos.needCaption"),
+            ].filter(Boolean).join(', ') })}
+          </p>
+        )}
         {status.text && <p role={status.kind === 'bad' ? 'alert' : 'status'} style={{ margin: 0, fontSize: 12.5, color: status.kind === 'bad' ? PD.accentText : status.kind === 'good' ? PD.up : PD.textMuted }}>{status.text}</p>}
       </div>
       {rows?.length > 0 && (
