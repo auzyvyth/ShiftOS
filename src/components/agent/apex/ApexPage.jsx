@@ -7,7 +7,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, MessageCircle, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MapPin, MessageCircle, X } from 'lucide-react';
 import { cdnImg, cdnSrcSet, imgFallback } from '../../../utils/img';
 import { publicPrice } from '../../../utils/hiddenPrice';
 import { calcMonthly, defaultEir, monthlyPayment } from '../../../utils/financing';
@@ -16,6 +16,7 @@ import { visibleSections } from '../../../utils/pageSite';
 import { soldMonthLabel } from '../../../utils/agentTrust';
 import { APEX_TABS, APEX_HASH, tabFromHash, apexCars, carName, dialFill, yearFill } from '../../../utils/apexPage';
 import { apexCopy, fill } from '../../../config/apexPageCopy';
+import { LOGOS } from '../../../config/brandLogos';
 import SiteStyle from '../site/SiteStyle';
 import BookBlock from '../site/BookBlock';
 import PromoBoard from '../site/PromoBoard';
@@ -28,6 +29,11 @@ const TURN_MS = 5000;
 const DEPOSITS = [10, 20, 30];
 const YEARS = [5, 7, 9];
 const BUDGETS = [2000, 3000, 4000, 6000];
+// A brand with a logo in the one map shows it over the model name; the rest show the word only.
+const logoFor = (brand) => {
+  const key = Object.keys(LOGOS).find((k) => k.toLowerCase() === String(brand || '').trim().toLowerCase());
+  return key ? LOGOS[key] : null;
+};
 
 function Dial({ value, label, pct }) {
   const ring = { cx: 60, cy: 60, r: 44, pathLength: 100, transform: 'rotate(135 60 60)' };
@@ -106,6 +112,10 @@ export default function ApexPage({
   const [year, setYear] = useState('');
   const years = useMemo(() => [...new Set(cars.map((x) => x.year).filter(Boolean))].sort((a, b) => b - a), [cars]);
   const [calc, setCalc] = useState({ id: '', dep: 10, yrs: 7, budget: 4000 });
+  // Body type tabs on Home, drawn only when there are two or more types to pick between.
+  const [type, setType] = useState('');
+  const types = useMemo(() => Object.entries(cars.reduce((m, x) => { if (x.body_type) m[x.body_type] = (m[x.body_type] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]), [cars]);
+  const homeCars = type ? cars.filter((x) => x.body_type === type) : cars;
   const calcCar = priced.find((x) => x.id === calc.id) || priced[0] || null;
   const monthlyOf = (car) => Math.round(monthlyPayment(publicPrice(car) * (1 - calc.dep / 100), defaultEir(car), calc.yrs * 12));
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
@@ -204,8 +214,11 @@ export default function ApexPage({
             {profile.avatar_url ? <img className="axp-mono" src={cdnImg(profile.avatar_url, 128, 80)} alt="" onError={imgFallback(profile.avatar_url)} /> : <span className="axp-mono">{monogram}</span>}
             <span><b>{profile.full_name}</b><small>{[role, locationStr].filter(Boolean).join(' · ')}</small></span>
           </Link>
+          <nav className="axp-nav" aria-label={c.menu}>
+            {tabs.map((k) => <Link key={k} to={to(k)} aria-current={k === tab ? 'page' : undefined}>{c[k]}</Link>)}
+          </nav>
           <div className="axp-keys">
-            {hasWa && <a className="axp-key fill" href={askHref(null)} target="_blank" rel="noopener noreferrer" onClick={wa('apex_header')} aria-label={c.whatsapp}><MessageCircle size={18} /></a>}
+            {hasWa && <a className="axp-key fill" href={askHref(null)} target="_blank" rel="noopener noreferrer" onClick={wa('apex_header')} aria-label={c.whatsapp}><MessageCircle size={20} /></a>}
             <button type="button" className="axp-key axp-burger" aria-label={c.menu} aria-expanded={menu} onClick={() => setMenu(true)}><i /><i /><i /></button>
           </div>
         </header>
@@ -213,7 +226,7 @@ export default function ApexPage({
           <div className="axp-menu" role="dialog" aria-modal="true" aria-label={c.menu}>
             <div className="axp-menu-head">
               <b>{profile.full_name}</b>
-              <button type="button" className="axp-key" aria-label={c.close} onClick={() => setMenu(false)}><X size={20} /></button>
+              <button type="button" className="axp-key" aria-label={c.close} onClick={() => setMenu(false)}><X size={22} /></button>
             </div>
             <nav>
               {tabs.map((k, i) => (
@@ -238,44 +251,56 @@ export default function ApexPage({
                     ))}
                   </div>
                 </div>
-                <section className="axp-hero">
-                  <div className="axp-lead">
-                    <Link to={carUrl(hero)} onClick={() => onCarClick(hero)}><Photo key={hero.id} car={hero} c={c} w={1280} sizes="(max-width: 1100px) 100vw, 800px" eager /></Link>
-                    {picks.length > 1 && (
-                      <div className="axp-turn">
-                        <button type="button" className="axp-key" aria-label={c.prev} onClick={() => turnTo(here - 1)}><ChevronLeft size={20} /></button>
-                        <span><b>{String(here + 1).padStart(2, '0')}</b> / {String(picks.length).padStart(2, '0')}</span>
-                        <button type="button" className="axp-key" aria-label={c.next} onClick={() => turnTo(here + 1)}><ChevronRight size={20} /></button>
-                      </div>
-                    )}
+                {/* Laid out like the Drive page's Showroom top: the seller beside one car on a stage. */}
+                <section className="axp-show">
+                  <div className="axp-me">
+                    {profile.avatar_url ? <img className="axp-face" src={cdnImg(profile.avatar_url, 320, 80)} alt="" onError={imgFallback(profile.avatar_url)} /> : <span className="axp-face">{monogram}</span>}
+                    <div>
+                      <h2>{profile.full_name}</h2>
+                      <p>{role}</p>
+                    </div>
                   </div>
-                  <aside className="axp-side">
-                    <div key={hero.id} className="axp-slide">
-                      <span className="axp-kick">{[hero.brand, hero.is_recon || hero.condition === 'recon' ? 'Recon' : null, hero.year].filter(Boolean).join(' · ')}</span>
-                      <h1>{carName(hero)}</h1>
-                      <p>{[hero.colour, hero.mileage ? `${Number(hero.mileage).toLocaleString('en-MY')} km` : null].filter(Boolean).join(' · ')}</p>
-                      {publicPrice(hero) ? (
-                        <><b className="axp-big">{rm(publicPrice(hero))}</b><p>{c.from} {rm(calcMonthly(publicPrice(hero), hero))} {c.perMonth}*</p></>
-                      ) : <b className="axp-big">{c.enquire}</b>}
+                  <div key={hero.id} className="axp-stage">
+                    <div className="axp-title">
+                      <span className="axp-brandline">{logoFor(hero.brand) && <img src={logoFor(hero.brand)} alt="" />}{hero.brand}</span>
+                      <h1 className={String(hero.model || carName(hero)).length > 9 ? 'long' : undefined}>{hero.model || carName(hero)}</h1>
+                      <p>{[hero.variant, hero.is_recon || hero.condition === 'recon' ? 'Recon' : null, hero.year, hero.colour].filter(Boolean).join(' · ')}</p>
+                    </div>
+                    {picks.length > 1 && <span className="axp-count"><b>{String(here + 1).padStart(2, '0')}</b> / {String(picks.length).padStart(2, '0')}</span>}
+                    <Link className="axp-car" to={carUrl(hero)} onClick={() => onCarClick(hero)}><Photo car={hero} c={c} w={1280} sizes="(max-width: 1100px) 100vw, 760px" eager /></Link>
+                    <div className="axp-deck">
+                      <div className="axp-from">
+                        {publicPrice(hero) ? (
+                          <><b>{rm(publicPrice(hero))}</b><span>{c.from} {rm(calcMonthly(publicPrice(hero), hero))} {c.perMonth}*</span></>
+                        ) : <b>{c.enquire}</b>}
+                      </div>
                       <div className="axp-dials">
                         {hero.mileage > 0 && <Dial value={`${Math.max(1, Math.round(hero.mileage / 1000))}k`} label={c.km} pct={dialFill(hero.mileage, 80000)} />}
                         {hero.year && <Dial value={hero.year} label={c.year} pct={yearFill(hero.year, thisYear)} />}
                       </div>
+                      {picks.length > 1 && (
+                        <div className="axp-arrows">
+                          <button type="button" className="axp-key" aria-label={c.prev} onClick={() => turnTo(here - 1)}><ChevronLeft size={20} /></button>
+                          <button type="button" className="axp-key next" aria-label={c.next} onClick={() => turnTo(here + 1)}><ChevronRight size={20} /></button>
+                        </div>
+                      )}
                     </div>
+                  </div>
+                  <div className="axp-stats">
+                    <Link to={to('stock')}><b>{cars.length}</b><span>{c.inStock}</span></Link>
+                    {soldCount > 0 && <div><b>{soldCount}</b><span>{c.soldLabel}</span></div>}
+                    {cheapest && (calcOn
+                      ? <Link to={to('calculator')}><b>{rm(cheapest)}</b><span>{c.fromLabel}</span></Link>
+                      : <div><b>{rm(cheapest)}</b><span>{c.fromLabel}</span></div>)}
+                  </div>
+                  <div className="axp-cta">
+                    {locationStr && <Link className="axp-place" to={to('about')}><MapPin size={16} />{locationStr}</Link>}
                     <div className="axp-two">
                       <Wa {...waProps('apex_hero', hero)} className="axp-btn ivory">{c.askCar}</Wa>
-                      {calcOn && publicPrice(hero) ? <Link className="axp-btn ivory" to={to('calculator')} onClick={() => setCalc((x) => ({ ...x, id: hero.id }))}>{c.calc}</Link> : null}
+                      {calcOn && publicPrice(hero) ? <Link className="axp-btn ghost" to={to('calculator')} onClick={() => setCalc((x) => ({ ...x, id: hero.id }))}>{c.calc}</Link> : null}
                     </div>
-                  </aside>
+                  </div>
                 </section>
-                <div className="axp-tiles">
-                  <Link to={to('stock')}><b>{cars.length}</b><span>{c.inStock}</span></Link>
-                  {soldCount > 0 && <div><b>{soldCount}</b><span>{c.soldLabel}</span></div>}
-                  {cheapest && (calcOn
-                    ? <Link to={to('calculator')}><b>{rm(cheapest)}</b><span>{c.fromLabel}</span></Link>
-                    : <div><b>{rm(cheapest)}</b><span>{c.fromLabel}</span></div>)}
-                  {locationStr && <Link to={to('about')}><b className="word">{locationStr}</b><span>{c.baseLabel}</span></Link>}
-                </div>
                 {picks.length > 4 && (
                   <div className="axp-thumbs">
                     {picks.map((car, i) => (
@@ -288,7 +313,8 @@ export default function ApexPage({
                 )}
                 {has('promos') && <><SiteStyle /><PromoBoard site={site} cars={cars} firstName={firstName} hasWa={hasWa} waUrlFor={waUrl} onWhatsApp={onWa} /></>}
                 <Title kick={c.stockKick} title={c.stockTitle} more={<Link to={to('stock')}>{fill(c.seeAll, { n: cars.length })}</Link>} />
-                <div className="axp-grid">{cars.slice(0, 8).map(card)}</div>
+                {types.length > 1 && <Chips label={c.stockTitle} value={type} options={[['', `${c.all} ${cars.length}`], ...types.map(([t, n]) => [t, `${t} ${n}`])]} onPick={setType} />}
+                <div className="axp-grid">{homeCars.slice(0, 8).map(card)}</div>
                 <p className="axp-note">{c.estimate}</p>
               </>
             ) : <div className="axp-card axp-empty">{c.noCars}</div>}

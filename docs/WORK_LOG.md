@@ -10,6 +10,11 @@ the chat notes and not checked against code.
 
 ## 2 Jan 2027
 
+- Apex seller page, third pass (owner: on computer leave the size as it was, drop the burger menu there and list
+  the pages in the header, and take layout ideas from the Drive Showroom). The smaller sizes now apply to phones
+  only. From 761px wide the header lists the five pages. The top of Home is a Showroom-style stage: brand and
+  model over one car, seller on the side, price with km and year dials and arrows, and a body type filter on the
+  stock grid. Security: no new table, query or input, so nothing to lock down. No migration. Staging only.
 - Seller pages: the body type tabs under the Showroom top are hidden when the seller has switched the car
   list off (they did nothing when tapped). Staging only.
 - Apex seller page scaled down (owner: "it's too zoomed in"): smaller type, buttons, cards and spacing on phone
